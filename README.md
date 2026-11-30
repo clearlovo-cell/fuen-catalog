@@ -8,7 +8,7 @@
 - `data/goods.json`：谷子数组，`series` 保存对应系列的 `slug`。
 - `data/site.json`：设置页的站长信息、联系方式和版权声明。
 - `data/guide.json`：设置页结构化说明板块与独立 QA 条目，可在 CMS 中新增、删除和排序。
-- `data/ss.json`：SS 章节、来源、制品图片及日中对应段落，目录与两种对照视图由前台自动生成。
+- `data/ss.json`：SS 文章、来源、制品图片及日中对应段落，目录与两种对照视图由前台自动生成，不设置章节层级。
 - `data/meta.json`：部署时根据谷子与系列数据的最近 Git 修改时间自动生成，无需手工维护。
 - `js/filter.js`：材质拆分与 `filterGoods(allData, filters)` 纯函数。
 - `js/render.js`：`imgUrl`、`renderImage`、卡片与详情渲染；`CARD_FIELDS` 集中控制卡面字段。
