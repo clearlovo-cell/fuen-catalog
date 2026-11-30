@@ -2,6 +2,7 @@ import { confirmAction } from "./dialog.js";
 import { MEDIA_IDS, getMediaRecord, removeMediaRecord, saveMediaRecord, subscribeMedia } from "./local-media.js";
 
 const DEFAULT_PHOTO = "./assets/img/uploads/series-stand.png";
+const DEFAULT_DISPLAY_PHOTO = "./assets/img/derived/profile-default-400.webp";
 const MAX_PHOTO_SIZE = 15 * 1024 * 1024;
 const specialImage = document.querySelector("#special-profile-photo");
 const openButton = document.querySelector("#profile-photo-open");
@@ -104,7 +105,7 @@ async function refreshPhoto() {
     currentRecord = record;
     if (displayUrl) URL.revokeObjectURL(displayUrl);
     displayUrl = record ? URL.createObjectURL(record.blob) : "";
-    const source = displayUrl || DEFAULT_PHOTO;
+    const source = displayUrl || DEFAULT_DISPLAY_PHOTO;
     specialImage.src = source;
     restoreButton.disabled = !record;
   } catch (error) {
@@ -293,6 +294,10 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     first.focus();
   }
+});
+
+specialImage.addEventListener("error", () => {
+  if (!displayUrl && specialImage.getAttribute("src") !== DEFAULT_PHOTO) specialImage.src = DEFAULT_PHOTO;
 });
 
 refreshPhoto();

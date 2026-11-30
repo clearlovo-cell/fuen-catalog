@@ -8,6 +8,7 @@ import { getCollectionStats } from "./stats.js";
 import { subscribeNickname } from "./nickname.js";
 import { loadSettings } from "./settings.js";
 import { initialiseSS, isSSRoute, updateSSRoute } from "./ss.js";
+import { registerImages, releaseImages, setImageLoaderActive } from "./image-loader.js";
 
 const emptyFilters = () => ({ seriesId: "", type: "", platforms: [], event: "", year: "", release_type: "", search: "", materials: [], hasSize: false });
 const ROUTES = {
@@ -84,10 +85,24 @@ function sortByCustomOrder(values, order) {
 }
 
 async function fetchJson(url) {
-  const separator = url.includes("?") ? "&" : "?";
-  const res = await fetch(`${url}${separator}_=${Date.now()}`, { cache: "no-cache" });
+  const res = await fetch(url, { cache: "no-cache" });
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   return res.json();
+}
+
+async function fetchImageManifest() {
+  try {
+    const manifest = await fetchJson("./data/image-manifest.json");
+    if (manifest?.version !== 1 || !manifest.images || typeof manifest.images !== "object") throw new Error("图片清单格式不支持");
+    return manifest.images;
+  } catch (error) {
+    console.warn("图片优化清单不可用，将使用原图：", error.message);
+    return {};
+  }
+}
+
+function imageMetaFor(manifest, src) {
+  return manifest[String(src || "").replace(/^\.\//, "").replaceAll("\\", "/")] || null;
 }
 
 function dataList(data, key) {
@@ -102,12 +117,12 @@ async function loadData() {
   els.empty.hidden = true;
   els.grid.hidden = true;
   try {
-    const [goodsData, seriesData] = await Promise.all([fetchJson("./data/goods.json"), fetchJson("./data/series.json")]);
+    const [goodsData, seriesData, imageManifest] = await Promise.all([fetchJson("./data/goods.json"), fetchJson("./data/series.json"), fetchImageManifest()]);
     const goods = dataList(goodsData, "goods");
     const series = dataList(seriesData, "series");
-    state.series = series.sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+    state.series = series.sort((a, b) => Number(a.order || 0) - Number(b.order || 0)).map(item => ({ ...item, imageMeta: imageMetaFor(imageManifest, item.cover) }));
     const seriesMap = new Map(state.series.map(item => [item.slug, item.name]));
-    state.goods = goods.map((item, index) => ({ ...item, id: item.id || `goods-${index}`, seriesName: seriesMap.get(item.series) || item.series }));
+    state.goods = goods.map((item, index) => ({ ...item, id: item.id || `goods-${index}`, seriesName: seriesMap.get(item.series) || item.series, imageMeta: imageMetaFor(imageManifest, item.image) }));
     state.goodsById = new Map(state.goods.map(item => [String(item.id), item]));
     state.loaded = true;
     els.orderToggle.disabled = false;
@@ -159,10 +174,11 @@ function renderSeriesRail() {
     map.set(key, (map.get(key) || 0) + 1);
     return map;
   }, new Map());
-  const renderItem = ({ slug, name, cover, note, index, count }) => {
+  const renderItem = ({ slug, name, cover, imageMeta, note, index, count }) => {
     const pressed = state.filters.seriesId === slug;
+    const eager = state.route === "catalog" && index >= 2 && index <= 6;
     const coverHtml = cover
-      ? renderImage({ src: cover, alt: "", className: "rail__cover", width: 208, height: 208 })
+      ? renderImage({ src: cover, imageMeta, alt: "", className: "rail__cover", width: 208, height: 208, usage: "rail", loading: eager ? "eager" : "lazy" })
       : `<span class="rail__cover rail__cover--all"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="16" cy="9" rx="4" ry="8"/><ellipse cx="16" cy="9" rx="4" ry="8" transform="rotate(72 16 16)"/><ellipse cx="16" cy="9" rx="4" ry="8" transform="rotate(144 16 16)"/><ellipse cx="16" cy="9" rx="4" ry="8" transform="rotate(216 16 16)"/><ellipse cx="16" cy="9" rx="4" ry="8" transform="rotate(288 16 16)"/></g></svg></span>`;
     return `<button class="rail__item" type="button" data-series="${escapeHtml(slug)}" aria-pressed="${pressed}" title="${escapeHtml(note || name)}">
     <span class="rail__tag" aria-hidden="true">当前</span>
@@ -170,11 +186,12 @@ function renderSeriesRail() {
   };
   const allButton = renderItem({ slug: "", name: "全部", cover: null, index: 1, count: state.goods.length });
   const items = state.series.map((series, index) => renderItem({
-    slug: series.slug, name: series.name, cover: series.cover, note: series.note,
+    slug: series.slug, name: series.name, cover: series.cover, imageMeta: series.imageMeta, note: series.note,
     index: index + 2, count: seriesCount.get(series.slug) || 0
   })).join("");
   els.rail.innerHTML = `<div class="rail__track">${allButton}${items}</div>`;
   bindImageFallbacks(els.rail);
+  registerImages(els.rail);
 }
 
 function baseGoodsForRoute() {
@@ -203,6 +220,7 @@ function applyFilters() {
   els.empty.hidden = filtered.length !== 0;
   els.grid.innerHTML = orderedGoods.map(item => renderCard(item, cardOptions(item))).join("");
   bindImageFallbacks(els.grid);
+  registerImages(els.grid);
   visibleGoodsIds = orderedGoods.map(item => String(item.id));
   updateModalNav();
 
@@ -338,6 +356,7 @@ function updateRoute({ initial = false, intro = false } = {}) {
   state.filters = state.filtersByRoute[state.route] || state.filtersByRoute.catalog;
   const route = ROUTES[state.route];
   const isCollectionRoute = COLLECTION_ROUTES.has(state.route);
+  setImageLoaderActive(isCollectionRoute && !isSSRoute());
   document.body.dataset.route = state.route;
   document.title = state.route === "catalog" && isSSRoute() ? "SS｜FUEN ATLAS" : route.title;
   document.querySelectorAll("[data-route-link]").forEach(link => {
@@ -398,8 +417,9 @@ function openModal(id) {
   lastFocusedElement = document.activeElement;
   const personal = { owned: hasItem("owned", id), wishlist: hasItem("wishlist", id) };
   const priceRecords = { owned: getPriceRecord("owned", id), wishlist: getPriceRecord("wishlist", id) };
-els.modalContent.innerHTML = renderModal(item, personal, priceRecords);
+  els.modalContent.innerHTML = renderModal(item, personal, priceRecords);
   bindImageFallbacks(els.modalContent);
+  registerImages(els.modalContent);
   updateModalNav();
   els.overlay.hidden = false;
   document.body.classList.add("is-modal-open");
@@ -417,6 +437,7 @@ function closeModal() {
   const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220;
   modalTimer = window.setTimeout(() => {
     els.overlay.hidden = true;
+    releaseImages(els.modalContent);
     els.modalContent.innerHTML = "";
     currentGoodsId = null;
     updateModalNav();
@@ -449,6 +470,7 @@ function stepModal(direction) {
   const priceRecords = { owned: getPriceRecord("owned", nextId), wishlist: getPriceRecord("wishlist", nextId) };
   els.modalContent.innerHTML = renderModal(item, personal, priceRecords);
   bindImageFallbacks(els.modalContent);
+  registerImages(els.modalContent);
   els.modal.scrollTop = 0;
   updateModalNav();
   els.modalContent.classList.remove("is-step-next", "is-step-prev");

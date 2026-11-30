@@ -1,4 +1,4 @@
-import { bindImageFallbacks, escapeHtml, imgUrl } from "./render.js";
+import { bindImageFallbacks, escapeHtml, renderImage } from "./render.js";
 
 const mobileQuery = window.matchMedia("(max-width: 767px)");
 const view = document.querySelector("#ss-view");
@@ -13,7 +13,8 @@ const readerSource = document.querySelector("#ss-reader-source");
 const readerMode = document.querySelector("#ss-reader-mode");
 const imageOverlay = document.querySelector("#ss-image-overlay");
 const imageDialog = imageOverlay.querySelector(".ss-image-dialog");
-const imageElement = document.querySelector("#ss-image");
+const imageBody = imageDialog.querySelector(".ss-image-dialog__body");
+let imageElement = document.querySelector("#ss-image");
 const imageTitle = document.querySelector("#ss-image-title");
 const modes = new Map();
 const expanded = new Set();
@@ -180,9 +181,21 @@ function openImage(id, trigger) {
   if (!entry?.image) return;
   imageReturnFocus = trigger;
   imageTitle.textContent = entry.title;
-  imageElement.alt = `${entry.title}制品图片`;
-  imageElement.src = imgUrl(entry.image, 1600, undefined, "contain");
-  bindImageFallbacks(imageOverlay);
+  imageBody.innerHTML = renderImage({
+    src: entry.image,
+    imageMeta: entry.imageMeta,
+    alt: `${entry.title}制品图片`,
+    className: "",
+    width: 1600,
+    height: 1200,
+    loading: "eager",
+    usage: "detail",
+    sizes: "(min-width: 1080px) 1048px, 100vw",
+    fetchpriority: "high"
+  });
+  imageElement = imageBody.querySelector("img");
+  imageElement.id = "ss-image";
+  bindImageFallbacks(imageBody);
   imageOverlay.hidden = false;
   document.body.classList.add("is-modal-open");
   requestAnimationFrame(() => document.querySelector("#ss-image-close").focus());
@@ -191,7 +204,8 @@ function openImage(id, trigger) {
 function closeImage() {
   if (imageOverlay.hidden) return;
   imageOverlay.hidden = true;
-  imageElement.removeAttribute("src");
+  imageBody.replaceChildren();
+  imageElement = null;
   if (reader.hidden) document.body.classList.remove("is-modal-open");
   imageReturnFocus?.focus();
 }
@@ -253,18 +267,21 @@ async function loadSS({ force = false } = {}) {
   if (loaded && !force) return true;
   if (loadingPromise && !force) return loadingPromise;
   showLoading();
-  loadingPromise = fetch(`./data/ss.json?_=${Date.now()}`, { cache: "no-cache" })
-    .then(response => {
+  loadingPromise = Promise.all([
+    fetch("./data/ss.json", { cache: "no-cache" }).then(response => {
       if (!response.ok) throw new Error(`SS: ${response.status}`);
       return response.json();
-    })
-    .then(data => {
+    }),
+    fetchImageManifest()
+  ])
+    .then(([data, imageManifest]) => {
       const sourceEntries = Array.isArray(data.entries)
         ? data.entries
         : (Array.isArray(data.sections) ? data.sections : []).flatMap(section => Array.isArray(section.entries) ? section.entries : []);
       entries = sourceEntries.map(entry => ({
         ...entry,
         id: String(entry.id || ""),
+        imageMeta: imageManifest[String(entry.image || "").replace(/^\.\//, "").replaceAll("\\", "/")] || null,
         segments: (Array.isArray(entry.segments) ? entry.segments : []).filter(segment => segment.ja || segment.zh)
       })).filter(entry => entry.id && entry.segments.length);
       entries.sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
@@ -320,6 +337,17 @@ export function updateSSRoute() {
     return;
   }
   loadSS().then(ok => { if (ok && isSSRoute()) handleDeepLink(); });
+}
+
+async function fetchImageManifest() {
+  try {
+    const response = await fetch("./data/image-manifest.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(String(response.status));
+    const manifest = await response.json();
+    return manifest?.version === 1 && manifest.images ? manifest.images : {};
+  } catch {
+    return {};
+  }
 }
 
 function stateRouteIsCatalog() {

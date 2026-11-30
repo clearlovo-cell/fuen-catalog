@@ -397,15 +397,18 @@ function initialiseScreenshotFeature() {
       )
       .forEach(element => element.remove());
 
+    card.querySelectorAll("picture source").forEach(source => source.remove());
     card.querySelectorAll("img").forEach(image => {
       const source = original.querySelector("img");
-      const currentSource = source?.currentSrc || source?.src;
+      const originalSource = source?.dataset.originalSrc;
 
-      if (currentSource) {
-        image.src = currentSource;
-      }
+      if (!originalSource) throw new Error("卡片原图地址缺失，无法保证导出清晰度");
+      image.src = originalSource;
 
       image.removeAttribute("srcset");
+      image.removeAttribute("data-srcset");
+      image.removeAttribute("data-image-deferred");
+      image.dataset.fallbackStage = "original";
       image.loading = "eager";
       image.decoding = "sync";
     });
