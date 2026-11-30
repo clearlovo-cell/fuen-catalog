@@ -1,14 +1,14 @@
 {
   "sections": [
     {
-      "title": "S店小册子",
+      "title": "禁足",
       "slug": "s-store-booklet",
       "order": 10,
       "entries": [
         {
           "title": "禁足",
           "id": "s-store-booklet-kinjiki",
-          "source": "S店小册子正文",
+          "source": "S店FD店特小册子",
           "image": "",
           "order": 10,
           "segments": [
