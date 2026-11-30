@@ -26,6 +26,12 @@
   white-space: nowrap;
 }
 
+.screenshot-toolbar.is-exporting .screenshot-toolbar__count,
+.screenshot-toolbar.has-export-error .screenshot-toolbar__count {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .screenshot-toolbar .btn {
   min-height: 44px;
   margin: 0;
