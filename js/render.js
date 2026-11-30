@@ -12,33 +12,81 @@ export function escapeHtml(value = "") {
   return String(value).replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 }
 
-/** Cloudinary 在 upload 后插入优化参数；本地示意图片保持原路径。 */
-export function imgUrl(src, width = 600, height, mode = "fill") {
-  if (!src) return FALLBACK_IMAGE;
-  const url = String(src);
-  if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
-  const params = [`w_${width}`, height ? `h_${height}` : "", `c_${mode === "contain" ? "fit" : "fill"}`, "f_auto", "q_auto"].filter(Boolean).join(",");
-  return url.replace("/upload/", `/upload/${params}/`);
+const CARD_SIZES = "(min-width: 1240px) 199px, (min-width: 1024px) calc((100vw - 108px) / 4), (min-width: 768px) calc((100vw - 88px) / 3), (min-width: 560px) calc((100vw - 48px) / 2), calc((100vw - 44px) / 2)";
+
+function imageSrc(src) {
+  const value = String(src || "");
+  if (!value || /^(?:[a-z]+:|\/|#)/i.test(value)) return value;
+  return `./${value.replace(/^\.\//, "")}`;
+}
+
+function variantsFor(imageMeta, usage) {
+  if (!Array.isArray(imageMeta?.variants)) return [];
+  const variants = imageMeta.variants.filter(variant => {
+    const width = Number(variant?.width);
+    return Number.isFinite(width) && width > 0 && Boolean(variant?.src);
+  }).sort((a, b) => Number(a.width) - Number(b.width));
+  if (usage === "detail") {
+    const large = variants.filter(variant => Number(variant.width) >= 960);
+    return large.length ? large : variants.slice(-1);
+  }
+  if (usage === "card") return variants.filter(variant => Number(variant.width) <= 960);
+  if (usage === "rail") return variants.filter(variant => Number(variant.width) <= 256);
+  return variants;
 }
 
 /** 所有列表、系列封面和详情图片统一从这里输出。 */
-export function renderImage({ src, alt = "", className = "", width = 600, height, mode = "fill", loading = "lazy" }) {
-  const url = imgUrl(src, width, height, mode);
-  return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" class="${escapeHtml(className)}" width="${Number(width)}" height="${Number(height || width)}" loading="${loading}" decoding="async" data-image-fallback>`;
+export function renderImage({ src, imageMeta = null, alt = "", className = "", width = 600, height, loading = "lazy", usage = "card", sizes = "", fetchpriority = "" }) {
+  const original = imageSrc(src) || FALLBACK_IMAGE;
+  const variants = variantsFor(imageMeta, usage);
+  const srcset = variants.map(variant => `${imageSrc(variant.src)} ${Number(variant.width)}w`).join(", ");
+  const eager = loading === "eager";
+  const resolvedSizes = sizes || (usage === "card" ? CARD_SIZES : usage === "detail" ? "(min-width: 768px) 300px, 72vw" : "94px");
+  const source = srcset
+    ? `<source type="image/webp" ${eager ? "srcset" : "data-srcset"}="${escapeHtml(srcset)}" sizes="${escapeHtml(resolvedSizes)}">`
+    : "";
+  const stage = srcset ? "optimized" : "original";
+  const priority = fetchpriority ? ` fetchpriority="${escapeHtml(fetchpriority)}"` : "";
+  return `<picture>${source}<img ${eager ? "src" : "data-src"}="${escapeHtml(original)}" data-original-src="${escapeHtml(original)}" alt="${escapeHtml(alt)}" class="${escapeHtml(className)}" width="${Number(width)}" height="${Number(height || width)}" loading="${loading}" decoding="async"${priority} data-image-fallback data-image-usage="${escapeHtml(usage)}" data-fallback-stage="${stage}" data-image-state="${eager ? "loading" : "unrequested"}"${eager ? "" : " data-image-deferred"}${srcset ? " data-has-variants=\"true\"" : ""}></picture>`;
 }
 
-/** 使用一次性标记防止兜底图自身失败时循环触发。 */
+function clearOptimizedSources(img) {
+  img.closest("picture")?.querySelectorAll("source").forEach(source => {
+    source.removeAttribute("srcset");
+    source.removeAttribute("data-srcset");
+  });
+  img.removeAttribute("srcset");
+  img.removeAttribute("data-srcset");
+}
+
+/** 衍生图失败先回退原图，原图失败再使用一次性兜底标记。 */
 export function bindImageFallbacks(scope = document) {
   scope.querySelectorAll("img[data-image-fallback]:not([data-error-bound])").forEach(img => {
     img.dataset.errorBound = "true";
     img.addEventListener("error", () => {
-      if (img.dataset.fallbackApplied !== "true") {
-        img.dataset.fallbackApplied = "true";
+      const original = img.dataset.originalSrc;
+      if (img.dataset.fallbackStage === "optimized" && original) {
+        img.dataset.fallbackStage = "original";
+        img.dataset.imageState = "loading";
+        clearOptimizedSources(img);
+        img.loading = "eager";
+        img.dataset.src = original;
+        img.src = original;
+        img.removeAttribute("data-image-deferred");
+        return;
+      }
+      if (img.dataset.fallbackStage !== "placeholder") {
+        img.dataset.fallbackStage = "placeholder";
+        img.dataset.imageState = "loading";
+        clearOptimizedSources(img);
         img.classList.add("is-fallback");
-        img.src = imgUrl(FALLBACK_IMAGE, 800, 800, "contain");
+        img.loading = "eager";
+        img.src = FALLBACK_IMAGE;
+        img.removeAttribute("data-image-deferred");
         return;
       }
       img.removeAttribute("src");
+      img.dataset.imageState = "error";
       img.classList.add("is-fallback");
       console.warn("兜底图片加载失败：", img.alt || "未命名图片");
     });
@@ -81,7 +129,7 @@ export function renderCard(item, options = {}) {  const meta = CARD_FIELDS.filte
      <div class="card__media">
          <span class="badge badge--${statusClass(item.status)}">${escapeHtml(item.status)}</span>
          ${personalBadges}
-         ${renderImage({ src: item.image, alt: item.name, className: "card__img", width: 600, height: 600 })}
+         ${renderImage({ src: item.image, imageMeta: item.imageMeta, alt: item.name, className: "card__img", width: 600, height: 600, usage: "card" })}
          ${price}
     </div>
     <div class="card__body">
@@ -133,7 +181,7 @@ export function renderModal(item, personal = { owned: false, wishlist: false }, 
     <button class="modal-nav modal-nav--mobile modal-nav--prev" type="button" data-modal-nav="prev" aria-label="查看上一个制品详情" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
     </button>
-    ${renderImage({ src: item.image, alt: `${item.name}详情图`, className: "lightbox__img", width: 1200, mode: "contain" })}
+    ${renderImage({ src: item.image, imageMeta: item.imageMeta, alt: `${item.name}详情图`, className: "lightbox__img", width: 1200, height: 1200, loading: "eager", usage: "detail", fetchpriority: "high" })}
     <button class="modal-nav modal-nav--mobile modal-nav--next" type="button" data-modal-nav="next" aria-label="查看下一个制品详情" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
     </button>
