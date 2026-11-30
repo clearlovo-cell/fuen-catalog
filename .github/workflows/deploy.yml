@@ -1,17 +1,87 @@
-name: Deploy to COS
+name: Build and deploy site
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Assemble original-image fallback site
+        run: node scripts/assemble-site.mjs
+
+      - name: Restore derived image cache
+        uses: actions/cache@v4
+        with:
+          path: dist/assets/img/derived
+          key: image-derivatives-v1-${{ hashFiles('package-lock.json', 'scripts/build-images.mjs') }}-${{ hashFiles('assets/img/uploads/**') }}
+          restore-keys: image-derivatives-v1-${{ hashFiles('package-lock.json', 'scripts/build-images.mjs') }}-
+
+      - name: Generate data update time
+        run: |
+          python3 << 'PY'
+          import json
+          import subprocess
+
+          updated_at = subprocess.check_output([
+              'git', 'log', '-1', '--format=%cI', '--',
+              'data/goods.json', 'data/series.json'
+          ], text=True).strip()
+          if updated_at:
+              with open('dist/data/meta.json', 'w', encoding='utf-8') as meta_file:
+                  json.dump({'updatedAt': updated_at}, meta_file, ensure_ascii=False, indent=2)
+                  meta_file.write('\n')
+          PY
+
+      - name: Build optimized images
+        run: |
+          if npm ci && node scripts/build-images.mjs; then
+            echo "Optimized images built successfully."
+          else
+            echo "::warning::Image optimization did not complete; publishing the original-image fallback site."
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-cos:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
 
       - name: Upload to Tencent COS
         timeout-minutes: 20
@@ -19,29 +89,17 @@ jobs:
           pip install -q --disable-pip-version-check cos-python-sdk-v5
           python3 << 'PYEOF'
           import os
-          import json
           import time
           import hashlib
           import mimetypes
-          import subprocess
           from qcloud_cos import CosConfig, CosS3Client
 
-          ROOT_FILES = {'index.html', 'CNAME', 'favicon.png'}
-          PUBLIC_DIRS = {'assets', 'css', 'js', 'data', 'admin'}
+          DIST = 'dist'
           MAX_ATTEMPTS = 4
 
           for name in ('COS_REGION', 'COS_BUCKET', 'TENCENT_CLOUD_SECRET_ID', 'TENCENT_CLOUD_SECRET_KEY'):
               if not os.environ.get(name):
                   raise RuntimeError(f'Missing required secret: {name}')
-
-          updated_at = subprocess.check_output([
-              'git', 'log', '-1', '--format=%cI', '--',
-              'data/goods.json', 'data/series.json'
-          ], text=True).strip()
-          if updated_at:
-              with open('data/meta.json', 'w', encoding='utf-8') as meta_file:
-                  json.dump({'updatedAt': updated_at}, meta_file, ensure_ascii=False, indent=2)
-                  meta_file.write('\n')
 
           config = CosConfig(
               Region=os.environ['COS_REGION'],
@@ -69,7 +127,7 @@ jobs:
                       if attempt == MAX_ATTEMPTS or not retryable(error):
                           raise
                       delay = min(20, 2 ** attempt)
-                      print(f'{label}: attempt {attempt} failed, retrying in {delay}s: {error}', flush=True)
+                      print(f'{label}: attempt {attempt} failed; retrying in {delay}s: {error}', flush=True)
                       time.sleep(delay)
 
           def md5_file(path):
@@ -79,32 +137,36 @@ jobs:
                       digest.update(chunk)
               return digest.hexdigest()
 
-          local_files = {}
-          for root, dirs, files in os.walk('.'):
-              dirs[:] = [directory for directory in dirs if directory not in {'.git', '.github', '__pycache__', 'node_modules'}]
-              for filename in files:
-                  path = os.path.relpath(os.path.join(root, filename)).replace(os.sep, '/')
-                  if path.startswith('assets/audio/'):
-                      continue
-                  parent = path.split('/', 1)[0]
-                  if path not in ROOT_FILES and parent not in PUBLIC_DIRS:
-                      continue
-                  local_files[path] = {
-                      'path': path,
-                      'size': os.path.getsize(path),
-                      'md5': md5_file(path),
-                      'type': mimetypes.guess_type(path)[0] or 'application/octet-stream'
-                  }
+          def cache_control(key):
+              if key == 'assets/img/derived/profile-default-400.webp':
+                  return 'no-cache'
+              if key.startswith('assets/img/derived/'):
+                  return 'public, max-age=31536000, immutable'
+              if key.startswith('assets/img/uploads/') or key.endswith('.json'):
+                  return 'no-cache'
+              return None
 
-          for path, item in local_files.items():
-              if path.endswith('.html'):
-                  item['type'] = 'text/html'
-              elif path.endswith('.css'):
-                  item['type'] = 'text/css'
-              elif path.endswith('.js'):
-                  item['type'] = 'application/javascript'
-              elif path.endswith('.json'):
-                  item['type'] = 'application/json'
+          local_files = {}
+          for root, dirs, files in os.walk(DIST):
+              for filename in files:
+                  full_path = os.path.join(root, filename)
+                  key = os.path.relpath(full_path, DIST).replace(os.sep, '/')
+                  item = {
+                      'path': full_path,
+                      'size': os.path.getsize(full_path),
+                      'md5': md5_file(full_path),
+                      'type': mimetypes.guess_type(key)[0] or 'application/octet-stream',
+                      'cache_control': cache_control(key)
+                  }
+                  if key.endswith('.html'):
+                      item['type'] = 'text/html'
+                  elif key.endswith('.css'):
+                      item['type'] = 'text/css'
+                  elif key.endswith('.js'):
+                      item['type'] = 'application/javascript'
+                  elif key.endswith('.json'):
+                      item['type'] = 'application/json'
+                  local_files[key] = item
 
           def list_remote_files():
               remote = {}
@@ -133,7 +195,20 @@ jobs:
           uploaded = 0
           skipped = 0
 
-          for key, item in sorted(local_files.items()):
+          def release_order(key):
+              if key.startswith('assets/'):
+                  return 0, key
+              if key.startswith('css/'):
+                  return 1, key
+              if key.startswith('data/'):
+                  return 2, key
+              if key.startswith('js/'):
+                  return 3, key
+              if key.startswith('admin/'):
+                  return 4, key
+              return 5, key
+
+          for key, item in sorted(local_files.items(), key=lambda entry: release_order(entry[0])):
               remote = remote_files.get(key)
               if remote and remote['size'] == item['size'] and remote['etag'] == item['md5']:
                   skipped += 1
@@ -143,12 +218,15 @@ jobs:
 
               def upload(item=item, key=key):
                   with open(item['path'], 'rb') as file:
-                      return client.put_object(
-                          Bucket=bucket,
-                          Body=file,
-                          Key=key,
-                          ContentType=item['type']
-                      )
+                      options = {
+                          'Bucket': bucket,
+                          'Body': file,
+                          'Key': key,
+                          'ContentType': item['type']
+                      }
+                      if item['cache_control']:
+                          options['CacheControl'] = item['cache_control']
+                      return client.put_object(**options)
 
               with_retries(upload, f'Upload {key}')
               uploaded += 1
@@ -172,3 +250,17 @@ jobs:
           TENCENT_CLOUD_SECRET_KEY: ${{ secrets.TENCENT_CLOUD_SECRET_KEY }}
           COS_BUCKET: ${{ secrets.COS_BUCKET }}
           COS_REGION: ${{ secrets.COS_REGION }}
+
+  deploy-pages:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
