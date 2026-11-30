@@ -31,6 +31,7 @@
 .hero { position: relative; padding-block: var(--sp-8); display: grid; grid-template-columns: minmax(0,1fr); gap: var(--sp-6); align-items: center; text-align: left; }
 .hero__copy { position: relative; z-index: 1; max-width: none; }
 .hero h1 { font-family: var(--font-display); font-size: clamp(2rem,7vw,3.5rem); font-weight: 600; letter-spacing: .08em; }
+.hero h1[lang="ja"] { font-size: clamp(1.45rem,4.2vw,3rem); letter-spacing: .04em; overflow-wrap: anywhere; }
 .hero__intro { margin: var(--sp-4) 0 0; max-width: 34em; color: var(--c-text-2); font-size: var(--fs-sm); line-height: 1.75; }
 
 /* 角色 ID 卡 */
@@ -170,6 +171,8 @@ body[data-route="catalog"] .series-section { display: block; }
 .btn--secondary { background: var(--c-control-bg); }
 .btn--icon { width: 48px; padding: 0; }
 .btn--icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.collection-tools .btn--icon { width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--c-text-2); }
+.collection-tools .btn--icon:hover:not(:disabled) { background: transparent; color: var(--c-accent-text); }
 .loading-flower { display: block; width: 34px; height: 34px; margin: 0 auto var(--sp-3); border: 3px dotted var(--c-primary-strong); border-radius: 50%; animation: turn 1.8s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
