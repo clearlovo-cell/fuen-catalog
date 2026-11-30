@@ -7,15 +7,16 @@ import { initialiseSpecial, updateSpecial } from "./special.js";
 import { getCollectionStats } from "./stats.js";
 import { subscribeNickname } from "./nickname.js";
 import { loadSettings } from "./settings.js";
+import { initialiseSS, isSSRoute, updateSSRoute } from "./ss.js";
 
 const emptyFilters = () => ({ seriesId: "", type: "", platforms: [], event: "", year: "", release_type: "", search: "", materials: [], hasSize: false });
 const ROUTES = {
-  title: { title: "斐恩官周图鉴" },
-  catalog: { title: "茉莉花之炯｜斐恩官周图鉴", listTitle: "全部谷子", subtitle: "ALL GOODS" },
-  warehouse: { kind: "owned", title: "仓库｜斐恩官周图鉴", heading: "仓库", listTitle: "仓库", subtitle: "WAREHOUSE", emptyTitle: "仓库还是空的", emptyText: "打开图鉴，把已经拥有的谷子收进来吧。" },
-  wishlist: { kind: "wishlist", title: "心愿单｜斐恩官周图鉴", heading: "心愿单", listTitle: "心愿单", subtitle: "WISHLIST", emptyTitle: "心愿单还是空的", emptyText: "打开图鉴，把想拥有的谷子加入心愿吧。" },
-  special: { title: "Special｜斐恩官周图鉴" },
-  settings: { title: "设置｜斐恩官周图鉴" }
+  title: { title: "FUEN ATLAS" },
+  catalog: { title: "茉莉花之炯｜FUEN ATLAS", listTitle: "全部谷子", subtitle: "ALL GOODS" },
+  warehouse: { kind: "owned", title: "仓库｜FUEN ATLAS", heading: "仓库", listTitle: "仓库", subtitle: "WAREHOUSE", emptyTitle: "仓库还是空的", emptyText: "打开图鉴，把已经拥有的谷子收进来吧。" },
+  wishlist: { kind: "wishlist", title: "心愿单｜FUEN ATLAS", heading: "心愿单", listTitle: "心愿单", subtitle: "WISHLIST", emptyTitle: "心愿单还是空的", emptyText: "打开图鉴，把想拥有的谷子加入心愿吧。" },
+  special: { title: "Special｜FUEN ATLAS" },
+  settings: { title: "设置｜FUEN ATLAS" }
 };
 const COLLECTION_ROUTES = new Set(["catalog", "warehouse", "wishlist"]);
 const filterOrders = {
@@ -263,12 +264,6 @@ function resetFilters() {
 
 function updateStats() {
   const stats = getCollectionStats(state.goods);
-  $("#total-count").textContent = state.loaded ? String(stats.total) : "—";
-  $("#owned-count").textContent = String(stats.owned);
-  $("#wishlist-count").textContent = String(stats.wishlist);
-  $("#owned-total").textContent = state.loaded ? String(stats.total) : "—";
-  $("#wishlist-total").textContent = state.loaded ? String(stats.total) : "—";
-
   updateAmountStat(stats);
   const kind = ROUTES[state.route].kind;
   if (!kind) return;
@@ -344,7 +339,7 @@ function updateRoute({ initial = false, intro = false } = {}) {
   const route = ROUTES[state.route];
   const isCollectionRoute = COLLECTION_ROUTES.has(state.route);
   document.body.dataset.route = state.route;
-  document.title = route.title;
+  document.title = state.route === "catalog" && isSSRoute() ? "SS｜FUEN ATLAS" : route.title;
   document.querySelectorAll("[data-route-link]").forEach(link => {
     if (link.dataset.routeLink === state.route) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -360,7 +355,7 @@ function updateRoute({ initial = false, intro = false } = {}) {
   if (isCollectionRoute) {
     els.catalogHero.hidden = state.route !== "catalog";
     els.collectionHero.hidden = state.route === "catalog";
-    els.collectionTitle.textContent = route.heading || "斐恩官周图鉴";
+    els.collectionTitle.textContent = route.heading || "FUEN ATLAS";
     els.collectionSubtitle.textContent = route.subtitle || "";
     syncFilterControls();
     if (state.loaded) {
@@ -370,7 +365,13 @@ function updateRoute({ initial = false, intro = false } = {}) {
       updateStats();
     }
   }
-  if (!initial) window.scrollTo({ top: 0, behavior: "auto" });
+  const hasSSTarget = isSSRoute() && Boolean(routePartsQuery());
+  updateSSRoute();
+  if (!initial && !hasSSTarget) window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function routePartsQuery() {
+  return location.hash.includes("?") ? location.hash.split("?").slice(1).join("?") : "";
 }
 
 function updateMoreFiltersVisibility() {
@@ -664,8 +665,9 @@ els.rail.addEventListener("mousemove", event => {
 });
 
 $("#current-year").textContent = String(new Date().getFullYear());
-if (location.hash !== `#/${initialRoute}`) history.replaceState(null, "", `#/${initialRoute}`);
+if (!initialExplicitRoute) history.replaceState(null, "", "#/title");
 initialiseSpecial({ toast: showToast });
+initialiseSS();
 subscribeNickname(() => updateSpecial(state.goods));
 updateRoute({ initial: true, intro: playInitialIntro });
 updateScrollButtons();

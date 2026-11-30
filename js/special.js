@@ -74,7 +74,7 @@ async function exportPersonalData() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `斐恩图鉴备份-${new Date().toISOString().slice(0, 10)}.zip`;
+    link.download = `FUEN-ATLAS-备份-${new Date().toISOString().slice(0, 10)}.zip`;
     document.body.append(link);
     link.click();
     link.remove();

@@ -4,6 +4,7 @@ const view = document.querySelector("#title-view");
 const artwork = document.querySelector("#title-artwork");
 const artworkImage = artwork?.querySelector("img");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const mobileQuery = window.matchMedia("(max-width: 767px)");
 let introTimer;
 
 function showArtwork() {
@@ -35,8 +36,12 @@ export function playTitleIntro() {
 }
 
 view?.addEventListener("click", event => {
-  if (!view.classList.contains("is-booting") || event.target.closest("a, button")) return;
-  showTitleStatic();
+  if (event.target.closest("a, button")) return;
+  if (view.classList.contains("is-booting")) {
+    showTitleStatic();
+    return;
+  }
+  if (mobileQuery.matches && view.classList.contains("is-ready")) location.hash = "#/catalog";
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && view?.classList.contains("is-booting")) showTitleStatic();

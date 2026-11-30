@@ -17,7 +17,7 @@
       document.documentElement.dataset.theme = isDark ? "dark" : "light";
     })();
   </script>
-  <title>斐恩官周图鉴</title>
+  <title>FUEN ATLAS</title>
   <link rel="icon" href="./favicon.png" type="image/png">
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/base.css">
@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="./css/title.css">
   <link rel="stylesheet" href="./css/special.css">
   <link rel="stylesheet" href="./css/settings.css">
+  <link rel="stylesheet" href="./css/ss.css">
   <link rel="stylesheet" href="./css/local-media.css">
 </head>
 <body id="top" data-route="title">
@@ -35,12 +36,12 @@
 
   <header class="topbar">
     <div class="container topbar__inner">
-      <a class="topbar__brand" href="#/title" data-menu-voice-slot="1" aria-label="返回斐恩官周图鉴标题页">
+      <a class="topbar__brand" href="#/title" data-menu-voice-slot="1" aria-label="返回FUEN ATLAS标题页">
         <span class="topbar__brand-full"><span lang="ja">マツリカの炯-kEi- </span><span aria-hidden="true"> · </span><span lang="ja">フエン</span></span>
         <span class="topbar__brand-short">マツリカの炯-kEi- · フエン</span>
       </a>
       <nav class="topbar__nav" aria-label="主导航">
-        <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2">图鉴</a>
+        <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2">首页</a>
         <a href="#/warehouse" data-route-link="warehouse" data-menu-voice-slot="3">仓库</a>
         <a href="#/wishlist" data-route-link="wishlist" data-menu-voice-slot="4">心愿单</a>
         <a href="#/special" data-route-link="special" data-menu-voice-slot="5">档案</a>
@@ -54,7 +55,7 @@
   </button>
   <div id="mobile-menu" class="mobile-menu" hidden>
     <nav class="mobile-menu__nav" aria-label="移动端主导航">
-      <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2"><span>图鉴</span><small>Start</small></a>
+      <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2"><span>首页</span><small>Start</small></a>
       <a href="#/warehouse" data-route-link="warehouse" data-menu-voice-slot="3"><span>仓库</span><small>Warehouse</small></a>
       <a href="#/wishlist" data-route-link="wishlist" data-menu-voice-slot="4"><span>心愿单</span><small>Wishlist</small></a>
       <a href="#/special" data-route-link="special" data-menu-voice-slot="5"><span>档案</span><small>Special</small></a>
@@ -64,7 +65,7 @@
 
   <main id="main-content">
     <section id="title-view" class="title-view" aria-labelledby="title-heading">
-      <h1 id="title-heading" class="sr-only">斐恩官周图鉴</h1>
+      <h1 id="title-heading" class="sr-only">FUEN ATLAS</h1>
       <picture id="title-artwork" class="title-view__artwork" hidden>
         <source media="not all" data-artwork-theme="dark" data-viewport="mobile" srcset="./assets/img/title-mobile-night.webp">
         <source media="not all" data-artwork-theme="dark" data-viewport="desktop" srcset="./assets/img/title-desktop-night.webp">
@@ -76,7 +77,7 @@
         <span lang="ja">マツリカの炯-kEi-<small>フエン</small></span>
       </div>
       <nav class="title-menu" aria-label="标题页导航">
-        <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2">图鉴</a>
+        <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2">首页</a>
         <a href="#/warehouse" data-route-link="warehouse" data-menu-voice-slot="3">仓库</a>
         <a href="#/wishlist" data-route-link="wishlist" data-menu-voice-slot="4">心愿单</a>
         <a href="#/special" data-route-link="special" data-menu-voice-slot="5">档案</a>
@@ -89,31 +90,13 @@
     <header class="site-header">
       <div id="catalog-hero" class="container hero">
         <div class="hero__copy">
-          <h1>斐恩<span>官周图鉴</span></h1>
+          <h1>FUEN ATLAS</h1>
           <p class="hero__intro" lang="ja">お前の顔を、絵にして残したい、そう思ったよ。</p>
+          <nav class="home-tabs" aria-label="首页内容">
+            <a href="#/catalog" data-home-tab="atlas" aria-current="page">图鉴</a>
+            <a href="#/catalog/ss" data-home-tab="ss">SS</a>
+          </nav>
         </div>
-        <aside class="idcard" aria-label="图鉴与个人统计">
-          <p id="collection-record-title" class="idcard__title">我的收藏记录</p>
-          <div class="idcard__body">
-          <div class="idcard__media">
-            <img id="catalog-profile-photo" src="./assets/img/uploads/series-stand.png" alt="斐恩代表立绘" width="240" height="320" loading="lazy" decoding="async">
-          </div>
-          <div class="idcard__stats">
-            <div class="idcard__row">
-              <span class="idcard__label">总收录</span>
-              <strong class="idcard__number"><span id="total-count">—</span><small> 件</small></strong>
-            </div>
-            <a class="idcard__row idcard__row--link" href="#/warehouse">
-              <span class="idcard__label">已入库</span>
-              <strong class="idcard__number"><span id="owned-count">0</span><small>／<span id="owned-total">—</span> 件</small></strong>
-            </a>
-            <a class="idcard__row idcard__row--link" href="#/wishlist">
-              <span class="idcard__label">心愿单</span>
-              <strong class="idcard__number"><span id="wishlist-count">0</span><small>／<span id="wishlist-total">—</span> 件</small></strong>
-            </a>
-          </div>
-          </div>
-        </aside>
       </div>
 
       <div id="collection-hero" class="container collection-hero" hidden>
@@ -213,6 +196,30 @@
             </span>
           </div>
           <button id="more-filters" class="more-filters" type="button" aria-expanded="false" hidden>更多筛选选项在此展开<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="ss-view" class="ss-view container" aria-label="SS 对译阅读" hidden>
+      <details id="ss-directory-mobile" class="ss-directory ss-directory--mobile">
+        <summary>本页目录</summary>
+        <nav id="ss-directory-mobile-list" class="ss-directory__list" aria-label="SS 移动端目录"></nav>
+      </details>
+      <div class="ss-layout">
+        <aside class="ss-directory ss-directory--desktop">
+          <h2>本页目录</h2>
+          <nav id="ss-directory-list" class="ss-directory__list" aria-label="SS 目录"></nav>
+        </aside>
+        <div id="ss-content" class="ss-content">
+          <div id="ss-loading" class="state-panel" role="status">
+            <span class="loading-flower" aria-hidden="true"></span>
+            <p>正在整理 SS 内容…</p>
+          </div>
+          <div id="ss-error" class="state-panel" role="alert" hidden>
+            <h2>内容加载失败，请刷新重试</h2>
+            <p>请检查网络连接，或稍后再来一次。</p>
+            <button id="ss-retry" class="btn" type="button">重新加载</button>
+          </div>
         </div>
       </div>
     </section>
@@ -413,6 +420,36 @@
   <button id="reverse-order" class="order-toggle" type="button" aria-pressed="false" aria-label="开启倒序查看" title="将当前图鉴列表倒序排列" disabled><span>逆</span></button>
   <button id="back-to-top" class="fab fab--up" type="button" aria-label="返回顶部" title="返回顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
   <button id="go-to-bottom" class="fab" type="button" aria-label="前往底部" title="前往底部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
+
+  <div id="ss-image-overlay" class="ss-image-overlay" hidden>
+    <section class="ss-image-dialog" role="dialog" aria-modal="true" aria-labelledby="ss-image-title" tabindex="-1">
+      <header class="ss-image-dialog__header">
+        <h2 id="ss-image-title">制品图片</h2>
+        <button id="ss-image-close" class="ss-icon-button" type="button" aria-label="关闭图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="ss-image-dialog__body"><img id="ss-image" alt="" data-image-fallback></div>
+    </section>
+  </div>
+
+  <div id="ss-reader" class="ss-reader" hidden>
+    <section class="ss-reader__dialog" role="dialog" aria-modal="true" aria-labelledby="ss-reader-title" tabindex="-1">
+      <header class="ss-reader__header">
+        <div class="ss-reader__heading">
+          <h2 id="ss-reader-title"></h2>
+          <p id="ss-reader-source"></p>
+        </div>
+        <div class="ss-reader__actions">
+          <button id="ss-reader-mode" class="ss-icon-button" type="button"></button>
+          <button id="ss-reader-close" class="ss-icon-button" type="button" aria-label="关闭全屏阅读">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="ss-reader-body" class="ss-reader__body"></div>
+    </section>
+  </div>
 
   <div id="lightbox-overlay" class="lightbox-overlay" hidden>
     <button class="modal-nav modal-nav--prev" type="button" data-modal-nav="prev" aria-label="查看上一个制品详情" hidden>

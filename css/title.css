@@ -80,6 +80,7 @@ body[data-route="title"] .fab { display: none; }
 }
 
 @media (max-width: 767px) {
+  .title-view { touch-action: manipulation; user-select: none; }
   .title-view__artwork img { object-position: center top; }
 }
 @media (min-width: 768px) {

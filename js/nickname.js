@@ -39,9 +39,7 @@ function syncProfileUI() {
   }
 
   const recordTitle = getPersonalizedTitle("收藏记录", "我的收藏记录");
-  const catalogRecordTitle = document.querySelector("#collection-record-title");
   const specialRecordTitle = document.querySelector("#special-record-title");
-  if (catalogRecordTitle) catalogRecordTitle.textContent = recordTitle;
   if (specialRecordTitle) specialRecordTitle.textContent = recordTitle;
 
   const exportNicknameInput = document.querySelector("#visitor-id");

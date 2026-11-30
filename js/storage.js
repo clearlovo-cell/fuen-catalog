@@ -131,7 +131,7 @@ export function clearPersonalData() {
 }
 
 export function validateBackup(parsed) {
-  if (!parsed || parsed.type !== BACKUP_TYPE) throw new Error("这不是斐恩图鉴的备份文件");
+  if (!parsed || parsed.type !== BACKUP_TYPE) throw new Error("这不是 FUEN ATLAS 的备份文件");
   if (Number(parsed.version) > VERSION) throw new Error("备份版本较新，请先更新网站");
 }
 

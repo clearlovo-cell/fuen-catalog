@@ -3,7 +3,6 @@ import { MEDIA_IDS, getMediaRecord, removeMediaRecord, saveMediaRecord, subscrib
 
 const DEFAULT_PHOTO = "./assets/img/uploads/series-stand.png";
 const MAX_PHOTO_SIZE = 15 * 1024 * 1024;
-const catalogImage = document.querySelector("#catalog-profile-photo");
 const specialImage = document.querySelector("#special-profile-photo");
 const openButton = document.querySelector("#profile-photo-open");
 const overlay = document.querySelector("#profile-photo-overlay");
@@ -106,7 +105,6 @@ async function refreshPhoto() {
     if (displayUrl) URL.revokeObjectURL(displayUrl);
     displayUrl = record ? URL.createObjectURL(record.blob) : "";
     const source = displayUrl || DEFAULT_PHOTO;
-    catalogImage.src = source;
     specialImage.src = source;
     restoreButton.disabled = !record;
   } catch (error) {

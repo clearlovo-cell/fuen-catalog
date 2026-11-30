@@ -29,9 +29,8 @@
 /* 首页与个人页头 */
 .site-header { position: relative; z-index: 1; }
 .hero { position: relative; padding-block: var(--sp-8); display: grid; grid-template-columns: minmax(0,1fr); gap: var(--sp-6); align-items: center; text-align: left; }
-.hero__copy { position: relative; z-index: 1; max-width: 30em; }
-.hero h1 { font-family: var(--font-display); font-size: clamp(2rem,7vw,3.5rem); font-weight: 600; letter-spacing: .05em; }
-.hero h1 span { display: inline; margin-left: .45em; font-size: .62em; letter-spacing: .12em; color: var(--c-text-2); }
+.hero__copy { position: relative; z-index: 1; max-width: none; }
+.hero h1 { font-family: var(--font-display); font-size: clamp(2rem,7vw,3.5rem); font-weight: 600; letter-spacing: .08em; }
 .hero__intro { margin: var(--sp-4) 0 0; max-width: 34em; color: var(--c-text-2); font-size: var(--fs-sm); line-height: 1.75; }
 
 /* 角色 ID 卡 */
@@ -234,7 +233,8 @@ body[data-route="catalog"] .series-section { display: block; }
 
 body[data-route="special"] .order-toggle,
 body[data-route="special"] .fab,
-body[data-route="settings"] .order-toggle { display: none; }
+body[data-route="settings"] .order-toggle,
+body[data-home-tab="ss"] .order-toggle { display: none; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: calc(var(--z-modal) + 10); width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border: 1px solid rgba(255,217,102,.4); border-radius: var(--r-pill); background: var(--c-text); color: var(--c-bg); box-shadow: var(--sh-2); font-size: var(--fs-sm); text-align: center; transform: translateX(-50%); }
 
 @media (min-width: 560px) {
@@ -251,7 +251,7 @@ body[data-route="settings"] .order-toggle { display: none; }
   .topbar__brand-short { display: none; }
   .topbar__nav { gap: var(--sp-2); }
   .topbar__nav a, .topbar__nav button { min-width: 56px; padding-inline: var(--sp-3); font-size: var(--fs-sm); }
-  .hero { grid-template-columns: minmax(0,1fr) 400px; padding-block: var(--sp-10); gap: var(--sp-10); }
+  .hero { grid-template-columns: minmax(0,1fr); padding-block: var(--sp-8); }
   .collection-hero { padding-block: var(--sp-10); }
   .idcard__media { flex-basis: 128px; }
   .idcard__media img { max-height: 200px; }
