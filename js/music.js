@@ -70,7 +70,13 @@ fileInput.addEventListener("change", async () => {
     showStatus("正在读取音乐…");
     await validateAudioFile(file, MAX_MUSIC_SIZE);
     await saveMediaRecord(MEDIA_IDS.backgroundMusic, file, file.name);
-    showStatus("音乐已保存在当前浏览器");
+    await refreshMusic();
+    if (getSoundPreferences().enabled) {
+      const played = await playBackgroundMusic();
+      if (played) showStatus("音乐已保存，正在播放");
+    } else {
+      showStatus("音乐已保存，全站声音已关闭");
+    }
   } catch (error) {
     showStatus(error.message || "音乐保存失败，请检查浏览器存储设置");
   } finally {
@@ -78,24 +84,28 @@ fileInput.addEventListener("change", async () => {
   }
 });
 
-playButton.addEventListener("click", async () => {
-  if (!currentRecord) return;
+async function playBackgroundMusic() {
+  if (!currentRecord) return false;
   if (!audio.paused) {
     audio.pause();
-    return;
+    return true;
   }
   if (!getSoundPreferences().enabled) {
     showStatus("全站声音已关闭，请先开启“声音”");
-    return;
+    return false;
   }
   try {
     await preparePlayback(audio, getSoundPreferences().backgroundVolume * (voicePlaying ? 0.35 : 1));
     await audio.play();
     showStatus("");
+    return true;
   } catch (error) {
     showStatus(error.name === "NotAllowedError" ? "请再次点击播放" : "音乐暂时无法播放，请检查音频文件");
+    return false;
   }
-});
+}
+
+playButton.addEventListener("click", playBackgroundMusic);
 
 removeButton.addEventListener("click", async () => {
   const confirmed = await confirmAction({
