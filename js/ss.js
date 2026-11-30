@@ -18,7 +18,7 @@ const imageTitle = document.querySelector("#ss-image-title");
 const modes = new Map();
 const expanded = new Set();
 const entriesById = new Map();
-let sections = [];
+let entries = [];
 let loadingPromise = null;
 let loaded = false;
 let activeReaderId = "";
@@ -45,8 +45,8 @@ function entryDomId(id) {
   return `ss-entry-${id}`;
 }
 
-function sectionDomId(slug) {
-  return `ss-section-${slug}`;
+function imageIcon() {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 17 5-5 4 4 2-2 5 5"/></svg>';
 }
 
 function modeIcon(mode) {
@@ -75,8 +75,8 @@ function renderLanguage(entry, key) {
 
 function renderFull(entry, readerMode = false) {
   const paneClass = readerMode ? "ss-reader__scroll" : "ss-card__scroll";
-  return `<section class="${paneClass} ss-full-pane"><h3>日文原文</h3><div class="ss-full-text">${renderLanguage(entry, "ja")}</div></section>
-    <section class="${paneClass} ss-full-pane"><h3>中文翻译</h3><div class="ss-full-text">${renderLanguage(entry, "zh")}</div></section>`;
+  return `<section class="${paneClass} ss-full-pane"><div class="ss-full-text">${renderLanguage(entry, "ja")}</div></section>
+    <section class="${paneClass} ss-full-pane"><div class="ss-full-text">${renderLanguage(entry, "zh")}</div></section>`;
 }
 
 function renderCardBody(entry, mode) {
@@ -88,38 +88,36 @@ function renderEntry(entry) {
   const mode = modes.get(entry.id) || "paired";
   const isExpanded = expanded.has(entry.id) && !mobileQuery.matches;
   const hasImage = Boolean(String(entry.image || "").trim());
-  return `<article id="${entryDomId(entry.id)}" class="ss-card${isExpanded ? " is-expanded" : ""}" data-ss-entry="${escapeHtml(entry.id)}" data-mode="${mode}">
-    <header class="ss-card__header">
-      <h3>${text(entry.title)}</h3>
-      <div class="ss-card__actions">
-        <button class="ss-action" type="button" data-ss-image="${escapeHtml(entry.id)}"${hasImage ? "" : " disabled"}>图片</button>
-        ${renderModeButton(entry.id, mode)}
+  return `<section id="${entryDomId(entry.id)}" class="ss-entry" data-ss-entry="${escapeHtml(entry.id)}" data-mode="${mode}">
+    <h2 class="ss-entry__title">${text(entry.title)}</h2>
+    <article class="ss-card${isExpanded ? " is-expanded" : ""}">
+      <header class="ss-card__header">
+        <div class="ss-card__actions">
+          <button class="ss-action ss-action--icon" type="button" data-ss-image="${escapeHtml(entry.id)}" aria-label="查看制品图片" title="查看制品图片"${hasImage ? "" : " disabled"}>${imageIcon()}</button>
+          ${renderModeButton(entry.id, mode)}
+        </div>
+      </header>
+      <p class="ss-card__source">来源：<span>${text(entry.source || "未标注来源")}</span></p>
+      ${renderCardBody(entry, mode)}
+      <div class="ss-card__footer">
+        <button class="ss-card__expand" type="button" data-ss-expand="${escapeHtml(entry.id)}" hidden>${isExpanded ? "收起全文" : "展开全文"}</button>
       </div>
-    </header>
-    <p class="ss-card__source">来源：<span>${text(entry.source || "未标注来源")}</span></p>
-    ${renderCardBody(entry, mode)}
-    <div class="ss-card__footer">
-      <span class="ss-card__ellipsis" aria-hidden="true">……</span>
-      <button class="ss-card__expand" type="button" data-ss-expand="${escapeHtml(entry.id)}" hidden>${isExpanded ? "收起全文" : "展开全文"}</button>
-    </div>
-  </article>`;
+    </article>
+  </section>`;
 }
 
-function directoryLink(section) {
-  return `<a href="#/catalog/ss?section=${encodeURIComponent(section.slug)}" data-ss-section-link="${escapeHtml(section.slug)}">${text(section.title)}</a>`;
+function directoryLink(entry) {
+  return `<a href="#/catalog/ss?entry=${encodeURIComponent(entry.id)}">${text(entry.title)}</a>`;
 }
 
 function renderDirectory() {
-  const html = sections.map(section => directoryLink(section)).join("");
+  const html = entries.map(entry => directoryLink(entry)).join("");
   directory.innerHTML = html;
   mobileDirectory.innerHTML = html;
 }
 
 function renderContent() {
-  content.innerHTML = sections.map(section => `<section id="${sectionDomId(section.slug)}" class="ss-section" data-ss-section="${escapeHtml(section.slug)}">
-    <h2 class="ss-section__title">${text(section.title)}</h2>
-    <div class="ss-section__entries">${section.entries.map(renderEntry).join("")}</div>
-  </section>`).join("");
+  content.innerHTML = entries.map(renderEntry).join("");
   requestAnimationFrame(updateOverflows);
 }
 
@@ -147,7 +145,6 @@ function updateOverflows() {
     card.classList.toggle("has-overflow", overflow);
     const button = card.querySelector("[data-ss-expand]");
     button.hidden = !overflow;
-    card.querySelector(".ss-card__ellipsis").hidden = !overflow || card.classList.contains("is-expanded");
   });
 }
 
@@ -260,19 +257,17 @@ async function loadSS({ force = false } = {}) {
       return response.json();
     })
     .then(data => {
-      sections = (Array.isArray(data.sections) ? data.sections : []).map(section => ({
-        ...section,
-        slug: String(section.slug || ""),
-        entries: (Array.isArray(section.entries) ? section.entries : []).map(entry => ({
-          ...entry,
-          id: String(entry.id || ""),
-          segments: (Array.isArray(entry.segments) ? entry.segments : []).filter(segment => segment.ja || segment.zh)
-        }))
-      })).filter(section => section.slug && section.entries.length);
-      sections.sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
-      sections.forEach(section => section.entries.sort((a, b) => Number(a.order || 0) - Number(b.order || 0)));
+      const sourceEntries = Array.isArray(data.entries)
+        ? data.entries
+        : (Array.isArray(data.sections) ? data.sections : []).flatMap(section => Array.isArray(section.entries) ? section.entries : []);
+      entries = sourceEntries.map(entry => ({
+        ...entry,
+        id: String(entry.id || ""),
+        segments: (Array.isArray(entry.segments) ? entry.segments : []).filter(segment => segment.ja || segment.zh)
+      })).filter(entry => entry.id && entry.segments.length);
+      entries.sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
       entriesById.clear();
-      sections.forEach(section => section.entries.forEach(entry => entriesById.set(entry.id, entry)));
+      entries.forEach(entry => entriesById.set(entry.id, entry));
       renderDirectory();
       renderContent();
       loaded = true;
@@ -289,27 +284,20 @@ async function loadSS({ force = false } = {}) {
 
 function handleDeepLink() {
   const { params } = routeParts();
-  const sectionSlug = params.get("section") || "";
   const entryId = params.get("entry") || "";
-  const targetKey = `${sectionSlug}/${entryId}`;
-  if (!targetKey.replace("/", "")) {
+  if (!entryId) {
     lastTarget = "";
     return;
   }
-  if (targetKey === lastTarget) return;
-  lastTarget = targetKey;
-  if (entryId && entriesById.has(entryId)) {
-    if (mobileQuery.matches) {
-      openReader(entryId, document.querySelector(`[data-ss-expand="${entryId}"]`));
-      return;
-    }
-    expanded.add(entryId);
-    updateCard(entryId, { preservePosition: false });
-    requestAnimationFrame(() => document.getElementById(entryDomId(entryId))?.scrollIntoView({ block: "start", behavior: "auto" }));
+  if (entryId === lastTarget || !entriesById.has(entryId)) return;
+  lastTarget = entryId;
+  if (mobileQuery.matches) {
+    openReader(entryId, document.querySelector(`[data-ss-expand="${entryId}"]`));
     return;
   }
-  const target = document.getElementById(sectionDomId(sectionSlug));
-  if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "auto" }));
+  expanded.add(entryId);
+  updateCard(entryId, { preservePosition: false });
+  requestAnimationFrame(() => document.getElementById(entryDomId(entryId))?.scrollIntoView({ block: "start", behavior: "auto" }));
 }
 
 export function updateSSRoute() {
