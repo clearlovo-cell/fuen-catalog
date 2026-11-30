@@ -31,7 +31,7 @@
 - `js/ss.js` 提供 SS 目录深链接、逐句与上下对照、制品图片浮层；桌面卡片支持内部滚动与原页展开，移动端通过全屏阅读器查看溢出内容。
 - `js/local-media.js` 使用 IndexedDB 保存自定义照片、背景音乐和六条菜单语音；`js/sound.js` 管理默认开启的全站声音总开关及独立音量、菜单语音开关。
 - `js/audio-engine.js` 复用同一个 AudioContext，通过 GainNode 控制背景音乐与菜单语音音量，兼容不支持直接设置 `HTMLMediaElement.volume` 的 iOS 浏览器；菜单语音复用同一播放器，首次用户交互时才初始化音频上下文。
-- `js/music.js` 管理本地背景音乐导入、播放／暂停、音量与移除，刷新后保留文件但不自动播放；`js/menu-voice.js` 管理六槽位语音、空槽位随机回退和实际菜单跳转播放。
+- `js/music.js` 管理本地背景音乐导入、播放／暂停、音量与移除，选择或替换后立即尝试播放；刷新后保留文件但不自动播放。`js/menu-voice.js` 管理六槽位语音、空槽位随机回退和实际菜单跳转播放。
 - `js/profile-photo.js` 管理档案页照片裁剪与恢复默认，收藏卡仅在档案页展示和编辑。
 
 ## 2. GitHub Actions 同步 COS
