@@ -1,0 +1,12 @@
+{
+  "name": "fuen-catalog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/assemble-site.mjs && node scripts/build-images.mjs",
+    "build:images": "node scripts/build-images.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.34.3"
+  }
+}
