@@ -67,40 +67,31 @@ collections:
 
   - name: ss
     label: SS 对译内容
-    description: 按章节维护 SS 原文与中文翻译，目录和阅读页由前台自动生成。
+    description: 直接维护 SS 文章、原文与中文翻译，目录和阅读页由前台自动生成。
     files:
       - name: ss
         label: SS 内容列表
         file: data/ss.json
         fields:
-          - name: sections
-            label: 章节列表
-            label_singular: 章节
+          - name: entries
+            label: 文章列表
+            label_singular: 文章
             widget: list
             summary: "{{fields.title}}"
             fields:
-              - { name: title, label: 章节标题, widget: string }
-              - { name: slug, label: 章节固定标识, widget: string, hint: "用于目录直达链接，仅使用小写英文、数字与连字符；创建后不要修改。" }
+              - { name: title, label: 文章标题, widget: string }
+              - { name: id, label: 文章固定 ID, widget: uuid, hint: "用于目录直达链接，创建后不要修改。" }
+              - { name: source, label: 来源名称, widget: string }
+              - { name: image, label: 制品图片, widget: image, required: false, hint: "不填写时前台图片按钮置灰。" }
               - { name: order, label: 排序权重, widget: number, value_type: int, default: 10, hint: "数字越小越靠前。" }
-              - name: entries
-                label: 内容条目
-                label_singular: 条目
+              - name: segments
+                label: 对译段落
+                label_singular: 段落
                 widget: list
-                summary: "{{fields.title}}"
+                summary: "{{fields.ja}}"
                 fields:
-                  - { name: title, label: 内容标题, widget: string }
-                  - { name: id, label: 内容固定 ID, widget: uuid, hint: "用于条目标识，创建后不要修改。" }
-                  - { name: source, label: 来源名称, widget: string }
-                  - { name: image, label: 制品图片, widget: image, required: false, hint: "不填写时前台“图片”按钮置灰。" }
-                  - { name: order, label: 排序权重, widget: number, value_type: int, default: 10, hint: "数字越小越靠前。" }
-                  - name: segments
-                    label: 对译段落
-                    label_singular: 段落
-                    widget: list
-                    summary: "{{fields.ja}}"
-                    fields:
-                      - { name: ja, label: 日文原文, widget: text }
-                      - { name: zh, label: 中文翻译, widget: text }
+                  - { name: ja, label: 日文原文, widget: text }
+                  - { name: zh, label: 中文翻译, widget: text }
 
   - name: series
     label: 柄图系列
