@@ -51,7 +51,7 @@ function imageIcon() {
 
 function modeIcon(mode) {
   const icon = mode === "paired"
-    ? '<path d="M4 5h16M4 5v3m16-3v3M4 12h16M4 19h16M4 16v3m16-3v3"/>'
+    ? '<path d="M4 3h16M4 3v4m16-4v4M4 12h16M4 21h16M4 17v4m16-4v4"/>'
     : '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/>';
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
 }
@@ -89,15 +89,17 @@ function renderEntry(entry) {
   const isExpanded = expanded.has(entry.id) && !mobileQuery.matches;
   const hasImage = Boolean(String(entry.image || "").trim());
   return `<section id="${entryDomId(entry.id)}" class="ss-entry" data-ss-entry="${escapeHtml(entry.id)}" data-mode="${mode}">
-    <h2 class="ss-entry__title">${text(entry.title)}</h2>
     <article class="ss-card${isExpanded ? " is-expanded" : ""}">
       <header class="ss-card__header">
+        <div class="ss-card__heading">
+          <h2 class="ss-card__title">${text(entry.title)}</h2>
+          <p class="ss-card__source">来源：<span>${text(entry.source || "未标注来源")}</span></p>
+        </div>
         <div class="ss-card__actions">
           <button class="ss-action ss-action--icon" type="button" data-ss-image="${escapeHtml(entry.id)}" aria-label="查看制品图片" title="查看制品图片"${hasImage ? "" : " disabled"}>${imageIcon()}</button>
           ${renderModeButton(entry.id, mode)}
         </div>
       </header>
-      <p class="ss-card__source">来源：<span>${text(entry.source || "未标注来源")}</span></p>
       ${renderCardBody(entry, mode)}
       <div class="ss-card__footer">
         <button class="ss-card__expand" type="button" data-ss-expand="${escapeHtml(entry.id)}" hidden>${isExpanded ? "收起全文" : "展开全文"}</button>
