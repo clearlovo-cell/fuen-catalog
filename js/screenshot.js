@@ -19,6 +19,8 @@ function initialiseScreenshotFeature() {
   const state = {
     selecting: false,
     exporting: false,
+    exportStatus: "",
+    exportError: "",
     cards: [],
     selected: new Set()
   };
@@ -26,7 +28,7 @@ function initialiseScreenshotFeature() {
   let toastTimer;
   let html2canvasPromise;
 
-  function showToast(message) {
+  function showToast(message, duration = 3600) {
     const toast = document.querySelector("#toast");
     if (!toast) return;
     clearTimeout(toastTimer);
@@ -34,7 +36,7 @@ function initialiseScreenshotFeature() {
     toast.hidden = false;
     toastTimer = window.setTimeout(() => {
       toast.hidden = true;
-    }, 3600);
+    }, duration);
   }
 
   function routeKind() {
@@ -103,8 +105,13 @@ function initialiseScreenshotFeature() {
       '[data-screenshot-action="export"]'
     );
 
-    count.textContent = `已选 ${state.selected.size} 件`;
-    exportButton.textContent = state.exporting ? "生成中…" : "导出";
+    toolbar.classList.toggle("is-exporting", state.exporting);
+    toolbar.classList.toggle("has-export-error", Boolean(state.exportError));
+
+    count.textContent = state.exporting
+      ? state.exportStatus || "正在准备导出…"
+      : state.exportError || `已选 ${state.selected.size} 件`;
+    exportButton.textContent = state.exporting ? "处理中…" : state.exportError ? "重试导出" : "导出";
     exportButton.disabled = state.exporting || state.selected.size === 0;
 
     toolbar.querySelectorAll("button").forEach(button => {
@@ -112,6 +119,11 @@ function initialiseScreenshotFeature() {
         button.disabled = state.exporting;
       }
     });
+  }
+
+  function setExportStatus(message) {
+    state.exportStatus = message;
+    updateToolbar();
   }
 
   function setPageLocked(locked) {
@@ -148,6 +160,8 @@ function initialiseScreenshotFeature() {
       cards.map(card => String(card.dataset.goodsId))
     );
     state.selecting = true;
+    state.exportError = "";
+    state.exportStatus = "";
 
     document.body.classList.add("is-screenshot-selecting");
     toolbar.hidden = false;
@@ -163,6 +177,8 @@ function initialiseScreenshotFeature() {
     if (!state.selecting) return;
 
     state.selecting = false;
+    state.exportError = "";
+    state.exportStatus = "";
 
     state.cards.forEach(card => {
       card.querySelector(".screenshot-check")?.remove();
@@ -400,10 +416,12 @@ function initialiseScreenshotFeature() {
     card.querySelectorAll("picture source").forEach(source => source.remove());
     card.querySelectorAll("img").forEach(image => {
       const source = original.querySelector("img");
+      const exportSource = source?.dataset.exportSrc;
       const originalSource = source?.dataset.originalSrc;
 
-      if (!originalSource) throw new Error("卡片原图地址缺失，无法保证导出清晰度");
-      image.src = originalSource;
+      if (!exportSource && !originalSource) throw new Error("卡片高清图片地址缺失，无法导出");
+      image.src = exportSource || originalSource;
+      image.dataset.exportStage = exportSource ? "webp" : "original";
 
       image.removeAttribute("srcset");
       image.removeAttribute("data-srcset");
@@ -517,59 +535,95 @@ function initialiseScreenshotFeature() {
     });
   }
 
-  function waitForImage(image) {
-    if (image.complete) return Promise.resolve();
-
+  function waitForImage(image, { onFallback } = {}) {
     return new Promise((resolve, reject) => {
+      let timer;
+
       const finish = error => {
         window.clearTimeout(timer);
         image.removeEventListener("load", onLoad);
         image.removeEventListener("error", onError);
         error ? reject(error) : resolve();
       };
+      const armTimer = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          finish(new Error(`「${image.alt || "制品"}」高清图片加载超时，请检查网络后重试`));
+        }, 20000);
+      };
       const onLoad = () => finish();
       const onError = () => {
-        finish(new Error("卡片原图加载失败，请重新加载图片后再导出"));
+        const original = image.dataset.originalSrc;
+        if (image.dataset.exportStage === "webp" && original) {
+          image.dataset.exportStage = "original";
+          onFallback?.(image);
+          image.src = original;
+          armTimer();
+          return;
+        }
+        const fallbackSuffix = image.dataset.exportStage === "original" && image.dataset.exportSrc ? "及原图" : "";
+        finish(new Error(`「${image.alt || "制品"}」高清图片${fallbackSuffix}加载失败，请检查网络后重试`));
       };
-      const timer = window.setTimeout(() => {
-        finish(new Error("图片加载超时，请检查网络后重试"));
-      }, 20000);
 
       image.addEventListener("load", onLoad);
       image.addEventListener("error", onError);
+      armTimer();
 
-      if (image.complete) finish();
+      if (image.complete) {
+        if (image.naturalWidth > 0) onLoad();
+        else onError();
+      }
     });
   }
 
   function decodeImage(image) {
     return new Promise((resolve, reject) => {
-      const finish = () => {
+      const finish = error => {
         window.clearTimeout(timer);
-        resolve();
+        error ? reject(error) : resolve();
       };
       const timer = window.setTimeout(() => {
-        reject(new Error("图片处理超时，请重试"));
+        finish(new Error(`「${image.alt || "制品"}」图片解码超时，请重试`));
       }, 20000);
 
-      image.decode().then(finish, finish);
+      image.decode().then(
+        () => finish(),
+        () => finish(new Error(`「${image.alt || "制品"}」图片解码失败`))
+      );
     });
   }
 
-  async function waitForImages(scope) {
+  async function waitForImages(scope, { onProgress, onFallback } = {}) {
     const images = [...scope.querySelectorAll("img")];
+    let completed = 0;
+    onProgress?.(completed, images.length);
 
-    await Promise.all(
+    const results = await Promise.allSettled(
       images.map(async image => {
-        await waitForImage(image);
+        await waitForImage(image, { onFallback });
 
         if (image.naturalWidth === 0) {
-          throw new Error("卡片原图加载失败，请重新加载图片后再导出");
+          throw new Error(`「${image.alt || "制品"}」图片尚未加载完成，请重试`);
         }
 
-        await decodeImage(image);
+        try {
+          await decodeImage(image);
+        } catch (error) {
+          const original = image.dataset.originalSrc;
+          if (image.dataset.exportStage !== "webp" || !original) throw error;
+          image.dataset.exportStage = "original";
+          onFallback?.(image);
+          image.src = original;
+          await waitForImage(image, { onFallback });
+          if (image.naturalWidth === 0) throw error;
+          await decodeImage(image);
+        }
+        completed += 1;
+        onProgress?.(completed, images.length);
       })
     );
+    const failure = results.find(result => result.status === "rejected");
+    if (failure) throw failure.reason;
 
     if (document.fonts?.ready) {
       await withTimeout(
@@ -898,7 +952,7 @@ function initialiseScreenshotFeature() {
     return canvas;
   }
 
-  async function renderBatch(cards, title) {
+  async function renderBatch(cards, title, batchLabel = "") {
     const layout = chooseExportLayout(cards.length);
     const nativeRenderer = useNativeRenderer();
 
@@ -910,7 +964,17 @@ function initialiseScreenshotFeature() {
 
     try {
       if (nativeRenderer) prepareNativeImages(sheet);
-      await waitForImages(sheet);
+      let fallbackMessage = "";
+      await waitForImages(sheet, {
+        onProgress: (completed, total) => {
+          if (!fallbackMessage) setExportStatus(`${batchLabel}正在加载高清图片 ${completed}/${total}`);
+        },
+        onFallback: image => {
+          fallbackMessage = `${batchLabel}「${image.alt || "制品"}」WebP 加载失败，正在尝试原图…`;
+          setExportStatus(fallbackMessage);
+        }
+      });
+      setExportStatus(`${batchLabel}高清图片已就绪，正在生成图片…`);
 
       const actualHeight = Math.ceil(
         sheet.getBoundingClientRect().height
@@ -993,10 +1057,10 @@ function initialiseScreenshotFeature() {
   async function downloadCanvas(canvas, filename) {
     const blob = await withTimeout(
       new Promise(resolve => {
-        canvas.toBlob(resolve, "image/png");
+        canvas.toBlob(resolve, "image/webp", 0.95);
       }),
       30000,
-      "PNG 编码超时（canvas.toBlob），请重试"
+      "图片编码超时（canvas.toBlob），请重试"
     );
 
     if (!blob) {
@@ -1005,11 +1069,12 @@ function initialiseScreenshotFeature() {
       );
     }
 
+    const extension = blob.type === "image/webp" ? "webp" : "png";
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = filename;
+    link.download = `${filename}.${extension}`;
 
     document.body.append(link);
     link.click();
@@ -1028,6 +1093,8 @@ function initialiseScreenshotFeature() {
     }
 
     state.exporting = true;
+    state.exportError = "";
+    state.exportStatus = "";
     updateToolbar();
     updateStartButton();
 
@@ -1040,9 +1107,11 @@ function initialiseScreenshotFeature() {
       const baseName = `${route.label}_${localDate()}`;
 
       for (let index = 0; index < batches.length; index += 1) {
+        const batchLabel = batches.length > 1 ? `第 ${index + 1}/${batches.length} 张 · ` : "";
         const canvas = await renderBatch(
           batches[index],
-          exportTitle()
+          exportTitle(),
+          batchLabel
         );
 
         const suffix =
@@ -1050,9 +1119,10 @@ function initialiseScreenshotFeature() {
             ? `_${String(index + 1).padStart(2, "0")}`
             : "";
 
+        setExportStatus(`${batchLabel}正在编码并保存图片…`);
         await downloadCanvas(
           canvas,
-          `${baseName}${suffix}.png`
+          `${baseName}${suffix}`
         );
 
         if (batches.length > 1) {
@@ -1071,9 +1141,12 @@ function initialiseScreenshotFeature() {
       exitSelection({ restoreFocus: false });
     } catch (error) {
       console.error("截图导出失败", error);
-      showToast(error.message || "图片生成失败，请稍后重试");
+      const message = error.message || "图片生成失败，请稍后重试";
+      state.exportError = `导出失败：${message}`;
+      showToast(message, 7000);
     } finally {
       state.exporting = false;
+      state.exportStatus = "";
 
       if (state.selecting) {
         updateToolbar();

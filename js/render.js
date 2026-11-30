@@ -45,9 +45,11 @@ export function renderImage({ src, imageMeta = null, alt = "", className = "", w
   const source = srcset
     ? `<source type="image/webp" ${eager ? "srcset" : "data-srcset"}="${escapeHtml(srcset)}" sizes="${escapeHtml(resolvedSizes)}">`
     : "";
+  const exportVariant = usage === "card" ? variantsFor(imageMeta, "detail").at(-1) : null;
+  const exportSource = exportVariant ? ` data-export-src="${escapeHtml(imageSrc(exportVariant.src))}"` : "";
   const stage = srcset ? "optimized" : "original";
   const priority = fetchpriority ? ` fetchpriority="${escapeHtml(fetchpriority)}"` : "";
-  return `<picture>${source}<img ${eager ? "src" : "data-src"}="${escapeHtml(original)}" data-original-src="${escapeHtml(original)}" alt="${escapeHtml(alt)}" class="${escapeHtml(className)}" width="${Number(width)}" height="${Number(height || width)}" loading="${loading}" decoding="async"${priority} data-image-fallback data-image-usage="${escapeHtml(usage)}" data-fallback-stage="${stage}" data-image-state="${eager ? "loading" : "unrequested"}"${eager ? "" : " data-image-deferred"}${srcset ? " data-has-variants=\"true\"" : ""}></picture>`;
+  return `<picture>${source}<img ${eager ? "src" : "data-src"}="${escapeHtml(original)}" data-original-src="${escapeHtml(original)}"${exportSource} alt="${escapeHtml(alt)}" class="${escapeHtml(className)}" width="${Number(width)}" height="${Number(height || width)}" loading="${loading}" decoding="async"${priority} data-image-fallback data-image-usage="${escapeHtml(usage)}" data-fallback-stage="${stage}" data-image-state="${eager ? "loading" : "unrequested"}"${eager ? "" : " data-image-deferred"}${srcset ? " data-has-variants=\"true\"" : ""}></picture>`;
 }
 
 function clearOptimizedSources(img) {
