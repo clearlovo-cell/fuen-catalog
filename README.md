@@ -10,12 +10,14 @@
 - `data/guide.json`：设置页结构化说明板块与独立 QA 条目，可在 CMS 中新增、删除和排序。
 - `data/ss.json`：SS 文章、来源、制品图片及日中对应段落，目录与两种对照视图由前台自动生成，不设置章节层级。
 - `data/meta.json`：部署时根据谷子与系列数据的最近 Git 修改时间自动生成，无需手工维护。
+- `data/image-manifest.json`：构建时生成的本地 WebP 衍生图清单，源仓库不包含该文件，前台缺少清单时自动使用原图。
 - `js/filter.js`：材质拆分与 `filterGoods(allData, filters)` 纯函数。
-- `js/render.js`：`imgUrl`、`renderImage`、卡片与详情渲染；`CARD_FIELDS` 集中控制卡面字段。
-- `assets/img/`：本地演示图与兜底图；正式图片建议全部托管到 Cloudinary。
+- `js/render.js`：`renderImage`、响应式图片、卡片与详情渲染；`CARD_FIELDS` 集中控制卡面字段。
+- `js/image-loader.js`：首屏加载、提前 1.5 屏加载与解码、当前视口优先及空闲后台预取。
+- `assets/img/uploads/`：CMS 原图，保持原路径和原始质量；`assets/img/derived/` 只存在于构建产物中。
 - `functions/oauth/`：腾讯云 SCF 的 GitHub OAuth 授权函数。
 
-前台每次加载 JSON 都附加时间戳并使用 `cache: "no-cache"`，避免 CDN 或浏览器长期保留旧数据。COS 如另外配置了强缓存，请给 `data/*.json` 设置较短的缓存时间。
+图鉴、SS 和图片清单请求使用相同 URL 与 `cache: "no-cache"`，通过 ETag 检查更新，不再附加时间戳。COS 上传时为 JSON 设置 `no-cache`；带内容哈希的衍生图使用一年 `immutable` 缓存，固定路径的默认立绘与原图不使用该策略。
 
 ### 访客本地记录与备份
 
@@ -34,9 +36,20 @@
 - `js/music.js` 管理本地背景音乐导入、播放／暂停、音量与移除，选择或替换后立即尝试播放；刷新后保留文件但不自动播放。`js/menu-voice.js` 管理六槽位语音、空槽位随机回退和实际菜单跳转播放。
 - `js/profile-photo.js` 管理档案页照片裁剪与恢复默认，收藏卡仅在档案页展示和编辑。
 
-## 2. GitHub Actions 同步 COS
+## 2. GitHub Actions 构建与发布
 
-工作流位于 `.github/workflows/deploy.yml`，使用腾讯云官方 COS Python SDK。脚本只发布 `index.html`、`CNAME`、`favicon.png`、`assets/`、`css/`、`js/`、`data/` 和 `admin/`，不会上传工作流、云函数或项目文档；`assets/audio/` 不发布，成功后会清理 COS 上的旧音频。
+工作流位于 `.github/workflows/deploy.yml`。`build` 作业先组装包含全部原图的 `dist/`，再使用 Sharp 生成 WebP 衍生图和清单，COS 与 GitHub Pages 分别发布同一份产物。公开产物只包含 `index.html`、`CNAME`、`favicon.png`、`assets/`、`css/`、`js/`、`data/` 和 `admin/`；`assets/audio/` 不发布，COS 发布成功后会清理旧音频。
+
+本地构建需要 Node.js 22：
+
+```bash
+npm ci
+npm run build
+```
+
+`dist/` 和 `node_modules/` 不提交到仓库。图片构建失败时工作流会给出警告并继续发布原图版本，不会把优化失败当作优化成功。
+
+### COS
 
 1. 在腾讯云创建 COS 存储桶，开启“静态网站”，首页设为 `index.html`。存储桶需允许公开读取、私有写入。
 2. 建议在访问管理（CAM）创建仅拥有目标存储桶所需权限的子用户 API 密钥，不要使用主账号密钥。
@@ -47,6 +60,10 @@
    - `COS_REGION`：存储桶地域，例如 `ap-guangzhou`。
 4. 推送 `main` 分支后，Actions 会读取 COS 文件列表，仅上传新增或内容变化的文件，未变化文件直接跳过；也可在 Actions 页手动运行。临时网络错误会退避重试，整个上传步骤最长运行 20 分钟。
 5. 直接使用 COS 默认静态网站域名通常不要求为该域名另行备案；若绑定中国大陆自定义域名与 CDN，需按腾讯云要求完成 ICP 备案后再接入。
+
+### GitHub Pages
+
+在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。`deploy-pages` 作业会发布构建产物，而不是直接发布源分支；源分支中的图片仍保持原始 PNG/JPG/WebP。
 
 ## 3. 腾讯云 SCF OAuth 部署
 
@@ -77,7 +94,13 @@
 1. 打开 `/admin/` 并通过 GitHub 授权。
 2. 进入 **谷子 → 谷子列表**，在列表中添加一项。
 3. 填写名称、系列、类型、平台、年份、状态等字段；上传建议不低于 800×800px、单张不超过 5MB 的图片。
-4. 保存并提交。 CMS 会更新 `data/goods.json`，推送后由 GitHub Actions 同步到 COS。
+4. 保存并提交。CMS 会更新 `data/goods.json`，推送后由 GitHub Actions 自动生成衍生图并发布，无需手工转换或维护清单。
+
+### 图片展示与高清导出
+
+商品卡使用 360/640/960px WebP，系列封面使用 256px WebP，详情和 SS 图片按可用尺寸加载高质量大图。所有衍生图按原图内容哈希命名，保留透明通道、宽高比和 EXIF 方向，不放大低分辨率原图。图片进入视口前约 1.5 屏开始加载并解码，空闲时最多两张低优先级后台预取；省流或明显弱网时停止全量后台预取。
+
+衍生图加载失败时依次回退原图和兜底图。截图导出优先使用最高可用的详情级 WebP（800/960/1200px，不使用卡片 640px 缩略图），加载失败时回退原图；导出文件以质量 0.95 编码为 WebP，浏览器不支持时自动回退 PNG。底部操作栏展示图片加载进度、原图回退、生成和编码状态，失败原因保持可见并允许重试。完整约束与验收标准见 `docs/image-optimization-requirements.md`。
 
 ### 替换兜底图
 
@@ -96,7 +119,7 @@
 
 网站不随包提供背景音乐或菜单语音。访客在设置页自行导入本地音频，文件仅写入当前浏览器的 IndexedDB，不会经过 CMS 或服务器。背景音乐最大 40MB，单条菜单语音最大 10MB；实际可播放格式取决于访客浏览器。
 
-收藏卡照片在档案页本地裁剪，原图最大 15MB，处理后的 WebP 图片保存在 IndexedDB。默认图片仍为 `assets/img/uploads/series-stand.png`，恢复默认时会删除自定义图片，不删除默认素材。
+收藏卡照片在档案页本地裁剪，原图最大 15MB，处理后的 WebP 图片保存在 IndexedDB。默认原图仍为 `assets/img/uploads/series-stand.png`，页面展示使用构建生成的 400px WebP，编辑时读取原图；衍生图失败会回退原图。恢复默认时会删除自定义图片，不删除默认素材。
 
 新备份为 ZIP 格式，内含 `manifest.json` 与可选媒体文件。自定义照片默认包含，音频由访客在导出前勾选；导入旧版 JSON 时不要求媒体文件。媒体与当前设备重复时需确认后才会替换。
 
