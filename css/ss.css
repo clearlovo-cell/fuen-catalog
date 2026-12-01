@@ -29,8 +29,8 @@
 .ss-directory__list a { min-height: 40px; display: flex; align-items: center; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-btn); color: var(--c-text-2); font-size: var(--fs-sm); }
 .ss-directory__list a:hover, .ss-directory__list a:focus-visible { background: var(--c-hover-soft); color: var(--c-accent-text); }
 .ss-directory--desktop { display: none; }
-.ss-directory--mobile { margin-bottom: var(--sp-5); }
-.ss-directory--mobile summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--sp-4); font-weight: 600; cursor: pointer; list-style: none; }
+.ss-directory--mobile { position: sticky; top: calc(60px + env(safe-area-inset-top)); z-index: var(--z-filter-panel); max-height: calc(100dvh - 76px - env(safe-area-inset-top)); margin-bottom: var(--sp-5); overflow-y: auto; overscroll-behavior: contain; background: var(--c-panel-strong); box-shadow: var(--sh-2); backdrop-filter: blur(12px); scrollbar-width: thin; scrollbar-color: var(--c-scrollbar-thumb) transparent; }
+.ss-directory--mobile summary { position: sticky; top: 0; z-index: 1; min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--sp-4); background: var(--c-panel-strong); font-weight: 600; cursor: pointer; list-style: none; }
 .ss-directory--mobile summary::-webkit-details-marker { display: none; }
 .ss-directory--mobile summary::after { content: "+"; color: var(--c-text-2); font-size: var(--fs-lg); font-weight: 400; }
 .ss-directory--mobile[open] summary::after { content: "−"; }
@@ -97,7 +97,8 @@
 @media (min-width: 768px) {
   .ss-view { padding-block: var(--sp-8) var(--sp-10); }
   .ss-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-8); align-items: start; }
-  .ss-directory--desktop { position: sticky; top: 92px; display: block; }
+  .ss-directory--desktop { position: sticky; top: 92px; display: block; max-height: calc(100dvh - 116px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--c-scrollbar-thumb) transparent; }
+  .ss-directory--desktop h2 { position: sticky; top: 0; z-index: 1; background: var(--c-panel-strong); }
   .ss-directory--mobile { display: none; }
   .ss-card { padding: var(--sp-5); }
   .ss-card__actions { display: flex; }
