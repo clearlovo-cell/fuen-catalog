@@ -38,6 +38,7 @@ let cardFadeFrame = 0;
 let mobileDirectoryFrame = 0;
 let directoryCollapsed = false;
 let directoryPointerActive = false;
+let directoryInteractionUntil = 0;
 let lastScrollY = window.scrollY;
 let directionStartY = window.scrollY;
 let scrollDirection = 0;
@@ -208,7 +209,7 @@ function setMobileDirectoryHidden(hidden) {
 
 function updateMobileDirectory() {
   const y = window.scrollY;
-  if (directoryPointerActive) {
+  if (directoryPointerActive || performance.now() < directoryInteractionUntil) {
     lastScrollY = y;
     directionStartY = y;
     scrollDirection = 0;
@@ -555,9 +556,14 @@ export function initialiseSS() {
       const id = expandButton.dataset.ssExpand;
       if (mobileQuery.matches) openReader(id, expandButton);
       else {
-        if (expanded.has(id)) expanded.delete(id);
-        else expanded.add(id);
-        updateCard(id);
+        if (expanded.has(id)) {
+          expanded.delete(id);
+          updateCard(id, { preservePosition: false });
+          requestAnimationFrame(() => document.getElementById(entryDomId(id))?.scrollIntoView({ block: "start", behavior: "auto" }));
+        } else {
+          expanded.add(id);
+          updateCard(id);
+        }
       }
       return;
     }
@@ -581,11 +587,20 @@ export function initialiseSS() {
   mobileDirectoryDetails.addEventListener("toggle", scheduleCardFade);
   directorySticky.addEventListener("pointerdown", () => {
     directoryPointerActive = true;
+    directoryInteractionUntil = performance.now() + 600;
     scrollDirection = 0;
     directionStartY = lastScrollY = window.scrollY;
   });
+  mobileDirectoryDetails.querySelector("summary").addEventListener("click", event => {
+    event.preventDefault();
+    directoryInteractionUntil = performance.now() + 600;
+    scrollDirection = 0;
+    directionStartY = lastScrollY = window.scrollY;
+    mobileDirectoryDetails.open = !mobileDirectoryDetails.open;
+  });
   const endDirectoryPointer = () => {
     directoryPointerActive = false;
+    directoryInteractionUntil = performance.now() + 600;
     scrollDirection = 0;
     directionStartY = lastScrollY = window.scrollY;
   };
