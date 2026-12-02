@@ -43,7 +43,7 @@
 .ss-directory--mobile[open] summary::after { content: "−"; }
 .ss-directory--mobile[open] summary { border-bottom: 1px solid var(--c-line); }
 .ss-content, .ss-entry { min-width: 0; }
-.ss-entry { position: relative; scroll-margin-top: 84px; }
+.ss-entry { position: relative; scroll-margin-top: 8px; }
 .ss-entry + .ss-entry { margin-top: var(--sp-10); }
 .ss-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .ss-card__heading { min-width: 0; }
