@@ -195,8 +195,8 @@ function updateCardFade() {
   }
   const boundary = directorySticky.getBoundingClientRect().bottom;
   content.querySelectorAll(".ss-card").forEach(card => {
-    const distance = card.getBoundingClientRect().top - boundary;
-    const opacity = Math.max(0, Math.min(1, (distance - 24) / 96));
+    const distance = card.getBoundingClientRect().bottom - boundary;
+    const opacity = Math.max(0, Math.min(1, distance / 48));
     const value = opacity.toFixed(3);
     if (card.dataset.fadeOpacity === value) return;
     card.dataset.fadeOpacity = value;
