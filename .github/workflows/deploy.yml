@@ -92,10 +92,13 @@ jobs:
           import time
           import hashlib
           import mimetypes
+          from multiprocessing import get_context
           from qcloud_cos import CosConfig, CosS3Client
 
           DIST = 'dist'
           MAX_ATTEMPTS = 4
+          UPLOAD_TIMEOUT = 120
+          LARGE_FILE_THRESHOLD = 1024 * 1024
 
           for name in ('COS_REGION', 'COS_BUCKET', 'TENCENT_CLOUD_SECRET_ID', 'TENCENT_CLOUD_SECRET_KEY'):
               if not os.environ.get(name):
@@ -195,6 +198,21 @@ jobs:
           uploaded = 0
           skipped = 0
 
+          def matches_remote(remote, item, key):
+              if not remote or remote['size'] != item['size']:
+                  return False
+              if remote['etag'] == item['md5']:
+                  return True
+              if item['size'] < LARGE_FILE_THRESHOLD:
+                  return False
+              response = with_retries(
+                  lambda: client.head_object(Bucket=bucket, Key=key),
+                  f'Check remote metadata {key}'
+              )
+              metadata = response.get('Metadata', {})
+              remote_md5 = metadata.get('x-cos-meta-local-md5') or response.get('x-cos-meta-local-md5')
+              return remote_md5 == item['md5']
+
           def release_order(key):
               if key.startswith('assets/'):
                   return 0, key
@@ -208,28 +226,60 @@ jobs:
                   return 4, key
               return 5, key
 
+          def upload_worker(item, key, connection):
+              try:
+                  worker_client = CosS3Client(config)
+                  options = {
+                      'Bucket': bucket,
+                      'Key': key,
+                      'ContentType': item['type'],
+                      'Metadata': {'x-cos-meta-local-md5': item['md5']}
+                  }
+                  if item['cache_control']:
+                      options['CacheControl'] = item['cache_control']
+                  if item['size'] >= LARGE_FILE_THRESHOLD:
+                      worker_client.upload_file(
+                          LocalFilePath=item['path'],
+                          PartSize=1,
+                          MAXThread=4,
+                          **options
+                      )
+                  else:
+                      with open(item['path'], 'rb') as file:
+                          worker_client.put_object(Body=file, **options)
+                  connection.send({'ok': True})
+              except Exception as error:
+                  connection.send({'ok': False, 'error': f'{type(error).__name__}: {error}'})
+              finally:
+                  connection.close()
+
+          def upload_with_deadline(item, key):
+              parent_connection, child_connection = get_context('fork').Pipe(duplex=False)
+              process = get_context('fork').Process(target=upload_worker, args=(item, key, child_connection))
+              process.daemon = True
+              process.start()
+              child_connection.close()
+              process.join(UPLOAD_TIMEOUT)
+              if process.is_alive():
+                  process.terminate()
+                  process.join()
+                  parent_connection.close()
+                  raise TimeoutError(f'{key}: upload timed out after {UPLOAD_TIMEOUT} seconds')
+              result = parent_connection.recv() if parent_connection.poll() else {'ok': False, 'error': f'Upload process exited with code {process.exitcode}'}
+              parent_connection.close()
+              if not result.get('ok'):
+                  raise RuntimeError(result.get('error') or f'Upload process exited with code {process.exitcode}')
+
           for key, item in sorted(local_files.items(), key=lambda entry: release_order(entry[0])):
-              remote = remote_files.get(key)
-              if remote and remote['size'] == item['size'] and remote['etag'] == item['md5']:
+              if matches_remote(remote_files.get(key), item, key):
                   skipped += 1
                   continue
 
-              print(f'Uploading: {key} ({item["type"]})', flush=True)
-
-              def upload(item=item, key=key):
-                  with open(item['path'], 'rb') as file:
-                      options = {
-                          'Bucket': bucket,
-                          'Body': file,
-                          'Key': key,
-                          'ContentType': item['type']
-                      }
-                      if item['cache_control']:
-                          options['CacheControl'] = item['cache_control']
-                      return client.put_object(**options)
-
-              with_retries(upload, f'Upload {key}')
+              started_at = time.monotonic()
+              print(f'Start upload: {key} ({item["size"] / (1024 * 1024):.2f} MiB)', flush=True)
+              with_retries(lambda: upload_with_deadline(item, key), f'Upload {key}')
               uploaded += 1
+              print(f'Completed upload: {key} ({time.monotonic() - started_at:.1f}s)', flush=True)
 
           legacy_audio = [key for key in remote_files if key.startswith('assets/audio/')]
           for start in range(0, len(legacy_audio), 1000):
