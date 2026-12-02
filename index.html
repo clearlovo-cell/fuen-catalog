@@ -208,8 +208,16 @@
         </details>
       </div>
       <div class="ss-layout">
-        <aside class="ss-directory ss-directory--desktop">
-          <h2>目录</h2>
+        <button id="ss-directory-expand" class="ss-directory-expand ss-directory__toggle" type="button" aria-label="展开目录" title="展开目录" aria-controls="ss-directory-list" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <aside id="ss-directory-desktop" class="ss-directory ss-directory--desktop">
+          <div class="ss-directory__header">
+            <h2>目录</h2>
+            <button id="ss-directory-collapse" class="ss-directory__toggle" type="button" aria-label="收起目录" title="收起目录" aria-controls="ss-directory-list">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+          </div>
           <nav id="ss-directory-list" class="ss-directory__list" aria-label="SS 目录"></nav>
         </aside>
         <div id="ss-content" class="ss-content">
