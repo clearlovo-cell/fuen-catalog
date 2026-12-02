@@ -31,6 +31,7 @@ let lastTarget = "";
 let activeEntryId = "";
 let activeEntryFrame = 0;
 let directoryClipFrame = 0;
+let directoryClipTop = -1;
 let resizeTimer;
 
 function text(value) {
@@ -176,12 +177,14 @@ function scheduleActiveEntry() {
 
 function updateDirectoryClip() {
   if (!mobileQuery.matches || !isSSRoute()) {
-    layout.style.removeProperty("clip-path");
+    if (directoryClipTop !== -1) layout.style.removeProperty("clip-path");
+    directoryClipTop = -1;
     return;
   }
   const clipTop = Math.max(0, directorySticky.getBoundingClientRect().bottom - layout.getBoundingClientRect().top);
-  if (clipTop > 0) layout.style.clipPath = `inset(${clipTop}px 0 0)`;
-  else layout.style.removeProperty("clip-path");
+  if (Math.abs(clipTop - directoryClipTop) < 0.1) return;
+  directoryClipTop = clipTop;
+  layout.style.clipPath = `inset(${clipTop}px 0 0)`;
 }
 
 function scheduleDirectoryClip() {
@@ -492,7 +495,7 @@ export function initialiseSS() {
     scheduleDirectoryClip();
   });
   window.addEventListener("scroll", scheduleActiveEntry, { passive: true });
-  window.addEventListener("scroll", scheduleDirectoryClip, { passive: true });
+  window.addEventListener("scroll", updateDirectoryClip, { passive: true });
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
