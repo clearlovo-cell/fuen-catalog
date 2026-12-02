@@ -29,7 +29,7 @@
 .ss-directory__list a { min-height: 40px; display: flex; align-items: center; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-btn); color: var(--c-text-2); font-size: var(--fs-sm); }
 .ss-directory__list a:hover, .ss-directory__list a:focus-visible, .ss-directory__list a.is-active { background: var(--c-hover-soft); color: var(--c-accent-text); }
 .ss-directory--desktop { display: none; }
-.ss-directory-sticky { position: sticky; top: calc(60px + env(safe-area-inset-top)); z-index: var(--z-filter-panel); margin-bottom: var(--sp-2); padding-block: var(--sp-2) var(--sp-3); background: transparent; }
+.ss-directory-sticky { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: var(--z-filter-panel); margin-bottom: var(--sp-2); padding-block: 0 var(--sp-3); background: transparent; }
 .ss-directory--mobile { position: relative; max-height: calc(66dvh - 80px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; background: var(--c-panel-strong); box-shadow: var(--sh-2); backdrop-filter: blur(12px); scrollbar-width: thin; scrollbar-color: var(--c-scrollbar-thumb) transparent; }
 .ss-directory--mobile summary { position: sticky; top: 0; z-index: 1; min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--sp-4); background: var(--c-panel-strong); font-weight: 600; cursor: pointer; list-style: none; }
 .ss-directory--mobile summary::-webkit-details-marker { display: none; }
@@ -88,6 +88,7 @@
 
 @media (max-width: 767px) {
   .home-tabs a { flex: 1; min-width: 0; }
+  .ss-layout { will-change: clip-path; }
   .ss-entry { scroll-margin-top: 140px; }
   .ss-card__body--paired { max-height: 260px; overflow: hidden; }
   .ss-card__body--paired .ss-card__scroll { overflow: visible; }
