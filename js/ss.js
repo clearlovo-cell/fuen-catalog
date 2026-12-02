@@ -37,8 +37,7 @@ let activeEntryFrame = 0;
 let cardFadeFrame = 0;
 let mobileDirectoryFrame = 0;
 let directoryCollapsed = false;
-let directoryPointerActive = false;
-let directoryInteractionUntil = 0;
+let mobileDirectoryHidden = false;
 let lastScrollY = window.scrollY;
 let directionStartY = window.scrollY;
 let scrollDirection = 0;
@@ -201,6 +200,7 @@ function setDirectoryCollapsed(collapsed) {
 }
 
 function setMobileDirectoryHidden(hidden) {
+  mobileDirectoryHidden = hidden;
   if (hidden) mobileDirectoryDetails.open = false;
   directorySticky.classList.toggle("is-directory-hidden", hidden);
   if (hidden) directorySticky.setAttribute("aria-hidden", "true");
@@ -209,13 +209,14 @@ function setMobileDirectoryHidden(hidden) {
 
 function updateMobileDirectory() {
   const y = window.scrollY;
-  if (directoryPointerActive || performance.now() < directoryInteractionUntil) {
+  if (!mobileQuery.matches || !isSSRoute()) {
+    setMobileDirectoryHidden(false);
     lastScrollY = y;
     directionStartY = y;
     scrollDirection = 0;
     return;
   }
-  if (!mobileQuery.matches || !isSSRoute()) {
+  if (mobileDirectoryDetails.open) {
     setMobileDirectoryHidden(false);
     lastScrollY = y;
     directionStartY = y;
@@ -230,12 +231,16 @@ function updateMobileDirectory() {
     return;
   }
   const delta = y - lastScrollY;
+  if (Math.abs(delta) < 2) return;
   const direction = Math.sign(delta);
-  if (direction && direction !== scrollDirection) {
+  if (direction !== scrollDirection) {
     scrollDirection = direction;
     directionStartY = lastScrollY;
   }
-  if (scrollDirection && Math.abs(y - directionStartY) >= 16) setMobileDirectoryHidden(scrollDirection > 0);
+  if (Math.abs(y - directionStartY) >= 24) {
+    if (mobileDirectoryHidden && scrollDirection < 0) setMobileDirectoryHidden(false);
+    else if (!mobileDirectoryHidden && scrollDirection > 0 && y > 96) setMobileDirectoryHidden(true);
+  }
   lastScrollY = y;
 }
 
@@ -479,7 +484,7 @@ async function loadSS({ force = false } = {}) {
 function locateEntry(entryId) {
   setActiveEntry(entryId);
   requestAnimationFrame(() => {
-    document.getElementById(entryDomId(entryId))?.scrollIntoView({ block: mobileQuery.matches ? "start" : "center", behavior: "auto" });
+    document.getElementById(entryDomId(entryId))?.scrollIntoView({ block: "start", behavior: "auto" });
   });
 }
 
@@ -585,27 +590,13 @@ export function initialiseSS() {
   directory.addEventListener("click", handleDirectoryClick);
   mobileDirectory.addEventListener("click", handleDirectoryClick);
   mobileDirectoryDetails.addEventListener("toggle", scheduleCardFade);
-  directorySticky.addEventListener("pointerdown", () => {
-    directoryPointerActive = true;
-    directoryInteractionUntil = performance.now() + 600;
-    scrollDirection = 0;
-    directionStartY = lastScrollY = window.scrollY;
-  });
   mobileDirectoryDetails.querySelector("summary").addEventListener("click", event => {
     event.preventDefault();
-    directoryInteractionUntil = performance.now() + 600;
+    setMobileDirectoryHidden(false);
     scrollDirection = 0;
     directionStartY = lastScrollY = window.scrollY;
     mobileDirectoryDetails.open = !mobileDirectoryDetails.open;
   });
-  const endDirectoryPointer = () => {
-    directoryPointerActive = false;
-    directoryInteractionUntil = performance.now() + 600;
-    scrollDirection = 0;
-    directionStartY = lastScrollY = window.scrollY;
-  };
-  window.addEventListener("pointerup", endDirectoryPointer);
-  window.addEventListener("pointercancel", endDirectoryPointer);
   document.querySelector("#ss-reader-close").addEventListener("click", closeReader);
   readerMode.addEventListener("click", () => { if (activeReaderId) toggleMode(activeReaderId); });
   document.querySelector("#ss-image-close").addEventListener("click", closeImage);
@@ -614,6 +605,7 @@ export function initialiseSS() {
     if (!mobileQuery.matches || !mobileDirectoryDetails.open || directorySticky.contains(event.target)) return;
     mobileDirectoryDetails.open = false;
     scheduleCardFade();
+    scheduleMobileDirectory();
   });
   document.addEventListener("keydown", event => {
     if (!imageOverlay.hidden) {
