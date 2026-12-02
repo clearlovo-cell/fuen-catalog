@@ -1250,7 +1250,7 @@
           "zh": "跨越遥远的时光，与心爱之人再度相逢。仿佛在期待着那一天——。"
         }
       ],
-      "image": "assets/img/uploads/美发ss.jpg"
+      "image": "assets/img/uploads/美发ss.png"
     },
     {
       "order": 10,
@@ -1261,8 +1261,7 @@
         {
           "ja": "采购中",
           "zh": "采购中"
-        },
-        {}
+        }
       ]
     },
     {
