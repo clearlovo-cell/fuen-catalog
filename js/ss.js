@@ -314,6 +314,41 @@ function updateOverflows() {
   });
 }
 
+function expandDesktopCard(id) {
+  const entry = document.getElementById(entryDomId(id));
+  const card = entry?.querySelector(".ss-card");
+  if (!entry || !card) return;
+  const container = card.querySelector(".ss-card__scroll");
+  const containerTop = container?.getBoundingClientRect().top || 0;
+  const selector = entry.dataset.mode === "full" ? ".ss-full-pane:last-child p[lang='zh-CN']" : ".ss-pair p[lang='zh-CN']";
+  const paragraphs = [...card.querySelectorAll(selector)];
+  const anchor = paragraphs.find(paragraph => paragraph.getBoundingClientRect().top >= containerTop + 1) || paragraphs.at(-1);
+  const previousAnchorTop = anchor?.getBoundingClientRect().top;
+
+  expanded.add(id);
+  card.classList.add("is-expanded");
+  card.querySelectorAll(".ss-card__scroll").forEach(scroll => { scroll.scrollTop = 0; });
+  card.querySelector("[data-ss-expand]").textContent = "收起全文";
+  updateOverflows();
+
+  if (anchor && previousAnchorTop !== undefined) {
+    const offset = anchor.getBoundingClientRect().top - previousAnchorTop;
+    if (Math.abs(offset) > 1) window.scrollTo({ top: window.scrollY + offset, behavior: "auto" });
+  }
+}
+
+function collapseDesktopCard(id) {
+  const entry = document.getElementById(entryDomId(id));
+  const card = entry?.querySelector(".ss-card");
+  if (!entry || !card) return;
+  expanded.delete(id);
+  card.classList.remove("is-expanded");
+  card.querySelectorAll(".ss-card__scroll").forEach(scroll => { scroll.scrollTop = 0; });
+  card.querySelector("[data-ss-expand]").textContent = "展开全文";
+  updateOverflows();
+  requestAnimationFrame(() => entry.scrollIntoView({ block: "start", behavior: "auto" }));
+}
+
 function updateCard(id, { preservePosition = true } = {}) {
   const card = document.getElementById(entryDomId(id));
   const entry = entriesById.get(id);
@@ -561,14 +596,8 @@ export function initialiseSS() {
       const id = expandButton.dataset.ssExpand;
       if (mobileQuery.matches) openReader(id, expandButton);
       else {
-        if (expanded.has(id)) {
-          expanded.delete(id);
-          updateCard(id, { preservePosition: false });
-          requestAnimationFrame(() => document.getElementById(entryDomId(id))?.scrollIntoView({ block: "start", behavior: "auto" }));
-        } else {
-          expanded.add(id);
-          updateCard(id);
-        }
+        if (expanded.has(id)) collapseDesktopCard(id);
+        else expandDesktopCard(id);
       }
       return;
     }
