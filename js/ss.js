@@ -7,6 +7,11 @@ const directory = document.querySelector("#ss-directory-list");
 const mobileDirectory = document.querySelector("#ss-directory-mobile-list");
 const mobileDirectoryDetails = document.querySelector("#ss-directory-mobile");
 const directorySticky = document.querySelector(".ss-directory-sticky");
+const layout = document.querySelector(".ss-layout");
+const desktopDirectory = document.querySelector("#ss-directory-desktop");
+const directoryCollapse = document.querySelector("#ss-directory-collapse");
+const directoryExpand = document.querySelector("#ss-directory-expand");
+const topbar = document.querySelector(".topbar");
 const reader = document.querySelector("#ss-reader");
 const readerBody = document.querySelector("#ss-reader-body");
 const readerTitle = document.querySelector("#ss-reader-title");
@@ -30,6 +35,11 @@ let lastTarget = "";
 let activeEntryId = "";
 let activeEntryFrame = 0;
 let cardFadeFrame = 0;
+let mobileDirectoryFrame = 0;
+let directoryCollapsed = false;
+let lastScrollY = window.scrollY;
+let directionStartY = window.scrollY;
+let scrollDirection = 0;
 let resizeTimer;
 
 function text(value) {
@@ -139,7 +149,7 @@ function setActiveEntry(id) {
     if (selected) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   });
-  if (!changed || mobileQuery.matches) return;
+  if (!changed || mobileQuery.matches || directoryCollapsed) return;
   const container = document.querySelector(".ss-directory--desktop");
   const link = [...directory.querySelectorAll("[data-ss-directory]")].find(item => item.dataset.ssDirectory === id);
   if (!container || !link) return;
@@ -173,6 +183,62 @@ function scheduleActiveEntry() {
   });
 }
 
+function setDirectoryCollapsed(collapsed) {
+  if (mobileQuery.matches) return;
+  directoryCollapsed = collapsed;
+  layout.classList.toggle("is-directory-collapsed", collapsed);
+  desktopDirectory.hidden = collapsed;
+  directoryExpand.hidden = !collapsed;
+  updateOverflows();
+  scheduleActiveEntry();
+  if (!collapsed && activeEntryId) {
+    const activeId = activeEntryId;
+    activeEntryId = "";
+    setActiveEntry(activeId);
+  }
+}
+
+function setMobileDirectoryHidden(hidden) {
+  if (hidden) mobileDirectoryDetails.open = false;
+  directorySticky.classList.toggle("is-directory-hidden", hidden);
+  if (hidden) directorySticky.setAttribute("aria-hidden", "true");
+  else directorySticky.removeAttribute("aria-hidden");
+}
+
+function updateMobileDirectory() {
+  const y = window.scrollY;
+  if (!mobileQuery.matches || !isSSRoute()) {
+    setMobileDirectoryHidden(false);
+    lastScrollY = y;
+    directionStartY = y;
+    scrollDirection = 0;
+    return;
+  }
+  if (y <= 24) {
+    setMobileDirectoryHidden(false);
+    scrollDirection = 0;
+    directionStartY = y;
+    lastScrollY = y;
+    return;
+  }
+  const delta = y - lastScrollY;
+  const direction = Math.sign(delta);
+  if (direction && direction !== scrollDirection) {
+    scrollDirection = direction;
+    directionStartY = lastScrollY;
+  }
+  if (scrollDirection && Math.abs(y - directionStartY) >= 16) setMobileDirectoryHidden(scrollDirection > 0);
+  lastScrollY = y;
+}
+
+function scheduleMobileDirectory() {
+  if (mobileDirectoryFrame) return;
+  mobileDirectoryFrame = requestAnimationFrame(() => {
+    mobileDirectoryFrame = 0;
+    updateMobileDirectory();
+  });
+}
+
 function clearCardFade() {
   content.querySelectorAll(".ss-card").forEach(card => {
     card.style.removeProperty("opacity");
@@ -187,13 +253,7 @@ function updateCardFade() {
     clearCardFade();
     return;
   }
-  const stickyTop = Number.parseFloat(getComputedStyle(directorySticky).top) || 0;
-  const stickyActive = directorySticky.getBoundingClientRect().top <= stickyTop + 1;
-  if (!stickyActive) {
-    clearCardFade();
-    return;
-  }
-  const boundary = directorySticky.getBoundingClientRect().bottom;
+  const boundary = topbar.getBoundingClientRect().bottom;
   content.querySelectorAll(".ss-card").forEach(card => {
     const distance = card.getBoundingClientRect().bottom - boundary;
     const opacity = Math.max(0, Math.min(1, distance / 48));
@@ -420,6 +480,7 @@ export function updateSSRoute() {
   document.querySelector("#catalog").hidden = active;
   document.body.dataset.homeTab = active ? "ss" : "atlas";
   scheduleCardFade();
+  scheduleMobileDirectory();
   document.querySelectorAll("[data-home-tab]").forEach(link => {
     const selected = link.dataset.homeTab === (active ? "ss" : "atlas");
     if (selected && stateRouteIsCatalog()) link.setAttribute("aria-current", "page");
@@ -449,6 +510,8 @@ function stateRouteIsCatalog() {
 }
 
 export function initialiseSS() {
+  directoryCollapse.addEventListener("click", () => setDirectoryCollapsed(true));
+  directoryExpand.addEventListener("click", () => setDirectoryCollapsed(false));
   content.addEventListener("click", event => {
     if (event.target.closest("#ss-retry")) {
       loadSS({ force: true });
@@ -513,15 +576,20 @@ export function initialiseSS() {
     updateOverflows();
     scheduleActiveEntry();
     scheduleCardFade();
+    scheduleMobileDirectory();
   });
-  window.addEventListener("scroll", scheduleActiveEntry, { passive: true });
-  window.addEventListener("scroll", scheduleCardFade, { passive: true });
+  window.addEventListener("scroll", () => {
+    scheduleActiveEntry();
+    scheduleCardFade();
+    scheduleMobileDirectory();
+  }, { passive: true });
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       updateOverflows();
       scheduleActiveEntry();
       scheduleCardFade();
+      scheduleMobileDirectory();
     }, 120);
   });
 }
