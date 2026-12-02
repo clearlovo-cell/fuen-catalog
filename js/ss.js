@@ -37,6 +37,7 @@ let activeEntryFrame = 0;
 let cardFadeFrame = 0;
 let mobileDirectoryFrame = 0;
 let directoryCollapsed = false;
+let directoryPointerActive = false;
 let lastScrollY = window.scrollY;
 let directionStartY = window.scrollY;
 let scrollDirection = 0;
@@ -207,6 +208,12 @@ function setMobileDirectoryHidden(hidden) {
 
 function updateMobileDirectory() {
   const y = window.scrollY;
+  if (directoryPointerActive) {
+    lastScrollY = y;
+    directionStartY = y;
+    scrollDirection = 0;
+    return;
+  }
   if (!mobileQuery.matches || !isSSRoute()) {
     setMobileDirectoryHidden(false);
     lastScrollY = y;
@@ -327,6 +334,19 @@ function toggleMode(id) {
   if (activeReaderId === id) renderReader(id, nextMode);
 }
 
+function fitImageDialog() {
+  if (mobileQuery.matches || !imageElement?.naturalWidth) {
+    imageDialog.style.removeProperty("width");
+    return;
+  }
+  const headerHeight = imageDialog.querySelector("header").offsetHeight;
+  const availableWidth = Math.min(1080, window.innerWidth - 48);
+  const availableHeight = window.innerHeight - headerHeight - 32;
+  const ratio = imageElement.naturalWidth / imageElement.naturalHeight;
+  const width = Math.min(imageElement.naturalWidth, availableWidth, availableHeight * ratio);
+  imageDialog.style.width = `${Math.max(1, Math.round(width))}px`;
+}
+
 function openImage(id, trigger) {
   const entry = entriesById.get(id);
   if (!entry?.image) return;
@@ -346,8 +366,10 @@ function openImage(id, trigger) {
   });
   imageElement = imageBody.querySelector("img");
   imageElement.id = "ss-image";
+  imageElement.addEventListener("load", fitImageDialog, { once: true });
   bindImageFallbacks(imageBody);
   imageOverlay.hidden = false;
+  if (imageElement.complete) fitImageDialog();
   document.body.classList.add("is-modal-open");
   requestAnimationFrame(() => document.querySelector("#ss-image-close").focus());
 }
@@ -356,6 +378,7 @@ function closeImage() {
   if (imageOverlay.hidden) return;
   imageOverlay.hidden = true;
   imageBody.replaceChildren();
+  imageDialog.style.removeProperty("width");
   imageElement = null;
   if (reader.hidden) document.body.classList.remove("is-modal-open");
   imageReturnFocus?.focus();
@@ -556,10 +579,27 @@ export function initialiseSS() {
   directory.addEventListener("click", handleDirectoryClick);
   mobileDirectory.addEventListener("click", handleDirectoryClick);
   mobileDirectoryDetails.addEventListener("toggle", scheduleCardFade);
+  directorySticky.addEventListener("pointerdown", () => {
+    directoryPointerActive = true;
+    scrollDirection = 0;
+    directionStartY = lastScrollY = window.scrollY;
+  });
+  const endDirectoryPointer = () => {
+    directoryPointerActive = false;
+    scrollDirection = 0;
+    directionStartY = lastScrollY = window.scrollY;
+  };
+  window.addEventListener("pointerup", endDirectoryPointer);
+  window.addEventListener("pointercancel", endDirectoryPointer);
   document.querySelector("#ss-reader-close").addEventListener("click", closeReader);
   readerMode.addEventListener("click", () => { if (activeReaderId) toggleMode(activeReaderId); });
   document.querySelector("#ss-image-close").addEventListener("click", closeImage);
   imageOverlay.addEventListener("click", event => { if (event.target === imageOverlay) closeImage(); });
+  document.addEventListener("click", event => {
+    if (!mobileQuery.matches || !mobileDirectoryDetails.open || directorySticky.contains(event.target)) return;
+    mobileDirectoryDetails.open = false;
+    scheduleCardFade();
+  });
   document.addEventListener("keydown", event => {
     if (!imageOverlay.hidden) {
       if (event.key === "Escape") { event.preventDefault(); closeImage(); }
@@ -590,6 +630,7 @@ export function initialiseSS() {
       scheduleActiveEntry();
       scheduleCardFade();
       scheduleMobileDirectory();
+      fitImageDialog();
     }, 120);
   });
 }
