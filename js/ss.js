@@ -7,7 +7,6 @@ const directory = document.querySelector("#ss-directory-list");
 const mobileDirectory = document.querySelector("#ss-directory-mobile-list");
 const mobileDirectoryDetails = document.querySelector("#ss-directory-mobile");
 const directorySticky = document.querySelector(".ss-directory-sticky");
-const layout = document.querySelector(".ss-layout");
 const reader = document.querySelector("#ss-reader");
 const readerBody = document.querySelector("#ss-reader-body");
 const readerTitle = document.querySelector("#ss-reader-title");
@@ -30,8 +29,7 @@ let imageReturnFocus = null;
 let lastTarget = "";
 let activeEntryId = "";
 let activeEntryFrame = 0;
-let directoryClipFrame = 0;
-let directoryClipTop = -1;
+let cardFadeFrame = 0;
 let resizeTimer;
 
 function text(value) {
@@ -175,23 +173,44 @@ function scheduleActiveEntry() {
   });
 }
 
-function updateDirectoryClip() {
-  if (!mobileQuery.matches || !isSSRoute()) {
-    if (directoryClipTop !== -1) layout.style.removeProperty("clip-path");
-    directoryClipTop = -1;
-    return;
-  }
-  const clipTop = Math.max(0, directorySticky.getBoundingClientRect().bottom - layout.getBoundingClientRect().top);
-  if (Math.abs(clipTop - directoryClipTop) < 0.1) return;
-  directoryClipTop = clipTop;
-  layout.style.clipPath = `inset(${clipTop}px 0 0)`;
+function clearCardFade() {
+  content.querySelectorAll(".ss-card").forEach(card => {
+    card.style.removeProperty("opacity");
+    card.style.removeProperty("pointer-events");
+    card.style.removeProperty("will-change");
+    delete card.dataset.fadeOpacity;
+  });
 }
 
-function scheduleDirectoryClip() {
-  if (directoryClipFrame) return;
-  directoryClipFrame = requestAnimationFrame(() => {
-    directoryClipFrame = 0;
-    updateDirectoryClip();
+function updateCardFade() {
+  if (!mobileQuery.matches || !isSSRoute()) {
+    clearCardFade();
+    return;
+  }
+  const stickyTop = Number.parseFloat(getComputedStyle(directorySticky).top) || 0;
+  const stickyActive = directorySticky.getBoundingClientRect().top <= stickyTop + 1;
+  if (!stickyActive) {
+    clearCardFade();
+    return;
+  }
+  const boundary = directorySticky.getBoundingClientRect().bottom;
+  content.querySelectorAll(".ss-card").forEach(card => {
+    const distance = card.getBoundingClientRect().top - boundary;
+    const opacity = Math.max(0, Math.min(1, (distance - 24) / 96));
+    const value = opacity.toFixed(3);
+    if (card.dataset.fadeOpacity === value) return;
+    card.dataset.fadeOpacity = value;
+    card.style.opacity = value;
+    card.style.pointerEvents = opacity === 0 ? "none" : "";
+    card.style.willChange = opacity > 0 && opacity < 1 ? "opacity" : "";
+  });
+}
+
+function scheduleCardFade() {
+  if (cardFadeFrame) return;
+  cardFadeFrame = requestAnimationFrame(() => {
+    cardFadeFrame = 0;
+    updateCardFade();
   });
 }
 
@@ -235,6 +254,7 @@ function updateCard(id, { preservePosition = true } = {}) {
     const nextTop = nextCard.getBoundingClientRect().top;
     if (Math.abs(nextTop - previousTop) > 1) window.scrollTo({ top: window.scrollY + nextTop - previousTop, behavior: "auto" });
   }
+  updateCardFade();
   requestAnimationFrame(updateOverflows);
 }
 
@@ -399,7 +419,7 @@ export function updateSSRoute() {
   document.querySelector(".filter-section").hidden = active;
   document.querySelector("#catalog").hidden = active;
   document.body.dataset.homeTab = active ? "ss" : "atlas";
-  scheduleDirectoryClip();
+  scheduleCardFade();
   document.querySelectorAll("[data-home-tab]").forEach(link => {
     const selected = link.dataset.homeTab === (active ? "ss" : "atlas");
     if (selected && stateRouteIsCatalog()) link.setAttribute("aria-current", "page");
@@ -472,7 +492,7 @@ export function initialiseSS() {
   };
   directory.addEventListener("click", handleDirectoryClick);
   mobileDirectory.addEventListener("click", handleDirectoryClick);
-  mobileDirectoryDetails.addEventListener("toggle", scheduleDirectoryClip);
+  mobileDirectoryDetails.addEventListener("toggle", scheduleCardFade);
   document.querySelector("#ss-reader-close").addEventListener("click", closeReader);
   readerMode.addEventListener("click", () => { if (activeReaderId) toggleMode(activeReaderId); });
   document.querySelector("#ss-image-close").addEventListener("click", closeImage);
@@ -492,16 +512,16 @@ export function initialiseSS() {
     content.querySelectorAll("[data-ss-entry]").forEach(card => updateCard(card.dataset.ssEntry, { preservePosition: false }));
     updateOverflows();
     scheduleActiveEntry();
-    scheduleDirectoryClip();
+    scheduleCardFade();
   });
   window.addEventListener("scroll", scheduleActiveEntry, { passive: true });
-  window.addEventListener("scroll", updateDirectoryClip, { passive: true });
+  window.addEventListener("scroll", scheduleCardFade, { passive: true });
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       updateOverflows();
       scheduleActiveEntry();
-      scheduleDirectoryClip();
+      scheduleCardFade();
     }, 120);
   });
 }
