@@ -6,6 +6,8 @@ const content = document.querySelector("#ss-content");
 const directory = document.querySelector("#ss-directory-list");
 const mobileDirectory = document.querySelector("#ss-directory-mobile-list");
 const mobileDirectoryDetails = document.querySelector("#ss-directory-mobile");
+const directorySticky = document.querySelector(".ss-directory-sticky");
+const layout = document.querySelector(".ss-layout");
 const reader = document.querySelector("#ss-reader");
 const readerBody = document.querySelector("#ss-reader-body");
 const readerTitle = document.querySelector("#ss-reader-title");
@@ -26,6 +28,9 @@ let activeReaderId = "";
 let readerReturnFocus = null;
 let imageReturnFocus = null;
 let lastTarget = "";
+let activeEntryId = "";
+let activeEntryFrame = 0;
+let directoryClipFrame = 0;
 let resizeTimer;
 
 function text(value) {
@@ -110,7 +115,7 @@ function renderEntry(entry) {
 }
 
 function directoryLink(entry) {
-  return `<a href="#/catalog/ss?entry=${encodeURIComponent(entry.id)}">${text(entry.title)}</a>`;
+  return `<a href="#/catalog/ss?entry=${encodeURIComponent(entry.id)}" data-ss-directory="${escapeHtml(entry.id)}">${text(entry.title)}</a>`;
 }
 
 function renderDirectory() {
@@ -122,6 +127,69 @@ function renderDirectory() {
 function renderContent() {
   content.innerHTML = entries.map(renderEntry).join("");
   requestAnimationFrame(updateOverflows);
+  scheduleActiveEntry();
+}
+
+function setActiveEntry(id) {
+  if (!entriesById.has(id)) return;
+  const changed = activeEntryId !== id;
+  activeEntryId = id;
+  document.querySelectorAll("[data-ss-directory]").forEach(link => {
+    const selected = link.dataset.ssDirectory === id;
+    link.classList.toggle("is-active", selected);
+    if (selected) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  if (!changed || mobileQuery.matches) return;
+  const container = document.querySelector(".ss-directory--desktop");
+  const link = [...directory.querySelectorAll("[data-ss-directory]")].find(item => item.dataset.ssDirectory === id);
+  if (!container || !link) return;
+  const linkTop = link.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+  container.scrollTo({ top: linkTop - container.clientHeight / 2 + link.offsetHeight / 2, behavior: "auto" });
+}
+
+function updateActiveEntry() {
+  if (mobileQuery.matches || !loaded || !isSSRoute()) return;
+  const center = window.innerHeight / 2;
+  let nearestId = "";
+  let nearestDistance = Infinity;
+  content.querySelectorAll("[data-ss-entry]").forEach(entry => {
+    const rect = entry.getBoundingClientRect();
+    const distance = center >= rect.top && center <= rect.bottom
+      ? 0
+      : Math.min(Math.abs(rect.top - center), Math.abs(rect.bottom - center));
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestId = entry.dataset.ssEntry;
+    }
+  });
+  if (nearestId) setActiveEntry(nearestId);
+}
+
+function scheduleActiveEntry() {
+  if (activeEntryFrame) return;
+  activeEntryFrame = requestAnimationFrame(() => {
+    activeEntryFrame = 0;
+    updateActiveEntry();
+  });
+}
+
+function updateDirectoryClip() {
+  if (!mobileQuery.matches || !isSSRoute()) {
+    layout.style.removeProperty("clip-path");
+    return;
+  }
+  const clipTop = Math.max(0, directorySticky.getBoundingClientRect().bottom - layout.getBoundingClientRect().top);
+  if (clipTop > 0) layout.style.clipPath = `inset(${clipTop}px 0 0)`;
+  else layout.style.removeProperty("clip-path");
+}
+
+function scheduleDirectoryClip() {
+  if (directoryClipFrame) return;
+  directoryClipFrame = requestAnimationFrame(() => {
+    directoryClipFrame = 0;
+    updateDirectoryClip();
+  });
 }
 
 function showLoading() {
@@ -301,22 +369,24 @@ async function loadSS({ force = false } = {}) {
   return loadingPromise;
 }
 
+function locateEntry(entryId) {
+  setActiveEntry(entryId);
+  requestAnimationFrame(() => {
+    document.getElementById(entryDomId(entryId))?.scrollIntoView({ block: mobileQuery.matches ? "start" : "center", behavior: "auto" });
+  });
+}
+
 function handleDeepLink() {
   const { params } = routeParts();
   const entryId = params.get("entry") || "";
   if (!entryId) {
     lastTarget = "";
+    scheduleActiveEntry();
     return;
   }
   if (entryId === lastTarget || !entriesById.has(entryId)) return;
   lastTarget = entryId;
-  if (mobileQuery.matches) {
-    openReader(entryId, document.querySelector(`[data-ss-expand="${entryId}"]`));
-    return;
-  }
-  expanded.add(entryId);
-  updateCard(entryId, { preservePosition: false });
-  requestAnimationFrame(() => document.getElementById(entryDomId(entryId))?.scrollIntoView({ block: "start", behavior: "auto" }));
+  locateEntry(entryId);
 }
 
 export function updateSSRoute() {
@@ -326,6 +396,7 @@ export function updateSSRoute() {
   document.querySelector(".filter-section").hidden = active;
   document.querySelector("#catalog").hidden = active;
   document.body.dataset.homeTab = active ? "ss" : "atlas";
+  scheduleDirectoryClip();
   document.querySelectorAll("[data-home-tab]").forEach(link => {
     const selected = link.dataset.homeTab === (active ? "ss" : "atlas");
     if (selected && stateRouteIsCatalog()) link.setAttribute("aria-current", "page");
@@ -387,9 +458,18 @@ export function initialiseSS() {
       if (card.classList.contains("has-overflow")) openReader(card.dataset.ssEntry, card.querySelector("[data-ss-expand]"));
     }
   });
-  mobileDirectory.addEventListener("click", event => {
-    if (event.target.closest("a")) mobileDirectoryDetails.open = false;
-  });
+  const handleDirectoryClick = event => {
+    const link = event.target.closest("[data-ss-directory]");
+    if (!link) return;
+    if (link.closest("#ss-directory-mobile-list")) mobileDirectoryDetails.open = false;
+    if (routeParts().params.get("entry") === link.dataset.ssDirectory) {
+      event.preventDefault();
+      locateEntry(link.dataset.ssDirectory);
+    }
+  };
+  directory.addEventListener("click", handleDirectoryClick);
+  mobileDirectory.addEventListener("click", handleDirectoryClick);
+  mobileDirectoryDetails.addEventListener("toggle", scheduleDirectoryClip);
   document.querySelector("#ss-reader-close").addEventListener("click", closeReader);
   readerMode.addEventListener("click", () => { if (activeReaderId) toggleMode(activeReaderId); });
   document.querySelector("#ss-image-close").addEventListener("click", closeImage);
@@ -408,9 +488,17 @@ export function initialiseSS() {
     if (!mobileQuery.matches) closeReader();
     content.querySelectorAll("[data-ss-entry]").forEach(card => updateCard(card.dataset.ssEntry, { preservePosition: false }));
     updateOverflows();
+    scheduleActiveEntry();
+    scheduleDirectoryClip();
   });
+  window.addEventListener("scroll", scheduleActiveEntry, { passive: true });
+  window.addEventListener("scroll", scheduleDirectoryClip, { passive: true });
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(updateOverflows, 120);
+    resizeTimer = window.setTimeout(() => {
+      updateOverflows();
+      scheduleActiveEntry();
+      scheduleDirectoryClip();
+    }, 120);
   });
 }
