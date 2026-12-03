@@ -1,6 +1,7 @@
 import { bindImageFallbacks, escapeHtml, renderImage } from "./render.js";
 
 const mobileQuery = window.matchMedia("(max-width: 767px)");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const view = document.querySelector("#ss-view");
 const content = document.querySelector("#ss-content");
 const directory = document.querySelector("#ss-directory-list");
@@ -342,13 +343,50 @@ function collapseDesktopCard(id) {
   const entry = document.getElementById(entryDomId(id));
   const card = entry?.querySelector(".ss-card");
   if (!entry || !card) return;
-  const pageScrollY = window.scrollY;
+  const button = card.querySelector("[data-ss-expand]");
+  const startHeight = card.getBoundingClientRect().height;
+  const startScrollY = window.scrollY;
   expanded.delete(id);
   card.classList.remove("is-expanded");
-  card.querySelectorAll(".ss-card__scroll").forEach(scroll => { scroll.scrollTop = scroll.scrollHeight; });
-  card.querySelector("[data-ss-expand]").textContent = "展开全文";
-  updateOverflows();
-  if (window.scrollY !== pageScrollY) window.scrollTo({ top: pageScrollY, behavior: "auto" });
+  const endHeight = card.getBoundingClientRect().height;
+  if (endHeight >= startHeight) {
+    button.textContent = "展开全文";
+    updateOverflows();
+    return;
+  }
+
+  card.classList.add("is-expanded");
+  card.style.height = `${startHeight}px`;
+  card.style.overflow = "hidden";
+  card.classList.remove("is-expanded");
+  button.disabled = true;
+  button.textContent = "展开全文";
+  const targetScrollY = Math.max(0, startScrollY - (startHeight - endHeight));
+  const finish = () => {
+    card.style.removeProperty("height");
+    card.style.removeProperty("overflow");
+    button.disabled = false;
+    updateOverflows();
+    if (window.scrollY !== targetScrollY) window.scrollTo({ top: targetScrollY, behavior: "auto" });
+  };
+  if (reducedMotion.matches) {
+    finish();
+    return;
+  }
+
+  const startedAt = performance.now();
+  const duration = 220;
+  function frame(now) {
+    const progress = Math.min(1, (now - startedAt) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const currentHeight = startHeight + (endHeight - startHeight) * eased;
+    card.style.height = `${currentHeight}px`;
+    const nextScrollY = Math.max(0, startScrollY - (startHeight - currentHeight));
+    window.scrollTo({ top: nextScrollY, behavior: "auto" });
+    if (progress < 1) requestAnimationFrame(frame);
+    else finish();
+  }
+  requestAnimationFrame(frame);
 }
 
 function updateCard(id, { preservePosition = true } = {}) {

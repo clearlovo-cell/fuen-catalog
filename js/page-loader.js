@@ -1,5 +1,5 @@
-const MINIMUM_DURATION = 800;
-const EXIT_DURATION = 1000;
+const MINIMUM_DURATION = 500;
+const EXIT_DURATION = 500;
 const loader = document.querySelector("#route-loader");
 const main = document.querySelector("#main-content");
 const blockedRegions = [main, document.querySelector(".topbar"), document.querySelector("#menu-toggle"), document.querySelector(".mobile-quick-nav")];
