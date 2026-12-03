@@ -32,3 +32,8 @@ export async function prepareHomeArtwork() {
     } catch {}
   }
 }
+
+document.querySelector("[data-home-scroll]")?.addEventListener("click", () => {
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  document.querySelector(".series-section")?.scrollIntoView({ behavior, block: "start" });
+});

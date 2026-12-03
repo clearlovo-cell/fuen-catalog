@@ -324,6 +324,7 @@ function expandDesktopCard(id) {
     : card.querySelector(".ss-card__scroll");
   const offset = chineseScroll?.scrollTop || 0;
 
+  card.style.removeProperty("margin-top");
   expanded.add(id);
   card.classList.add("is-expanded");
   card.querySelectorAll(".ss-card__scroll").forEach(scroll => { scroll.scrollTop = 0; });
@@ -345,31 +346,43 @@ function collapseDesktopCard(id) {
   if (!entry || !card) return;
   const button = card.querySelector("[data-ss-expand]");
   const startHeight = card.getBoundingClientRect().height;
-  const startScrollY = window.scrollY;
+  card.style.height = `${startHeight}px`;
+  card.style.overflow = "hidden";
+  const measurement = card.cloneNode(true);
+  measurement.classList.remove("is-expanded");
+  measurement.style.position = "absolute";
+  measurement.style.visibility = "hidden";
+  measurement.style.pointerEvents = "none";
+  measurement.style.height = "auto";
+  measurement.style.marginTop = "0px";
+  measurement.setAttribute("aria-hidden", "true");
+  entry.append(measurement);
+  const endHeight = measurement.getBoundingClientRect().height;
+  measurement.remove();
   expanded.delete(id);
   card.classList.remove("is-expanded");
-  const endHeight = card.getBoundingClientRect().height;
   if (endHeight >= startHeight) {
+    card.style.removeProperty("height");
+    card.style.removeProperty("overflow");
     button.textContent = "展开全文";
     updateOverflows();
     return;
   }
 
-  card.classList.add("is-expanded");
-  card.style.height = `${startHeight}px`;
-  card.style.overflow = "hidden";
-  card.classList.remove("is-expanded");
-  button.disabled = true;
+  const distance = startHeight - endHeight;
+  card.querySelectorAll(".ss-card__scroll").forEach(scroll => { scroll.scrollTop = scroll.scrollHeight; });
+  card.style.marginTop = "0px";
+  button.style.pointerEvents = "none";
   button.textContent = "展开全文";
-  const targetScrollY = Math.max(0, startScrollY - (startHeight - endHeight));
   const finish = () => {
     card.style.removeProperty("height");
     card.style.removeProperty("overflow");
-    button.disabled = false;
+    card.querySelectorAll(".ss-card__scroll").forEach(scroll => { scroll.scrollTop = scroll.scrollHeight; });
+    button.style.removeProperty("pointer-events");
     updateOverflows();
-    if (window.scrollY !== targetScrollY) window.scrollTo({ top: targetScrollY, behavior: "auto" });
   };
   if (reducedMotion.matches) {
+    card.style.marginTop = `${distance}px`;
     finish();
     return;
   }
@@ -379,10 +392,8 @@ function collapseDesktopCard(id) {
   function frame(now) {
     const progress = Math.min(1, (now - startedAt) / duration);
     const eased = 1 - Math.pow(1 - progress, 3);
-    const currentHeight = startHeight + (endHeight - startHeight) * eased;
-    card.style.height = `${currentHeight}px`;
-    const nextScrollY = Math.max(0, startScrollY - (startHeight - currentHeight));
-    window.scrollTo({ top: nextScrollY, behavior: "auto" });
+    card.style.height = `${startHeight - distance * eased}px`;
+    card.style.marginTop = `${distance * eased}px`;
     if (progress < 1) requestAnimationFrame(frame);
     else finish();
   }
