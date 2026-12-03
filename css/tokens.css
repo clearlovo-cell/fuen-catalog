@@ -1,26 +1,26 @@
 :root {
   color-scheme: light;
   /* 基底 */
-  --c-bg: #F6F3F1;
-  --c-surface: #FFFEFD;
-  --c-surface-sunken: #F0ECE9;
-  --c-line: #E4DCD6;
+  --c-bg: #FFFFFF;
+  --c-surface: #FFFFFF;
+  --c-surface-sunken: #FAF7F8;
+  --c-line: #E7E1DC;
   --c-line-input: #C9BFB8;
-  --c-nav-bg: rgba(251, 249, 247, .94);
-  --c-topbar-bg: rgba(251, 249, 247, .78);
+  --c-nav-bg: rgba(255, 255, 255, .94);
+  --c-topbar-bg: rgba(255, 255, 255, .78);
   --c-control-bg: var(--c-nav-bg);
   --c-control-hover: #FFFFFF;
-  --c-panel: rgba(255, 254, 253, .9);
-  --c-panel-soft: rgba(251, 249, 247, .78);
-  --c-panel-strong: rgba(251, 249, 247, .97);
-  --c-band-start: rgba(254, 249, 247, .94);
+  --c-panel: #FFFFFF;
+  --c-panel-soft: rgba(255, 255, 255, .85);
+  --c-panel-strong: #FFFFFF;
+  --c-band-start: rgba(255, 255, 255, .94);
   --c-band-end: rgba(255, 255, 255, .82);
-  --c-card-bg: rgba(255, 254, 253, .7);
-  --c-card-body-bg: rgba(255, 254, 253, .86);
-  --c-card-media: #F0ECE9;
-  --c-card-bd: #E4DCD6;
-  --c-card-shadow: 0 8px 24px rgba(74, 63, 53, .1), 0 2px 6px rgba(74, 63, 53, .05);
-  --c-card-shadow-hover: 0 14px 32px rgba(74, 63, 53, .14), 0 4px 10px rgba(74, 63, 53, .07);
+  --c-card-bg: #FFFFFF;
+  --c-card-body-bg: #FFFFFF;
+  --c-card-media: #FFFFFF;
+  --c-card-bd: transparent;
+  --c-card-shadow: 0 10px 28px rgba(74, 63, 53, .1), 0 2px 8px rgba(74, 63, 53, .06);
+  --c-card-shadow-hover: 0 16px 36px rgba(74, 63, 53, .14), 0 4px 12px rgba(74, 63, 53, .08);
   --c-price-tag-bg: rgba(74, 64, 59, .92);
   --c-overlay: rgba(74, 63, 53, .62);
   --c-overlay-soft: rgba(74, 63, 53, .36);
@@ -103,7 +103,7 @@
   --r-sheet: 16px;
   --r-pill: 999px;
 
-  --sh-1: 0 1px 2px rgba(74,63,53,.06), 0 2px 8px rgba(74,63,53,.05);
+  --sh-1: 0 2px 4px rgba(74,63,53,.09), 0 6px 16px rgba(74,63,53,.11);
   --sh-2: 0 2px 4px rgba(74,63,53,.06), 0 6px 16px rgba(74,63,53,.10);
   --sh-3: 0 16px 48px rgba(74,63,53,.22);
   --sh-focus: 0 0 0 3px rgba(150, 85, 105, .24);

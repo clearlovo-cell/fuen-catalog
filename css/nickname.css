@@ -7,7 +7,8 @@
   margin: var(--sp-3) auto 0;
   padding: 0 var(--sp-4);
   display: block;
-  border: 1px solid var(--c-line-input);
+  border: 0;
+  box-shadow: var(--sh-1);
   border-radius: var(--r-btn);
   outline: none;
   background: var(--c-panel-soft);
@@ -17,5 +18,5 @@
 }
 .nickname-card input::placeholder { color: var(--c-text-3); font-size: var(--fs-xs); opacity: .65; }
 .nickname-card input:focus { border-color: var(--c-accent-text); box-shadow: var(--sh-focus); }
-.nickname-connector { width: min(100%, 360px); margin: var(--sp-4) auto 0; display: flex; align-items: center; justify-content:center; }
+.nickname-connector { width: min(100%, 360px); margin: var(--sp-4) auto 0; display: flex; align-items: center; justify-content: center; }
 .nickname-card__slogan { margin-top: var(--sp-5); }

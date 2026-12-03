@@ -14,8 +14,8 @@ public_folder: "./assets/img/uploads"
 
 collections:
   - name: settings
-    label: 网站设置
-    description: 维护设置页信息、说明板块与常见问答，保存后随网站一起更新。
+    label: Help 与网站信息
+    description: 维护 Help 页信息、说明板块与常见问答，保存后随网站一起更新。
     files:
       - name: site
         label: 网站信息
@@ -27,7 +27,7 @@ collections:
           - { name: xiaohongshu, label: 小红书链接, widget: string }
           - { name: disclaimer, label: 非官方声明, widget: text }
       - name: guide
-        label: 设置板块
+        label: 帮助板块
         file: data/guide.json
         fields:
           - name: sections
@@ -66,7 +66,7 @@ collections:
                   - { name: answer, label: 回答, widget: text }
 
   - name: ss
-    label: SS 对译内容
+    label: 留言与短篇
     description: 直接维护 SS 文章、原文与中文翻译，目录和阅读页由前台自动生成。
     files:
       - name: ss
@@ -92,6 +92,26 @@ collections:
                 fields:
                   - { name: ja, label: 日文原文, widget: text }
                   - { name: zh, label: 中文翻译, widget: text }
+
+  - name: news
+    label: News 更新记录
+    description: 维护前台 News 页的更新记录，默认按日期倒序显示。
+    files:
+      - name: news
+        label: 更新记录列表
+        file: data/news.json
+        fields:
+          - name: entries
+            label: 更新记录
+            label_singular: 记录
+            widget: list
+            add_to_top: true
+            summary: "{{fields.date}} {{fields.title}}"
+            fields:
+              - { name: date, label: 更新日期, widget: date, format: "YYYY-MM-DD" }
+              - { name: category, label: 更新分类, widget: string, required: false, hint: "例如：图鉴、SS、页面功能、视觉调整。" }
+              - { name: title, label: 更新摘要, widget: string }
+              - { name: detail, label: 详细说明, widget: text, required: false }
 
   - name: series
     label: 柄图系列

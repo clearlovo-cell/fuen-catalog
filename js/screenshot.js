@@ -41,8 +41,8 @@ function initialiseScreenshotFeature() {
 
   function routeKind() {
     const route = document.body.dataset.route;
-    if (route === "warehouse") return { label: "仓库" };
-    if (route === "wishlist") return { label: "心愿单" };
+    if (route === "collection") return { label: "Collection" };
+    if (route === "wishlist") return { label: "Wishlist" };
     return null;
   }
 
@@ -81,7 +81,7 @@ function initialiseScreenshotFeature() {
 
   function exportTitle() {
     const route = routeKind();
-    return getPersonalizedTitle(route?.label || "仓库");
+    return getPersonalizedTitle(route?.label || "Collection");
   }
 
   function cardName(card) {

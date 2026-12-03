@@ -54,7 +54,7 @@ function routeParts() {
 }
 
 export function isSSRoute() {
-  return routeParts().path === "catalog/ss";
+  return routeParts().path === "ss";
 }
 
 function entryDomId(id) {
@@ -125,7 +125,7 @@ function renderEntry(entry) {
 }
 
 function directoryLink(entry) {
-  return `<a href="#/catalog/ss?entry=${encodeURIComponent(entry.id)}" data-ss-directory="${escapeHtml(entry.id)}">${text(entry.title)}</a>`;
+  return `<a href="#/ss?entry=${encodeURIComponent(entry.id)}" data-ss-directory="${escapeHtml(entry.id)}">${text(entry.title)}</a>`;
 }
 
 function renderDirectory() {
@@ -288,7 +288,7 @@ function scheduleCardFade() {
 }
 
 function showLoading() {
-  content.innerHTML = '<div class="state-panel" role="status"><span class="loading-flower" aria-hidden="true"></span><p>正在整理 SS 内容…</p></div>';
+  content.innerHTML = '<div class="state-panel" role="status"><span class="loading-flower" aria-hidden="true"></span><p>正在整理留言与短篇内容…</p></div>';
 }
 
 function showError() {
@@ -342,12 +342,13 @@ function collapseDesktopCard(id) {
   const entry = document.getElementById(entryDomId(id));
   const card = entry?.querySelector(".ss-card");
   if (!entry || !card) return;
+  const pageScrollY = window.scrollY;
   expanded.delete(id);
   card.classList.remove("is-expanded");
-  card.querySelectorAll(".ss-card__scroll").forEach(scroll => { scroll.scrollTop = 0; });
+  card.querySelectorAll(".ss-card__scroll").forEach(scroll => { scroll.scrollTop = scroll.scrollHeight; });
   card.querySelector("[data-ss-expand]").textContent = "展开全文";
   updateOverflows();
-  requestAnimationFrame(() => entry.scrollIntoView({ block: "start", behavior: "auto" }));
+  if (window.scrollY !== pageScrollY) window.scrollTo({ top: pageScrollY, behavior: "auto" });
 }
 
 function updateCard(id, { preservePosition = true } = {}) {
@@ -543,20 +544,18 @@ export function updateSSRoute() {
   document.querySelector(".series-section").hidden = active;
   document.querySelector(".filter-section").hidden = active;
   document.querySelector("#catalog").hidden = active;
-  document.body.dataset.homeTab = active ? "ss" : "atlas";
   scheduleCardFade();
   scheduleMobileDirectory();
-  document.querySelectorAll("[data-home-tab]").forEach(link => {
-    const selected = link.dataset.homeTab === (active ? "ss" : "atlas");
-    if (selected && stateRouteIsCatalog()) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
   if (!active) {
     lastTarget = "";
     closeReader();
-    return;
+    closeImage();
+    return Promise.resolve(true);
   }
-  loadSS().then(ok => { if (ok && isSSRoute()) handleDeepLink(); });
+  return loadSS().then(ok => {
+    if (ok && isSSRoute()) handleDeepLink();
+    return ok;
+  });
 }
 
 async function fetchImageManifest() {
@@ -568,10 +567,6 @@ async function fetchImageManifest() {
   } catch {
     return {};
   }
-}
-
-function stateRouteIsCatalog() {
-  return document.body.dataset.route === "catalog";
 }
 
 export function initialiseSS() {

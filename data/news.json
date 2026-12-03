@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-03",
+      "category": "页面功能",
+      "title": "全站导航与 Home 主视觉更新",
+      "detail": "新增 Sound、News 独立页面，SS 调整为一级页面；移动端加入快捷导航，Home 启用一屏主视觉。"
+    }
+  ]
+}

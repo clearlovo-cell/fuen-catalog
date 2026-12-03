@@ -40,12 +40,26 @@ function syncControls() {
   nameLabel.title = currentRecord?.name || "";
 }
 
-async function refreshMusic() {
+export async function refreshMusic({ preservePlayback = false } = {}) {
   const sequence = ++loadSequence;
   try {
     const record = await getMediaRecord(MEDIA_IDS.backgroundMusic);
     if (sequence !== loadSequence) return;
     currentRecord = record;
+    if (preservePlayback) {
+      if (record && !objectUrl) {
+        objectUrl = URL.createObjectURL(record.blob);
+        audio.src = objectUrl;
+      } else if (!record) {
+        audio.pause();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = "";
+        audio.removeAttribute("src");
+      }
+      syncControls();
+      syncVolume();
+      return;
+    }
     audio.pause();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = record ? URL.createObjectURL(record.blob) : "";

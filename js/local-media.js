@@ -3,10 +3,21 @@ const DB_VERSION = 1;
 const STORE_NAME = "media";
 const CHANNEL_NAME = "fuen-catalog:media-changes";
 
+export const MENU_VOICE_PAGES = ["home", "ss", "collection", "wishlist", "special", "sound", "news", "help"];
 export const MEDIA_IDS = {
   profilePhoto: "profile-photo",
   backgroundMusic: "background-music",
-  menuVoices: Array.from({ length: 6 }, (_, index) => `menu-voice-${index + 1}`)
+  legacyTitleVoice: "menu-voice-1",
+  menuVoices: {
+    home: "menu-voice-2",
+    ss: "menu-voice-page-ss",
+    collection: "menu-voice-3",
+    wishlist: "menu-voice-4",
+    special: "menu-voice-5",
+    sound: "menu-voice-page-sound",
+    news: "menu-voice-page-news",
+    help: "menu-voice-6"
+  }
 };
 
 let databasePromise;

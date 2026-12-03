@@ -6,9 +6,10 @@
 
 - `data/series.json`：柄图系列数组，`order` 越小越靠前。
 - `data/goods.json`：谷子数组，`series` 保存对应系列的 `slug`。
-- `data/site.json`：设置页的站长信息、联系方式和版权声明。
-- `data/guide.json`：设置页结构化说明板块与独立 QA 条目，可在 CMS 中新增、删除和排序。
+- `data/site.json`：Help 页的站长信息、联系方式和版权声明。
+- `data/guide.json`：Help 页结构化说明板块与独立 QA 条目，可在 CMS 中新增、删除和排序。
 - `data/ss.json`：SS 文章、来源、制品图片及日中对应段落，目录与两种对照视图由前台自动生成，不设置章节层级。
+- `data/news.json`：News 页更新记录，包含日期、分类、摘要和可选详细说明，前台按日期倒序展示。
 - `data/meta.json`：部署时根据谷子与系列数据的最近 Git 修改时间自动生成，无需手工维护。
 - `data/image-manifest.json`：构建时生成的本地 WebP 衍生图清单，源仓库不包含该文件，前台缺少清单时自动使用原图。
 - `js/filter.js`：材质拆分与 `filterGoods(allData, filters)` 纯函数。
@@ -17,23 +18,25 @@
 - `assets/img/uploads/`：CMS 原图，保持原路径和原始质量；`assets/img/derived/` 只存在于构建产物中。
 - `functions/oauth/`：腾讯云 SCF 的 GitHub OAuth 授权函数。
 
+前台使用 `#/home`、`#/ss`、`#/collection`、`#/wishlist`、`#/special`、`#/sound`、`#/news`、`#/help` 八个一级地址；原标题页已删除，旧标题页、图鉴、仓库、设置及 SS 文章地址会自动映射到新地址。移动端底部快捷入口为 Home、SS、Special、Sound。
+
 图鉴、SS 和图片清单请求使用相同 URL 与 `cache: "no-cache"`，通过 ETag 检查更新，不再附加时间戳。COS 上传时为 JSON 设置 `no-cache`；带内容哈希的衍生图使用一年 `immutable` 缓存，固定路径的默认立绘与原图不使用该策略。
 
 ### 访客本地记录与备份
 
 - `js/storage.js` 保存仓库和心愿单，个人列表数据结构保持不变。
 - `js/prices.js` 使用独立存储键保存访客自行填写的人民币单价和数量，并负责跨标签页同步。
-- `js/backup.js` 与 `js/archive.js` 导出包含个人列表、金额数量、Nickname、Slogan、标题连接样式和声音设置的 ZIP 备份；自定义照片默认包含，背景音乐与菜单语音由访客选择是否纳入。旧版 JSON、无金额、无 Nickname 备份及纯数字金额记录均可导入。
+- `js/backup.js` 与 `js/archive.js` 导出包含个人列表、金额数量、Nickname、Slogan、标题连接样式和声音设置的 ZIP 备份；自定义照片默认包含，背景音乐与菜单语音由访客选择是否纳入。旧版 JSON、无金额、无 Nickname 备份、纯数字金额记录及旧六槽位语音备份均可导入。
 - 金额为空时不参与合计，取消入库或移出心愿单会清除对应金额数量。所有访客记录与媒体仅保存在当前浏览器，不会上传服务器。
 - Nickname、标题连接样式和图鉴页 Slogan 统一在 Special 页维护；Slogan 留空时显示默认日文。
 - 清空个人数据会清除仓库、心愿单、金额、数量、Nickname、Slogan 和标题连接样式，但保留显示模式与声音设置。收藏卡照片、背景音乐和菜单语音由访客另行勾选是否删除，默认保留。
-- `js/theme.js` 管理浅色、深色和跟随系统三种显示模式，首次访问默认浅色；标题页插画会跟随实际生效的模式切换。
-- `js/title.js` 在每次打开或刷新标题页时播放可从右上向左下柔和清晰化的演出，桌面端点击空白处或 Esc 可跳过；移动端第一次轻触跳过、第二次轻触进入首页，动画结束后单击进入首页，站内返回标题页不重播。
-- `js/screenshot.js` 仅在访客填写了自定义 Slogan 时将其导出到标题与分隔线之间，空白时不保留占位；设置页复用图鉴页的返回顶部和前往底部按钮。
+- `js/theme.js` 管理浅色、深色和跟随系统三种显示模式，首次访问默认浅色；Home 主视觉插画会跟随实际生效的模式切换。
+- `js/home-hero.js` 负责 Home 一屏主视觉的加载、解码和备用图片；`js/page-loader.js` 在首次打开及八个一级页面切换时显示 Logo 加载层，最短停留 0.8 秒，目标页面就绪后用 1 秒渐隐退出，菜单语音在新页面开始露出时播放。
+- `js/screenshot.js` 仅在访客填写了自定义 Slogan 时将其导出到标题与分隔线之间，空白时不保留占位；前台暂时隐藏倒序和前往底部按钮，返回顶部逻辑继续保留。
 - `js/ss.js` 提供 SS 目录深链接、逐句与上下对照、制品图片浮层；桌面卡片支持内部滚动与原页展开，移动端通过全屏阅读器查看溢出内容。
-- `js/local-media.js` 使用 IndexedDB 保存自定义照片、背景音乐和六条菜单语音；`js/sound.js` 管理默认开启的全站声音总开关及独立音量、菜单语音开关。
+- `js/local-media.js` 使用 IndexedDB 保存自定义照片、背景音乐和按 Home、SS、Collection、Wishlist、Special、Sound、News、Help 命名的菜单语音；旧标题页语音保留为不绑定页面的历史记录，旧槽位自动对应到上述页面。`js/sound.js` 管理默认开启的全站声音总开关及独立音量、菜单语音开关。
 - `js/audio-engine.js` 复用同一个 AudioContext，通过 GainNode 控制背景音乐与菜单语音音量，兼容不支持直接设置 `HTMLMediaElement.volume` 的 iOS 浏览器；菜单语音复用同一播放器，首次用户交互时才初始化音频上下文。
-- `js/music.js` 管理本地背景音乐导入、播放／暂停、音量与移除，选择或替换后立即尝试播放；刷新后保留文件但不自动播放。`js/menu-voice.js` 管理六槽位语音、空槽位随机回退和实际菜单跳转播放。
+- `js/music.js` 管理本地背景音乐导入、播放／暂停、音量与移除，选择或替换后立即尝试播放；刷新后保留文件但不自动播放。`js/menu-voice.js` 管理八个页面语音、空页面随机回退和实际菜单跳转播放。
 - `js/profile-photo.js` 管理档案页照片裁剪与恢复默认，收藏卡仅在档案页展示和编辑。
 
 ## 2. GitHub Actions 构建与发布
@@ -106,18 +109,21 @@ npm run build
 
 默认兜底为 `assets/img/fallback.svg`，同时提供 `assets/img/fallback.png`。替换 SVG 可直接保持文件名覆盖；若要改用 PNG，覆盖 PNG 后把 `js/render.js` 顶部的 `FALLBACK_IMAGE` 改为 `./assets/img/fallback.png`。建议保持 800×800px，浅金底并保留“图片待补”字样。
 
-### 替换标题页素材
+### 替换 Home 主视觉、网站底图和 Logo
 
 将终稿放入 `assets/img/` 并保持以下文件名，无需修改代码：
 
-- `title-mobile.webp`：移动端竖版底图，建议 1080×1920，顶部对齐，需要裁切时优先裁去下半部分。
-- `title-desktop.webp`：桌面端横版底图，建议 1920×1080、500KB 以内，文字标题位于左侧留白区域。
+- `title-mobile.webp`：Home 移动端竖版主视觉，建议 1080×1920，顶部对齐，需要裁切时优先裁去下半部分。
+- `title-desktop.webp`：Home 桌面端横版主视觉，建议 1920×1080、500KB 以内，文字标题位于左侧留白区域。
+- `title-mobile-night.webp`、`title-desktop-night.webp`：深色模式及加载失败时使用的对应备用主视觉。
+- `site-background-light.svg`：浅色模式的纯浅白网站底图，同时用于 Logo 加载层背景。当前为 16×16、`#FFFFFF` 纯白 SVG，替换时保持文件名即可；若改用 PNG、JPG 或 WebP，还需同步修改 `css/base.css` 与 `css/page-loader.css` 中的图片路径。
+- `fuen-atlas-logo.svg`：页面跳转时显示的临时 FUEN ATLAS 文字 Logo。替换时保持文件名，建议使用透明背景 SVG，并保持约 4:1 的宽高比，以免加载层布局发生变化。`index.html` 中的预加载路径和加载层图片路径均使用该文件。
 
-素材未放入时，标题页显示奶油纸底与文字站名，不影响其他页面使用。
+Home 主视觉占据一屏，移动端标题位于约 2/3 屏处，Slogan 在下方居中并自动分行。加载层不显示主视觉，只显示浅白底和 Logo。
 
 ### 本地媒体与声音
 
-网站不随包提供背景音乐或菜单语音。访客在设置页自行导入本地音频，文件仅写入当前浏览器的 IndexedDB，不会经过 CMS 或服务器。背景音乐最大 40MB，单条菜单语音最大 10MB；实际可播放格式取决于访客浏览器。
+网站不随包提供背景音乐或菜单语音。访客在 Sound 页自行导入本地音频，文件仅写入当前浏览器的 IndexedDB，不会经过 CMS 或服务器；使用说明继续保留在 Help 页。背景音乐最大 40MB，单条菜单语音最大 10MB；实际可播放格式取决于访客浏览器。
 
 收藏卡照片在档案页本地裁剪，原图最大 15MB，处理后的 WebP 图片保存在 IndexedDB。默认原图仍为 `assets/img/uploads/series-stand.png`，页面展示使用构建生成的 400px WebP，编辑时读取原图；衍生图失败会回退原图。恢复默认时会删除自定义图片，不删除默认素材。
 

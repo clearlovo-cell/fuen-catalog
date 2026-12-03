@@ -1,5 +1,6 @@
 const toggle = document.querySelector("#menu-toggle");
 const menu = document.querySelector("#mobile-menu");
+const brand = document.querySelector(".topbar__brand");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let lastFocusedElement = null;
 
@@ -40,7 +41,7 @@ document.addEventListener("keydown", event => {
     return;
   }
   if (event.key !== "Tab") return;
-  const focusable = [toggle, ...focusableLinks()];
+  const focusable = [brand, toggle, ...focusableLinks()];
   const first = focusable[0];
   const last = focusable.at(-1);
   if (event.shiftKey && document.activeElement === first) {
@@ -51,7 +52,8 @@ document.addEventListener("keydown", event => {
     first.focus();
   }
 });
+brand.addEventListener("click", () => closeMenu({ restoreFocus: false }));
 window.addEventListener("hashchange", () => closeMenu({ restoreFocus: false }));
-window.matchMedia("(min-width: 768px)").addEventListener("change", event => {
+window.matchMedia("(min-width: 1100px)").addEventListener("change", event => {
   if (event.matches) closeMenu({ restoreFocus: false });
 });

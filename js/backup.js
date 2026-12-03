@@ -1,17 +1,18 @@
 import { createBackup as createPersonalBackup, importBackup as importPersonalBackup, validateBackup } from "./storage.js";
 import { createPriceBackup, importPriceBackup, validatePriceBackup } from "./prices.js";
 import { getNickname, getSlogan, getTitleConnector, importNickname, importSlogan, importTitleConnector } from "./nickname.js";
-import { getMediaRecord, saveMediaRecord, MEDIA_IDS } from "./local-media.js";
+import { getMediaRecord, saveMediaRecord, MEDIA_IDS, MENU_VOICE_PAGES } from "./local-media.js";
 import { getSoundPreferences, importSoundPreferences } from "./sound.js";
 import { createZipArchive, readZipArchive } from "./archive.js";
 import { validateAudioFile } from "./audio-file.js";
 
-const MEDIA_VERSION = 1;
+const MEDIA_VERSION = 2;
 const MAX_ARCHIVE_SIZE = 160 * 1024 * 1024;
 const MAX_JSON_SIZE = 2 * 1024 * 1024;
 const MAX_MUSIC_SIZE = 40 * 1024 * 1024;
 const MAX_VOICE_SIZE = 10 * 1024 * 1024;
 const MAX_PHOTO_SIZE = 15 * 1024 * 1024;
+const LEGACY_VOICE_SLOTS = { home: 2, collection: 3, wishlist: 4, special: 5, help: 6 };
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -42,13 +43,13 @@ export async function createBackupArchive({ includeAudio = false } = {}) {
   manifest.media = {};
   const files = [];
 
-  async function addMedia(record, path, section, slot = "") {
+  async function addMedia(record, path, section, page = "") {
     const data = new Uint8Array(await record.blob.arrayBuffer());
     files.push({ name: path, data });
     const descriptor = { path, name: record.name, type: record.type };
     if (section === "menuVoices") {
       manifest.media.menuVoices ||= {};
-      manifest.media.menuVoices[slot] = descriptor;
+      manifest.media.menuVoices[page] = descriptor;
     } else {
       manifest.media[section] = descriptor;
     }
@@ -59,10 +60,12 @@ export async function createBackupArchive({ includeAudio = false } = {}) {
   if (includeAudio) {
     const music = await getMediaRecord(MEDIA_IDS.backgroundMusic);
     if (music) await addMedia(music, "media/background-music", "backgroundMusic");
-    for (let slot = 1; slot <= MEDIA_IDS.menuVoices.length; slot += 1) {
-      const voice = await getMediaRecord(MEDIA_IDS.menuVoices[slot - 1]);
-      if (voice) await addMedia(voice, `media/menu-voice-${slot}`, "menuVoices", String(slot));
+    for (const page of MENU_VOICE_PAGES) {
+      const voice = await getMediaRecord(MEDIA_IDS.menuVoices[page]);
+      if (voice) await addMedia(voice, `media/menu-voice-${page}`, "menuVoices", page);
     }
+    const legacyTitleVoice = await getMediaRecord(MEDIA_IDS.legacyTitleVoice);
+    if (legacyTitleVoice) await addMedia(legacyTitleVoice, "media/menu-voice-title", "legacyTitleVoice");
   }
 
   files.unshift({ name: "manifest.json", data: encoder.encode(JSON.stringify(manifest, null, 2)) });
@@ -85,13 +88,21 @@ async function parseArchive(file) {
   if (Number(manifest.mediaVersion || 1) > MEDIA_VERSION) throw new Error("媒体备份版本较新，请先更新网站");
   const media = new Map();
   const source = manifest.media && typeof manifest.media === "object" ? manifest.media : {};
+  const sourceVoices = source.menuVoices && typeof source.menuVoices === "object" ? source.menuVoices : {};
   const definitions = [
     [MEDIA_IDS.profilePhoto, mediaFile(source.profilePhoto, "收藏卡照片.webp"), MAX_PHOTO_SIZE],
     [MEDIA_IDS.backgroundMusic, mediaFile(source.backgroundMusic, "背景音乐"), MAX_MUSIC_SIZE]
   ];
-  MEDIA_IDS.menuVoices.forEach((id, index) => {
-    definitions.push([id, mediaFile(source.menuVoices?.[String(index + 1)], `菜单语音 ${index + 1}`), MAX_VOICE_SIZE]);
+  MENU_VOICE_PAGES.forEach(page => {
+    const legacySlot = LEGACY_VOICE_SLOTS[page];
+    const descriptor = sourceVoices[page] || (legacySlot ? sourceVoices[String(legacySlot)] : null);
+    definitions.push([MEDIA_IDS.menuVoices[page], mediaFile(descriptor, `${page} 菜单语音`), MAX_VOICE_SIZE]);
   });
+  definitions.push([
+    MEDIA_IDS.legacyTitleVoice,
+    mediaFile(source.legacyTitleVoice || sourceVoices["1"], "原标题页菜单语音"),
+    MAX_VOICE_SIZE
+  ]);
 
   for (const [id, item, maxSize] of definitions) {
     if (!item) continue;
@@ -127,9 +138,10 @@ export async function getBackupMediaConflicts(backup) {
 }
 
 export async function applyBackup(backup) {
+  const voiceIds = [...Object.values(MEDIA_IDS.menuVoices), MEDIA_IDS.legacyTitleVoice];
   for (const [id, item] of backup.media) {
     if (id === MEDIA_IDS.backgroundMusic) await validateAudioFile(item.file, MAX_MUSIC_SIZE);
-    if (MEDIA_IDS.menuVoices.includes(id)) await validateAudioFile(item.file, MAX_VOICE_SIZE);
+    if (voiceIds.includes(id)) await validateAudioFile(item.file, MAX_VOICE_SIZE);
   }
   const counts = importBasicBackup(backup.manifest);
   for (const item of backup.media.values()) {

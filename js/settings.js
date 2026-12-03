@@ -55,7 +55,7 @@ function renderSections(sections) {
 }
 
 export async function loadSettings({ force = false } = {}) {
-  if (loaded && !force) return;
+  if (loaded && !force) return true;
   const currentRequest = ++request;
   loading.hidden = false;
   errorState.hidden = true;
@@ -70,11 +70,13 @@ export async function loadSettings({ force = false } = {}) {
     renderSections(Array.isArray(guide.sections) ? guide.sections : []);
     loaded = true;
     loading.hidden = true;
+    return true;
   } catch (error) {
-    if (currentRequest !== request) return;
-    console.warn("设置内容加载失败", error);
+    if (currentRequest !== request) return false;
+    console.warn("帮助内容加载失败", error);
     loading.hidden = true;
     errorState.hidden = false;
+    return false;
   }
 }
 

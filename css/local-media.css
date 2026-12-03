@@ -1,9 +1,10 @@
 .local-media-panel {
   margin-top: var(--sp-5);
   padding: var(--sp-4);
-  border: 1px solid var(--c-line);
+  border: 0;
   border-radius: var(--r-card);
   background: var(--c-panel);
+  box-shadow: var(--sh-1);
 }
 .local-media-panel__heading {
   display: flex;
@@ -48,14 +49,15 @@
   min-width: 0;
   padding: var(--sp-3);
   display: grid;
-  grid-template-columns: 28px minmax(56px,1fr) auto;
+  grid-template-columns: minmax(88px,auto) minmax(56px,1fr) auto;
   align-items: center;
   gap: var(--sp-3);
-  border: 1px solid var(--c-line);
+  border: 0;
   border-radius: var(--r-btn);
   background: var(--c-panel-soft);
+  box-shadow: var(--sh-1);
 }
-.voice-slot > strong { color: var(--c-primary-strong); font-family: var(--font-num); text-align: center; }
+.voice-slot > strong { color: var(--c-primary-strong); font-family: var(--font-num); font-size: var(--fs-sm); text-align: left; }
 .voice-slot > span { overflow: hidden; color: var(--c-text-2); font-size: var(--fs-xs); text-overflow: ellipsis; white-space: nowrap; }
 .voice-slot__actions { display: flex; gap: var(--sp-2); }
 .voice-slot__actions .btn { min-height: 36px; padding-inline: var(--sp-3); font-size: var(--fs-xs); }
@@ -100,7 +102,7 @@
   max-height: 92dvh;
   padding: var(--sp-5);
   overflow-y: auto;
-  border: 1px solid var(--c-gold-bd);
+  border: 0;
   border-radius: var(--r-sheet);
   outline: none;
   background: var(--c-surface);
@@ -116,9 +118,10 @@
   aspect-ratio: var(--photo-crop-ratio, 3 / 4);
   margin: var(--sp-4) auto 0;
   display: block;
-  border: 1px solid var(--c-line-input);
+  border: 0;
   border-radius: var(--r-media);
   background: var(--c-surface-sunken);
+  box-shadow: var(--sh-1);
   cursor: grab;
   touch-action: none;
 }
@@ -137,7 +140,7 @@
 .clear-media-option input { margin-top: 5px; accent-color: var(--c-accent-text); }
 .backup-audio-option { justify-content: center; }
 @media (max-width: 560px) {
-  .voice-slot { grid-template-columns: 24px minmax(0,1fr); gap: var(--sp-2); }
+  .voice-slot { grid-template-columns: minmax(76px,auto) minmax(0,1fr); gap: var(--sp-2); }
   .voice-slot__actions { grid-column: 1/-1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
   .voice-slot__actions .btn { padding-inline: var(--sp-2); }
   .local-media-panel__heading { align-items: flex-start; }

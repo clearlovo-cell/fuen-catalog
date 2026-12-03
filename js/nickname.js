@@ -34,8 +34,8 @@ function syncProfileUI() {
   const route = document.body.dataset.route;
   const collectionTitle = document.querySelector("#collection-title-text");
   if (collectionTitle) {
-    if (route === "warehouse") collectionTitle.textContent = getPersonalizedTitle("仓库");
-    if (route === "wishlist") collectionTitle.textContent = getPersonalizedTitle("心愿单");
+    if (route === "collection") collectionTitle.textContent = getPersonalizedTitle("Collection");
+    if (route === "wishlist") collectionTitle.textContent = getPersonalizedTitle("Wishlist");
   }
 
   const recordTitle = getPersonalizedTitle("收藏记录", "我的收藏记录");
@@ -44,7 +44,7 @@ function syncProfileUI() {
 
   const exportNicknameInput = document.querySelector("#visitor-id");
   if (exportNicknameInput) exportNicknameInput.value = nickname;
-  const intro = document.querySelector(".hero__intro");
+  const intro = document.querySelector("#home-slogan");
   if (intro) intro.textContent = slogan || DEFAULT_SLOGAN;
   if (input && document.activeElement !== input && input.value !== nickname) input.value = nickname;
   if (sloganInput && document.activeElement !== sloganInput && sloganInput.value !== slogan) sloganInput.value = slogan;

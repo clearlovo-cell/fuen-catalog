@@ -145,9 +145,8 @@ export function renderCard(item, options = {}) {  const meta = CARD_FIELDS.filte
 
 function renderPersonalAction(kind, active) {
   const owned = kind === "owned";
-  const label = active ? (owned ? "已入库" : "已加入心愿") : (owned ? "入库" : "心愿");
-  const hint = active ? "再次点击可移除" : (owned ? "加入个人仓库" : "加入个人心愿单");
-  return `<button class="personal-action" type="button" data-personal-action="${kind}" aria-pressed="${active}"><span>${label}</span><small>${hint}</small></button>`;
+  const label = active ? (owned ? "collected" : "wished") : (owned ? "collect" : "wish");
+  return `<button class="personal-action" type="button" data-personal-action="${kind}" aria-pressed="${active}"><span>${label}</span></button>`;
 }
 
 function renderPriceEditor(kind, record) {

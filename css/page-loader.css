@@ -1,0 +1,19 @@
+.route-loader { display: none; }
+.js .route-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+  background: #FFFFFF url("../assets/img/site-background-light.svg") repeat;
+  opacity: 1;
+  transition: opacity 1000ms var(--ease);
+}
+.js .route-loader.is-leaving { opacity: 0; pointer-events: none; }
+.route-loader img { width: min(320px, 78vw); height: auto; }
+body.is-route-loading { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .js .route-loader { transition: none; }
+}

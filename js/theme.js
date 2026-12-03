@@ -1,5 +1,5 @@
 const THEME_KEY = "fuen-catalog:theme:v1";
-const THEME_COLORS = { light: "#FBF9F7", dark: "#2E2B2C" };
+const THEME_COLORS = { light: "#FFFFFF", dark: "#2E2B2C" };
 const root = document.documentElement;
 const systemQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const mobileQuery = window.matchMedia("(max-width: 767px)");
@@ -12,7 +12,7 @@ function effectiveTheme() {
 
 function syncArtwork() {
   const theme = effectiveTheme();
-  document.querySelectorAll("#title-artwork source[data-artwork-theme]").forEach(source => {
+  document.querySelectorAll("#home-artwork source[data-artwork-theme]").forEach(source => {
     const themeMatches = source.dataset.artworkTheme === theme;
     const viewportMatches = source.dataset.viewport === "mobile" ? mobileQuery.matches : !mobileQuery.matches;
     source.media = themeMatches && viewportMatches ? "all" : "not all";

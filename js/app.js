@@ -2,24 +2,32 @@ import { filterGoods, splitMaterials, uniqueValues } from "./filter.js";
 import { bindImageFallbacks, escapeHtml, formatAmount, renderCard, renderCardPrice, renderImage, renderModal, renderPriceEditors } from "./render.js";
 import { hasItem, isStorageAvailable, subscribe, toggleItem } from "./storage.js";
 import { getPriceRecord, removePriceRecord, savePriceRecord, subscribePrices } from "./prices.js";
-import { playTitleIntro, showTitleStatic } from "./title.js";
+import { prepareHomeArtwork } from "./home-hero.js";
+import { beginRouteLoad, endRouteLoad } from "./page-loader.js";
 import { initialiseSpecial, updateSpecial } from "./special.js";
 import { getCollectionStats } from "./stats.js";
 import { subscribeNickname } from "./nickname.js";
 import { loadSettings } from "./settings.js";
+import { loadNews } from "./news.js";
+import { refreshMusic } from "./music.js";
+import { refreshVoices } from "./menu-voice.js";
 import { initialiseSS, isSSRoute, updateSSRoute } from "./ss.js";
 import { registerImages, releaseImages, setImageLoaderActive } from "./image-loader.js";
 
 const emptyFilters = () => ({ seriesId: "", type: "", platforms: [], event: "", year: "", release_type: "", search: "", materials: [], hasSize: false });
 const ROUTES = {
-  title: { title: "FUEN ATLAS" },
-  catalog: { title: "茉莉花之炯｜FUEN ATLAS", listTitle: "全部谷子", subtitle: "ALL GOODS" },
-  warehouse: { kind: "owned", title: "仓库｜FUEN ATLAS", heading: "仓库", listTitle: "仓库", subtitle: "WAREHOUSE", emptyTitle: "仓库还是空的", emptyText: "打开图鉴，把已经拥有的谷子收进来吧。" },
-  wishlist: { kind: "wishlist", title: "心愿单｜FUEN ATLAS", heading: "心愿单", listTitle: "心愿单", subtitle: "WISHLIST", emptyTitle: "心愿单还是空的", emptyText: "打开图鉴，把想拥有的谷子加入心愿吧。" },
+  home: { title: "Home｜FUEN ATLAS", listTitle: "全部谷子", subtitle: "ALL GOODS" },
+  ss: { title: "留言与短篇｜FUEN ATLAS" },
+  collection: { kind: "owned", title: "Collection｜FUEN ATLAS", heading: "Collection", listTitle: "Collection", subtitle: "仓库", emptyTitle: "Collection 还是空的", emptyText: "打开图鉴，把已经拥有的谷子收进来吧。" },
+  wishlist: { kind: "wishlist", title: "Wishlist｜FUEN ATLAS", heading: "Wishlist", listTitle: "Wishlist", subtitle: "心愿单", emptyTitle: "Wishlist 还是空的", emptyText: "打开图鉴，把想拥有的谷子加入心愿吧。" },
   special: { title: "Special｜FUEN ATLAS" },
-  settings: { title: "设置｜FUEN ATLAS" }
+  sound: { title: "Sound｜FUEN ATLAS" },
+  news: { title: "News｜FUEN ATLAS" },
+  help: { title: "Help｜FUEN ATLAS" }
 };
-const COLLECTION_ROUTES = new Set(["catalog", "warehouse", "wishlist"]);
+const ROUTE_ALIASES = { title: "home", catalog: "home", "catalog/ss": "ss", warehouse: "collection", settings: "help" };
+const COLLECTION_ROUTES = new Set(["home", "collection", "wishlist"]);
+const GOODS_ROUTES = new Set(["home", "collection", "wishlist", "special"]);
 const filterOrders = {
   type: ["吧唧", "立牌", "透卡", "色纸", "挂件", "相卡", "拍立得", "留言卡", "ID卡", "书签", "镭射票", "珠光卡", "杂志", "杯垫", "其他"],
   platforms: ["Otomate", "Joyoland", "StellaWorth", "Alice", "Ebten", "oioi", "Wondergoo", "Neowing", "Gamecity", "Trader", "Challe", "B's-log", "Coolb", "宝岛", "乐天", "Trangle Teezer", "Lovaroma", "其他"],
@@ -27,29 +35,30 @@ const filterOrders = {
   materials: ["马口铁", "亚克力", "纸", "PET", "涤纶", "其他"]
 };
 
-function explicitRouteFromHash() {
-  const route = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
-  return Object.hasOwn(ROUTES, route) ? route : "";
+function canonicalHash() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [path, ...queryParts] = raw.split("?");
+  const alias = ROUTE_ALIASES[path] || path;
+  const route = Object.hasOwn(ROUTES, alias) ? alias : "home";
+  const query = queryParts.join("?");
+  return `#/${route}${query ? `?${query}` : ""}`;
 }
 
 function routeFromHash() {
-  return explicitRouteFromHash() || "title";
+  return canonicalHash().slice(2).split("?")[0];
 }
 
-const initialExplicitRoute = explicitRouteFromHash();
-const initialRoute = initialExplicitRoute || "title";
-const playInitialIntro = initialRoute === "title";
 const state = {
   goods: [],
   goodsById: new Map(),
   series: [],
-  route: initialRoute,
-  filtersByRoute: { catalog: emptyFilters(), warehouse: emptyFilters(), wishlist: emptyFilters() },
+  route: "home",
+  filtersByRoute: { home: emptyFilters(), collection: emptyFilters(), wishlist: emptyFilters() },
   filters: emptyFilters(),
   loaded: false,
   reverse: false
 };
-state.filters = state.filtersByRoute[initialRoute] || state.filtersByRoute.catalog;
+state.filters = state.filtersByRoute.home;
 
 const $ = selector => document.querySelector(selector);
 const els = {
@@ -60,11 +69,11 @@ const els = {
   materialChips: $("#material-chips"), materialMore: $("#material-more"), materialField: $("#material-field"), sizeField: $("#size-field"),
   size: $("#filter-size"), overlay: $("#lightbox-overlay"), modal: $("#lightbox"), modalContent: $("#modal-content"), modalClose: $("#modal-close"),
   orderToggle: $("#reverse-order"), fab: $("#back-to-top"), fabBottom: $("#go-to-bottom"),
-  catalogHero: $("#catalog-hero"), collectionHero: $("#collection-hero"),
+  homeHero: $("#home-hero"), collectionHero: $("#collection-hero"),
   collectionTitle: $("#collection-title-text"), collectionSubtitle: $("#collection-subtitle"), collectionCount: $("#collection-count"), collectionTotal: $("#collection-total"),
   collectionAmount: $("#collection-amount"), collectionAmountLabel: $("#collection-amount-label"),
   collectionProgress: $("#collection-progress"), collectionProgressFill: $("#collection-progress-fill"), collectionPercent: $("#collection-percent"),
-  collectionView: $("#collection-view"), titleView: $("#title-view"), specialView: $("#special-view"), settingsView: $("#settings-view"),
+  collectionView: $("#collection-view"), specialView: $("#special-view"), soundView: $("#sound-view"), newsView: $("#news-view"), settingsView: $("#settings-view"),
   toast: $("#toast")
 };
 const desktopQuery = window.matchMedia("(min-width: 768px)");
@@ -73,6 +82,7 @@ let currentGoodsId = null;
 let visibleGoodsIds = [];
 let modalTimer;
 let toastTimer;
+let dataLoadPromise = null;
 
 function sortByCustomOrder(values, order) {
   const rank = new Map(order.map((value, index) => [value, index]));
@@ -111,7 +121,7 @@ function dataList(data, key) {
   throw new Error(`${key} 数据格式不正确`);
 }
 
-async function loadData() {
+async function fetchData() {
   els.loading.hidden = false;
   els.error.hidden = true;
   els.empty.hidden = true;
@@ -130,13 +140,23 @@ async function loadData() {
     renderSeriesRail();
     updatePersonalUI();
     if (!isStorageAvailable()) showToast("浏览器未允许本地保存，请及时导出备份");
+    return true;
   } catch (error) {
     console.error("图鉴数据加载失败", error);
     els.loading.hidden = true;
     els.error.hidden = false;
     els.grid.hidden = true;
     els.result.textContent = "暂时无法读取数据";
+    return false;
   }
+}
+
+function loadData({ force = false } = {}) {
+  if (state.loaded && !force) return Promise.resolve(true);
+  if (!dataLoadPromise || force) {
+    dataLoadPromise = fetchData().finally(() => { dataLoadPromise = null; });
+  }
+  return dataLoadPromise;
 }
 
 function fillSelect(key, values) {
@@ -176,7 +196,7 @@ function renderSeriesRail() {
   }, new Map());
   const renderItem = ({ slug, name, cover, imageMeta, note, index, count }) => {
     const pressed = state.filters.seriesId === slug;
-    const eager = state.route === "catalog" && index >= 2 && index <= 6;
+    const eager = state.route === "home" && index >= 2 && index <= 6;
     const coverHtml = cover
       ? renderImage({ src: cover, imageMeta, alt: "", className: "rail__cover", width: 208, height: 208, usage: "rail", loading: eager ? "eager" : "lazy" })
       : `<span class="rail__cover rail__cover--all"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="16" cy="9" rx="4" ry="8"/><ellipse cx="16" cy="9" rx="4" ry="8" transform="rotate(72 16 16)"/><ellipse cx="16" cy="9" rx="4" ry="8" transform="rotate(144 16 16)"/><ellipse cx="16" cy="9" rx="4" ry="8" transform="rotate(216 16 16)"/><ellipse cx="16" cy="9" rx="4" ry="8" transform="rotate(288 16 16)"/></g></svg></span>`;
@@ -202,7 +222,7 @@ function baseGoodsForRoute() {
 function cardOptions(item) {
   const kind = ROUTES[state.route].kind;
   return {
-    showPersonal: state.route === "catalog",
+    showPersonal: state.route === "home",
     owned: hasItem("owned", item.id),
     wishlist: hasItem("wishlist", item.id),
     showPrice: Boolean(kind),
@@ -225,9 +245,9 @@ function applyFilters() {
   updateModalNav();
 
   const seriesSelected = state.series.find(item => item.slug === state.filters.seriesId);
-  els.catalogTitle.textContent = seriesSelected ? seriesSelected.name : (state.route === "catalog" ? "图鉴目录" : ROUTES[state.route].listTitle);
+  els.catalogTitle.textContent = seriesSelected ? seriesSelected.name : (state.route === "home" ? "图鉴目录" : ROUTES[state.route].listTitle);
   els.subtitle.textContent = ROUTES[state.route].subtitle || "ALL GOODS";
-  els.subtitle.hidden = state.route === "catalog" && activeFilterCount() > 0;
+  els.subtitle.hidden = state.route === "home" && activeFilterCount() > 0;
   els.result.textContent = `找到 ${filtered.length} 件谷子${state.reverse ? " · 已逆序" : ""}`;
 
   const route = ROUTES[state.route];
@@ -309,8 +329,7 @@ function updateModalActions() {
     const kind = button.dataset.personalAction;
     const active = personal[kind];    const owned = kind === "owned";
     button.setAttribute("aria-pressed", String(active));
-    button.querySelector("span").textContent = active ? (owned ? "已入库" : "已加入心愿") : (owned ? "入库" : "心愿");
-    button.querySelector("small").textContent = active ? "再次点击可移除" : (owned ? "加入个人仓库" : "加入个人心愿单");
+    button.querySelector("span").textContent = active ? (owned ? "collected" : "wished") : (owned ? "collect" : "wish");
   });
   const priceRecords = { owned: getPriceRecord("owned", currentGoodsId), wishlist: getPriceRecord("wishlist", currentGoodsId) };
   const editors = els.modalContent.querySelector(".price-editors");
@@ -351,29 +370,39 @@ function updatePriceUI(detail = { kind: "", id: "" }) {
   });
 }
 
-function updateRoute({ initial = false, intro = false } = {}) {
-  state.route = routeFromHash();
-  state.filters = state.filtersByRoute[state.route] || state.filtersByRoute.catalog;
+async function updateRoute({ initial = false } = {}) {
+  const canonical = canonicalHash();
+  if (location.hash !== canonical) history.replaceState(null, "", canonical);
+  const nextRoute = routeFromHash();
+
+  if (!initial && nextRoute === state.route) {
+    if (nextRoute === "ss") await updateSSRoute();
+    if (!location.hash.includes("?")) window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+
+  closeModal();
+  const loadToken = beginRouteLoad();
+  state.route = nextRoute;
+  state.filters = state.filtersByRoute[state.route] || state.filtersByRoute.home;
   const route = ROUTES[state.route];
   const isCollectionRoute = COLLECTION_ROUTES.has(state.route);
-  setImageLoaderActive(isCollectionRoute && !isSSRoute());
+  setImageLoaderActive(isCollectionRoute);
   document.body.dataset.route = state.route;
-  document.title = state.route === "catalog" && isSSRoute() ? "SS｜FUEN ATLAS" : route.title;
+  document.title = route.title;
   document.querySelectorAll("[data-route-link]").forEach(link => {
     if (link.dataset.routeLink === state.route) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
-  els.collectionView.hidden = !isCollectionRoute;
-  els.titleView.hidden = state.route !== "title";
+  els.collectionView.hidden = !(isCollectionRoute || state.route === "ss");
   els.specialView.hidden = state.route !== "special";
-  els.settingsView.hidden = state.route !== "settings";
-  showTitleStatic();
-  if (state.route === "title" && intro) playTitleIntro();
+  els.soundView.hidden = state.route !== "sound";
+  els.newsView.hidden = state.route !== "news";
+  els.settingsView.hidden = state.route !== "help";
   if (state.route === "special") updateSpecial(state.goods);
-  if (state.route === "settings") loadSettings();
+  els.homeHero.hidden = state.route !== "home";
+  els.collectionHero.hidden = !(state.route === "collection" || state.route === "wishlist");
   if (isCollectionRoute) {
-    els.catalogHero.hidden = state.route !== "catalog";
-    els.collectionHero.hidden = state.route === "catalog";
     els.collectionTitle.textContent = route.heading || "FUEN ATLAS";
     els.collectionSubtitle.textContent = route.subtitle || "";
     syncFilterControls();
@@ -384,13 +413,18 @@ function updateRoute({ initial = false, intro = false } = {}) {
       updateStats();
     }
   }
-  const hasSSTarget = isSSRoute() && Boolean(routePartsQuery());
-  updateSSRoute();
-  if (!initial && !hasSSTarget) window.scrollTo({ top: 0, behavior: "auto" });
-}
+  const ssReadiness = updateSSRoute();
+  if (!initial) window.scrollTo({ top: 0, behavior: "auto" });
 
-function routePartsQuery() {
-  return location.hash.includes("?") ? location.hash.split("?").slice(1).join("?") : "";
+  const readiness = [];
+  if (GOODS_ROUTES.has(state.route)) readiness.push(loadData());
+  if (state.route === "home") readiness.push(prepareHomeArtwork());
+  if (state.route === "ss") readiness.push(ssReadiness);
+  if (state.route === "sound") readiness.push(refreshMusic({ preservePlayback: true }), refreshVoices({ preservePlayback: true }));
+  if (state.route === "news") readiness.push(loadNews());
+  if (state.route === "help") readiness.push(loadSettings());
+  await Promise.all(readiness).catch(error => console.warn("页面准备未完成", error));
+  await endRouteLoad(loadToken, state.route);
 }
 
 function updateMoreFiltersVisibility() {
@@ -590,10 +624,10 @@ els.moreFilters.addEventListener("click", () => {
 });
 els.reset.addEventListener("click", resetFilters);
 els.emptyReset.addEventListener("click", () => {
-  if (ROUTES[state.route].kind && baseGoodsForRoute().length === 0) location.hash = "#/catalog";
+  if (ROUTES[state.route].kind && baseGoodsForRoute().length === 0) location.hash = "#/home";
   else resetFilters();
 });
-$("#retry-load").addEventListener("click", loadData);
+$("#retry-load").addEventListener("click", () => loadData({ force: true }));
 els.grid.addEventListener("click", event => {
   const card = event.target.closest("[data-goods-id]");
   if (card) openModal(card.dataset.goodsId);
@@ -687,10 +721,8 @@ els.rail.addEventListener("mousemove", event => {
 });
 
 $("#current-year").textContent = String(new Date().getFullYear());
-if (!initialExplicitRoute) history.replaceState(null, "", "#/title");
 initialiseSpecial({ toast: showToast });
 initialiseSS();
 subscribeNickname(() => updateSpecial(state.goods));
-updateRoute({ initial: true, intro: playInitialIntro });
+updateRoute({ initial: true });
 updateScrollButtons();
-loadData();

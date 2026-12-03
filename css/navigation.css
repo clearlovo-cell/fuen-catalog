@@ -1,19 +1,20 @@
+.topbar { z-index: calc(var(--z-header) + 30); }
 .menu-toggle {
   position: fixed;
-  top: max(8px, env(safe-area-inset-top));
+  top: max(7px, env(safe-area-inset-top));
   right: max(var(--sp-4), env(safe-area-inset-right));
-  z-index: calc(var(--z-header) + 30);
+  z-index: calc(var(--z-header) + 40);
   width: 46px;
   height: 46px;
   padding: 0;
   display: grid;
   place-content: center;
   gap: 5px;
-  border: 1px solid var(--c-control-bd);
-  border-radius: 50%;
+  border: 0;
+  border-radius: 6px;
   background: var(--c-control-bg);
   color: var(--c-text);
-  box-shadow: var(--sh-2);
+  box-shadow: none;
 }
 .menu-toggle span {
   width: 20px;
@@ -27,39 +28,73 @@
 .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 .mobile-menu {
   position: fixed;
-  inset: 0;
+  inset: calc(60px + env(safe-area-inset-top)) 0 0;
   z-index: calc(var(--z-header) + 20);
-  padding: calc(88px + env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
+  padding: var(--sp-2) max(8px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   overflow-y: auto;
   background: var(--c-panel-strong);
   backdrop-filter: blur(16px);
 }
-.mobile-menu__nav { width: min(100%, 440px); margin-inline: auto; }
+.mobile-menu__nav { width: 100%; margin: 0; }
 .mobile-menu__nav a {
-  min-height: 72px;
+  min-height: 48px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: var(--sp-3) var(--sp-2);
+  padding: 6px var(--sp-2);
   border-bottom: 1px solid var(--c-line);
+  border-radius: var(--r-btn);
+  line-height: 1.5;
+  text-align: left;
 }
-.mobile-menu__nav a span { font-size: 1.5rem; font-weight: 600; letter-spacing: .08em; }
-.mobile-menu__nav a small { color: var(--c-accent-text); font-size: var(--fs-xs); letter-spacing: .12em; }
+.mobile-menu__nav a span { font-size: var(--fs-base); font-weight: 700; letter-spacing: .04em; }
+.mobile-menu__nav a small { flex: 0 0 5em; color: var(--c-accent-text); font-size: var(--fs-xs); letter-spacing: 0; text-align: right; text-align-last: right; }
+.mobile-menu__nav a[aria-current="page"] { background: var(--c-active-bg); box-shadow: var(--sh-1); }
 .mobile-menu__nav a[aria-current="page"] span { color: var(--c-accent-text); }
 body.is-menu-open { overflow: hidden; }
-body.is-title-booting .menu-toggle { animation: title-control-in 500ms 3s both; }
-@keyframes title-control-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.mobile-quick-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-fab);
+  min-height: calc(64px + env(safe-area-inset-bottom));
+  padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--c-panel-strong);
+  box-shadow: 0 -6px 20px rgba(74, 63, 53, .08);
+  backdrop-filter: blur(16px);
 }
-@media (max-width: 767px) {
+.mobile-quick-nav a {
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: var(--r-btn);
+  color: var(--c-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.mobile-quick-nav a[aria-current="page"] { background: var(--c-active-bg); color: var(--c-accent-text); }
+.mobile-quick-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+body.is-menu-open .mobile-quick-nav,
+body.is-modal-open .mobile-quick-nav,
+body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-events: none; }
+@media (max-width: 1099px) {
   .topbar__nav { display: none; }
   .topbar__inner { padding-right: 58px; }
 }
-@media (min-width: 768px) {
+@media (min-width: 768px) and (max-width: 1099px) {
+  .mobile-menu { top: calc(68px + env(safe-area-inset-top)); padding-inline: max(16px, env(safe-area-inset-left)); }
+  .menu-toggle { top: max(11px, env(safe-area-inset-top)); }
+}
+@media (min-width: 1100px) {
   .menu-toggle, .mobile-menu { display: none !important; }
 }
-@media (prefers-reduced-motion: reduce) {
-  body.is-title-booting .menu-toggle { animation: none; }
+@media (min-width: 768px) {
+  .mobile-quick-nav { display: none; }
 }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="《茉莉花之炯》斐恩官方周边中文图鉴，支持检索、个人仓库、心愿单与本地备份。">
-  <meta name="theme-color" id="theme-color" content="#FBF9F7">
+  <meta name="theme-color" id="theme-color" content="#FFFFFF">
   <script>
     (() => {
       let preference = "light";
@@ -13,6 +13,7 @@
         if (["light", "dark", "system"].includes(saved)) preference = saved;
       } catch {}
       const isDark = preference === "dark" || (preference === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.add("js");
       document.documentElement.dataset.themePreference = preference;
       document.documentElement.dataset.theme = isDark ? "dark" : "light";
     })();
@@ -25,27 +26,36 @@
   <link rel="stylesheet" href="./css/screenshot.css">
   <link rel="stylesheet" href="./css/nickname.css">
   <link rel="stylesheet" href="./css/navigation.css">
-  <link rel="stylesheet" href="./css/title.css">
+  <link rel="stylesheet" href="./css/home-hero.css">
   <link rel="stylesheet" href="./css/special.css">
   <link rel="stylesheet" href="./css/settings.css">
   <link rel="stylesheet" href="./css/ss.css">
   <link rel="stylesheet" href="./css/local-media.css">
+  <link rel="stylesheet" href="./css/news.css">
+  <link rel="stylesheet" href="./css/page-loader.css">
+  <link rel="preload" href="./assets/img/fuen-atlas-logo.svg" as="image" type="image/svg+xml">
 </head>
-<body id="top" data-route="title">
+<body id="top" data-route="home">
   <a class="skip-link" href="#main-content">跳至当前页面内容</a>
+  <div id="route-loader" class="route-loader" role="status" aria-label="页面加载中">
+    <img src="./assets/img/fuen-atlas-logo.svg" alt="FUEN ATLAS" width="320" height="80" fetchpriority="high">
+  </div>
 
   <header class="topbar">
     <div class="container topbar__inner">
-      <a class="topbar__brand" href="#/title" data-menu-voice-slot="1" aria-label="返回FUEN ATLAS标题页">
+      <a class="topbar__brand" href="#/home" data-route-link="home" data-menu-voice-slot="home" aria-label="返回FUEN ATLAS首页">
         <span class="topbar__brand-full">FUEN ATLAS</span>
         <span class="topbar__brand-short">FUEN ATLAS</span>
       </a>
       <nav class="topbar__nav" aria-label="主导航">
-        <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2">首页</a>
-        <a href="#/warehouse" data-route-link="warehouse" data-menu-voice-slot="3">仓库</a>
-        <a href="#/wishlist" data-route-link="wishlist" data-menu-voice-slot="4">心愿单</a>
-        <a href="#/special" data-route-link="special" data-menu-voice-slot="5">档案</a>
-        <a href="#/settings" data-route-link="settings" data-menu-voice-slot="6">设置</a>
+        <a href="#/home" data-route-link="home" data-menu-voice-slot="home">Home</a>
+        <a href="#/ss" data-route-link="ss" data-menu-voice-slot="ss">SS</a>
+        <a href="#/collection" data-route-link="collection" data-menu-voice-slot="collection">Collection</a>
+        <a href="#/wishlist" data-route-link="wishlist" data-menu-voice-slot="wishlist">Wishlist</a>
+        <a href="#/special" data-route-link="special" data-menu-voice-slot="special">Special</a>
+        <a href="#/sound" data-route-link="sound" data-menu-voice-slot="sound">Sound</a>
+        <a href="#/news" data-route-link="news" data-menu-voice-slot="news">News</a>
+        <a href="#/help" data-route-link="help" data-menu-voice-slot="help">Help</a>
       </nav>
     </div>
   </header>
@@ -55,53 +65,45 @@
   </button>
   <div id="mobile-menu" class="mobile-menu" hidden>
     <nav class="mobile-menu__nav" aria-label="移动端主导航">
-      <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2"><span>首页</span><small>Start</small></a>
-      <a href="#/warehouse" data-route-link="warehouse" data-menu-voice-slot="3"><span>仓库</span><small>Warehouse</small></a>
-      <a href="#/wishlist" data-route-link="wishlist" data-menu-voice-slot="4"><span>心愿单</span><small>Wishlist</small></a>
-      <a href="#/special" data-route-link="special" data-menu-voice-slot="5"><span>档案</span><small>Special</small></a>
-      <a href="#/settings" data-route-link="settings" data-menu-voice-slot="6"><span>设置</span><small>Settings</small></a>
+      <a href="#/home" data-route-link="home" data-menu-voice-slot="home"><span>Home</span><small>图鉴</small></a>
+      <a href="#/ss" data-route-link="ss" data-menu-voice-slot="ss"><span>SS</span><small>留言与短篇</small></a>
+      <a href="#/collection" data-route-link="collection" data-menu-voice-slot="collection"><span>Collection</span><small>仓库</small></a>
+      <a href="#/wishlist" data-route-link="wishlist" data-menu-voice-slot="wishlist"><span>Wishlist</span><small>心愿单</small></a>
+      <a href="#/special" data-route-link="special" data-menu-voice-slot="special"><span>Special</span><small>档案</small></a>
+      <a href="#/sound" data-route-link="sound" data-menu-voice-slot="sound"><span>Sound</span><small>声音</small></a>
+      <a href="#/news" data-route-link="news" data-menu-voice-slot="news"><span>News</span><small>更新记录</small></a>
+      <a href="#/help" data-route-link="help" data-menu-voice-slot="help"><span>Help</span><small>帮助与设置</small></a>
     </nav>
   </div>
 
-  <main id="main-content">
-    <section id="title-view" class="title-view" aria-labelledby="title-heading">
-      <h1 id="title-heading" class="sr-only">FUEN ATLAS</h1>
-      <picture id="title-artwork" class="title-view__artwork" hidden>
-        <source media="not all" data-artwork-theme="dark" data-viewport="mobile" srcset="./assets/img/title-mobile-night.webp">
-        <source media="not all" data-artwork-theme="dark" data-viewport="desktop" srcset="./assets/img/title-desktop-night.webp">
-        <source media="not all" data-artwork-theme="light" data-viewport="mobile" srcset="./assets/img/title-mobile.webp">
-        <img src="./assets/img/title-desktop.webp" alt="" width="1920" height="1080" fetchpriority="high">
-      </picture>
-      <div class="title-view__shade" aria-hidden="true"></div>
-      <div class="title-logo">
-        <span lang="ja">マツリカの炯-kEi-<small>フエン</small></span>
-      </div>
-      <nav class="title-menu" aria-label="标题页导航">
-        <a href="#/catalog" data-route-link="catalog" data-menu-voice-slot="2">首页</a>
-        <a href="#/warehouse" data-route-link="warehouse" data-menu-voice-slot="3">仓库</a>
-        <a href="#/wishlist" data-route-link="wishlist" data-menu-voice-slot="4">心愿单</a>
-        <a href="#/special" data-route-link="special" data-menu-voice-slot="5">档案</a>
-        <a href="#/settings" data-route-link="settings" data-menu-voice-slot="6">设置</a>
-      </nav>
-    </section>
+  <nav class="mobile-quick-nav" aria-label="移动端快捷导航">
+    <a href="#/home" data-route-link="home" data-menu-voice-slot="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></a>
+    <a href="#/ss" data-route-link="ss" data-menu-voice-slot="ss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM4 4v12a4 4 0 0 0 4 4M8 8h8M8 12h7"/></svg><span>SS</span></a>
+    <a href="#/special" data-route-link="special" data-menu-voice-slot="special"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg><span>Special</span></a>
+    <a href="#/sound" data-route-link="sound" data-menu-voice-slot="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span>Sound</span></a>
+  </nav>
 
+  <main id="main-content">
     <div id="collection-view" hidden>
     <div class="band lace-bottom">
     <header class="site-header">
-      <div id="catalog-hero" class="container hero">
-        <div class="hero__copy">
-          <h1 lang="ja">マツリカの炯-kEi- · フエン</h1>
-          <p class="hero__intro" lang="ja">お前の顔を、絵にして残したい、そう思ったよ。</p>
-          <nav class="home-tabs" aria-label="首页内容">
-            <a href="#/catalog" data-home-tab="atlas" aria-current="page">图鉴</a>
-            <a href="#/catalog/ss" data-home-tab="ss">SS</a>
-          </nav>
+      <div id="home-hero" class="home-hero" aria-labelledby="home-title">
+        <picture id="home-artwork" class="home-hero__artwork">
+          <source media="not all" data-artwork-theme="dark" data-viewport="mobile" srcset="./assets/img/title-mobile-night.webp">
+          <source media="not all" data-artwork-theme="dark" data-viewport="desktop" srcset="./assets/img/title-desktop-night.webp">
+          <source media="not all" data-artwork-theme="light" data-viewport="mobile" srcset="./assets/img/title-mobile.webp">
+          <img src="./assets/img/title-desktop.webp" alt="" width="1920" height="1080" fetchpriority="high">
+        </picture>
+        <div class="home-hero__shade" aria-hidden="true"></div>
+        <div class="home-hero__content">
+          <h1 id="home-title" class="home-hero__title" lang="ja">マツリカの炯-kEi-<small>フエン</small></h1>
+          <p id="home-slogan" class="home-hero__slogan" lang="ja">お前の顔を、絵にして残したい、そう思ったよ。</p>
         </div>
       </div>
 
       <div id="collection-hero" class="container collection-hero" hidden>
         <div class="page-heading collection-hero__heading">
-          <h1 id="collection-title"><span id="collection-title-text">仓库</span><small id="collection-subtitle">WAREHOUSE</small></h1>
+          <h1 id="collection-title"><span id="collection-title-text">Collection</span><small id="collection-subtitle">仓库</small></h1>
         </div>
         <div class="collection-hero__summary">
           <p class="collection-hero__count"><strong id="collection-count">0</strong><span>／</span><span id="collection-total">0</span><span> 件</span></p>
@@ -200,7 +202,7 @@
       </div>
     </section>
 
-    <section id="ss-view" class="ss-view container" aria-label="SS 对译阅读" hidden>
+    <section id="ss-view" class="ss-view container" aria-label="留言与短篇" hidden>
       <div class="ss-directory-sticky">
         <details id="ss-directory-mobile" class="ss-directory ss-directory--mobile">
           <summary>目录</summary>
@@ -223,7 +225,7 @@
         <div id="ss-content" class="ss-content">
           <div id="ss-loading" class="state-panel" role="status">
             <span class="loading-flower" aria-hidden="true"></span>
-            <p>正在整理 SS 内容…</p>
+            <p>正在整理留言与短篇内容…</p>
           </div>
           <div id="ss-error" class="state-panel" role="alert" hidden>
             <h2>内容加载失败，请刷新重试</h2>
@@ -267,7 +269,7 @@
 
     <section id="special-view" class="special-view container" aria-labelledby="special-title" hidden>
       <header class="page-heading">
-        <h1 id="special-title">Special</h1>
+        <h1 id="special-title">Special <small>档案</small></h1>
       </header>
 
       <section class="special-card nickname-card" aria-labelledby="nickname-title">
@@ -301,7 +303,7 @@
                 <span class="idcard__label">总收录</span>
                 <strong class="idcard__number"><span id="special-total-count">—</span><small> 件</small></strong>
               </div>
-              <a class="idcard__row idcard__row--link" href="#/warehouse">
+              <a class="idcard__row idcard__row--link" href="#/collection">
                 <span class="idcard__label">已入库</span>
                 <strong class="idcard__number"><span id="special-owned-count">0</span><small>／<span id="special-owned-total">—</span> 件</small></strong>
               </a>
@@ -342,28 +344,13 @@
       </section>
     </section>
 
-    <section id="settings-view" class="settings-view container" aria-labelledby="settings-title" hidden>
+    <section id="sound-view" class="sound-view container" aria-labelledby="sound-title" hidden>
       <header class="page-heading">
-        <h1 id="settings-title">设置 <small>SETTINGS</small></h1>
+        <h1 id="sound-title">Sound <small>声音</small></h1>
       </header>
-      <section id="settings-site-card" class="settings-site-card" aria-label="网站信息">
-        <p>FUEN ATLAS</p>
-        <strong>🎐 clearlovo</strong>
-        <div id="settings-contact"></div>
-        <p id="settings-updated-at">数据更新日期：读取中…</p>
-        <small>本站仅供图鉴参考 图片版权归官方所有</small>
-      </section>
-      <section class="settings-preferences" aria-label="偏好设置">
+      <section class="settings-preferences sound-preferences" aria-label="全站声音设置">
         <div class="settings-preference">
-          <h2>显示模式</h2>
-          <div class="segmented-control segmented-control--theme" role="group" aria-label="显示模式">
-            <button type="button" data-theme-choice="light" aria-pressed="true">浅色</button>
-            <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
-            <button type="button" data-theme-choice="system" aria-pressed="false">跟随系统</button>
-          </div>
-        </div>
-        <div class="settings-preference">
-          <h2>声音</h2>
+          <h2>全站声音</h2>
           <label class="size-switch size-switch__control sound-switch">
             <input id="sound-enabled" type="checkbox" role="switch" aria-label="全站声音" checked>
             <span class="size-switch__track" aria-hidden="true"><span></span></span>
@@ -400,19 +387,47 @@
           <input id="menu-voice-volume" type="range" min="0" max="100" step="1" value="80">
           <output id="menu-voice-volume-value" for="menu-voice-volume">80%</output>
         </div>
-        <div class="voice-slots">
-          <div class="voice-slot" data-voice-slot="1"><strong>1</strong><span data-voice-state>未导入</span><div class="voice-slot__actions"><button class="btn btn--small" type="button" data-voice-action="select">选择</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="preview" disabled>试听</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="remove" disabled>移除</button></div></div>
-          <div class="voice-slot" data-voice-slot="2"><strong>2</strong><span data-voice-state>未导入</span><div class="voice-slot__actions"><button class="btn btn--small" type="button" data-voice-action="select">选择</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="preview" disabled>试听</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="remove" disabled>移除</button></div></div>
-          <div class="voice-slot" data-voice-slot="3"><strong>3</strong><span data-voice-state>未导入</span><div class="voice-slot__actions"><button class="btn btn--small" type="button" data-voice-action="select">选择</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="preview" disabled>试听</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="remove" disabled>移除</button></div></div>
-          <div class="voice-slot" data-voice-slot="4"><strong>4</strong><span data-voice-state>未导入</span><div class="voice-slot__actions"><button class="btn btn--small" type="button" data-voice-action="select">选择</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="preview" disabled>试听</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="remove" disabled>移除</button></div></div>
-          <div class="voice-slot" data-voice-slot="5"><strong>5</strong><span data-voice-state>未导入</span><div class="voice-slot__actions"><button class="btn btn--small" type="button" data-voice-action="select">选择</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="preview" disabled>试听</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="remove" disabled>移除</button></div></div>
-          <div class="voice-slot" data-voice-slot="6"><strong>6</strong><span data-voice-state>未导入</span><div class="voice-slot__actions"><button class="btn btn--small" type="button" data-voice-action="select">选择</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="preview" disabled>试听</button><button class="btn btn--small btn--secondary" type="button" data-voice-action="remove" disabled>移除</button></div></div>
-        </div>
+        <div id="voice-slots" class="voice-slots"></div>
         <p id="menu-voice-status" class="local-media-panel__status" role="status" aria-live="polite" hidden></p>
       </section>
-      <div id="settings-loading" class="state-panel" role="status"><p>正在读取设置…</p></div>
+    </section>
+
+    <section id="news-view" class="news-view container" aria-labelledby="news-title" hidden>
+      <header class="page-heading">
+        <h1 id="news-title">News <small>更新记录</small></h1>
+      </header>
+      <div id="news-loading" class="state-panel" role="status"><p>正在读取更新记录…</p></div>
+      <div id="news-error" class="state-panel" role="alert" hidden>
+        <p>更新记录暂时无法读取，请稍后重试。</p>
+        <button id="news-retry" class="btn" type="button">重新加载</button>
+      </div>
+      <div id="news-list" class="news-list"></div>
+    </section>
+
+    <section id="settings-view" class="settings-view container" aria-labelledby="settings-title" hidden>
+      <header class="page-heading">
+        <h1 id="settings-title">Help <small>帮助与设置</small></h1>
+      </header>
+      <section id="settings-site-card" class="settings-site-card" aria-label="网站信息">
+        <p>FUEN ATLAS</p>
+        <strong>🎐 clearlovo</strong>
+        <div id="settings-contact"></div>
+        <p id="settings-updated-at">数据更新日期：读取中…</p>
+        <small>本站仅供图鉴参考 图片版权归官方所有</small>
+      </section>
+      <section class="settings-preferences" aria-label="偏好设置">
+        <div class="settings-preference">
+          <h2>显示模式</h2>
+          <div class="segmented-control segmented-control--theme" role="group" aria-label="显示模式">
+            <button type="button" data-theme-choice="light" aria-pressed="true">浅色</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
+            <button type="button" data-theme-choice="system" aria-pressed="false">跟随系统</button>
+          </div>
+        </div>
+      </section>
+      <div id="settings-loading" class="state-panel" role="status"><p>正在读取帮助内容…</p></div>
       <div id="settings-error" class="state-panel" role="alert" hidden>
-        <p>设置内容暂时无法读取，请稍后重试。</p>
+        <p>帮助内容暂时无法读取，请稍后重试。</p>
         <button id="settings-retry" class="btn" type="button">重新加载</button>
       </div>
       <div id="settings-sections" class="settings-sections"></div>
