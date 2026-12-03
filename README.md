@@ -119,7 +119,7 @@ npm run build
 - `site-background-light.svg`：浅色模式的纯浅白网站底图，同时用于 Logo 加载层背景。当前为 16×16、`#FFFFFF` 纯白 SVG，替换时保持文件名即可；若改用 PNG、JPG 或 WebP，还需同步修改 `css/base.css` 与 `css/page-loader.css` 中的图片路径。
 - `fuen-atlas-logo.svg`：页面跳转时显示的临时 FUEN ATLAS 文字 Logo。替换时保持文件名，建议使用透明背景 SVG，并保持约 4:1 的宽高比，以免加载层布局发生变化。`index.html` 中的预加载路径和加载层图片路径均使用该文件。
 
-Home 主视觉占据一屏，移动端标题位于约 2/3 屏处，Slogan 在下方居中并自动分行。加载层不显示主视觉，只显示浅白底和 Logo。
+Home 主视觉占据一屏，移动端标题位于约 2/3 屏处，Slogan 在下方居中并自动分行；桌面端标题位于视觉中线，双端底部提供可点击的下滚箭头指引。加载层不显示主视觉，只显示浅白底和 Logo。
 
 ### 本地媒体与声音
 
