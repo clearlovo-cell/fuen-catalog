@@ -9,11 +9,13 @@
   padding: var(--sp-6);
   background: #FFFFFF url("../assets/img/site-background-light.svg") repeat;
   opacity: 1;
-  transition: opacity 1000ms var(--ease);
+  transition: opacity 500ms var(--ease);
 }
 .js .route-loader.is-leaving { opacity: 0; pointer-events: none; }
 .route-loader img { width: min(320px, 78vw); height: auto; }
 body.is-route-loading { overflow: hidden; }
+html[data-theme="dark"] .route-loader { background: #2E2B2C; }
+html[data-theme="dark"] .route-loader img { filter: invert(.88); }
 @media (prefers-reduced-motion: reduce) {
   .js .route-loader { transition: none; }
 }
