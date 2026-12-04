@@ -1,4 +1,5 @@
 .topbar { z-index: calc(var(--z-header) + 30); }
+.topbar__inner { position: relative; }
 .menu-toggle {
   position: fixed;
   top: max(7px, env(safe-area-inset-top));
@@ -57,10 +58,10 @@ body.is-menu-open { overflow: hidden; }
   position: fixed;
   inset: auto 0 0;
   z-index: var(--z-fab);
-  width: calc(100% - 2 * var(--gutter));
-  max-width: calc(var(--w-max) - 2 * var(--gutter));
+  width: 100%;
+  max-width: none;
   min-height: calc(64px + env(safe-area-inset-bottom));
-  margin-inline: auto;
+  margin-inline: 0;
   padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -94,6 +95,10 @@ body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-eve
 @media (min-width: 768px) and (max-width: 839px) {
   .mobile-menu { top: calc(var(--topbar-height) + env(safe-area-inset-top)); padding-inline: max(16px, env(safe-area-inset-left)); }
   .menu-toggle { top: max(11px, env(safe-area-inset-top)); }
+}
+@media (min-width: 840px) {
+  .topbar__inner { width: 100%; max-width: none; min-width: var(--w-max); }
+  .topbar__nav { position: absolute; left: 50%; margin-left: 0; transform: translateX(-55%); }
 }
 @media (min-width: 840px) and (max-width: 1099px) {
   .topbar__inner { gap: 4px; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
