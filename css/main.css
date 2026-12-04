@@ -106,7 +106,7 @@ a.idcard__row:hover { background: var(--c-hover-soft); }
 /* 按柄图翻阅 */
 .series-section { display: none; position: relative; padding-block: var(--sp-6) var(--sp-4); }
 body[data-route="home"] .series-section { display: block; }
-.series-section::before { content: ""; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); height: 1px; background: var(--c-line); }
+.series-section::before { content: ""; position: absolute; top: 0; left: max(var(--gutter), env(safe-area-inset-left)); right: max(var(--gutter), env(safe-area-inset-right)); height: 1px; background: var(--c-line); }
 .rail { position: relative; padding-block: var(--sp-3) var(--sp-2); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; cursor: grab; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .rail:active { cursor: grabbing; }

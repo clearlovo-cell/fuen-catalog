@@ -26,7 +26,7 @@ svg { display: block; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 [hidden] { display: none !important; }
-.container { width: 100%; max-width: var(--w-max); margin-inline: auto; padding-inline: var(--gutter); }
+.container { width: 100%; max-width: var(--w-max); margin-inline: auto; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .lace-bottom { position: relative; }
 .lace-bottom::after {
@@ -39,7 +39,7 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
   background: radial-gradient(circle at 6px 0, var(--c-surface-sunken) 5.5px, transparent 6px) 0 0 / 12px 10px repeat-x;
   pointer-events: none;
 }
-.skip-link { position: fixed; top: 8px; left: 8px; z-index: var(--z-modal); padding: 8px 16px; border-radius: var(--r-btn); background: var(--c-text); color: var(--c-bg); transform: translateY(-160%); transition: transform var(--dur-1) var(--ease); }
+.skip-link { position: fixed; top: 8px; left: max(8px, env(safe-area-inset-left)); z-index: var(--z-modal); padding: 8px 16px; border-radius: var(--r-btn); background: var(--c-text); color: var(--c-bg); transform: translateY(-160%); transition: transform var(--dur-1) var(--ease); }
 .skip-link:focus { transform: translateY(0); }
 :focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; box-shadow: var(--sh-focus); }
 ::selection { background: var(--c-active-bg); color: var(--c-accent-text); }
