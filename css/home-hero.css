@@ -76,7 +76,7 @@ body[data-route="home"] { padding-top: 0; }
   0%, 100% { opacity: .55; transform: translateY(-2px); }
   50% { opacity: 1; transform: translateY(4px); }
 }
-@media (max-width: 767px) {
+@media (max-width: 1099px) {
   .home-hero { height: calc(100svh - 64px - env(safe-area-inset-bottom)); }
   .home-hero__artwork img { object-position: center top; }
 }

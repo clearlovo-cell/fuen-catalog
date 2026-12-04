@@ -95,6 +95,6 @@ body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-eve
 @media (min-width: 1100px) {
   .menu-toggle, .mobile-menu { display: none !important; }
 }
-@media (min-width: 768px) {
+@media (min-width: 1100px) {
   .mobile-quick-nav { display: none; }
 }

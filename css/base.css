@@ -43,7 +43,7 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
   background: radial-gradient(circle at 6px 0, var(--c-surface-sunken) 5.5px, transparent 6px) 0 0 / 12px 10px repeat-x;
   pointer-events: none;
 }
-@media (max-width: 767px) {
+@media (max-width: 1099px) {
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 768px) {
