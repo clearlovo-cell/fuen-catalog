@@ -47,10 +47,11 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 768px) {
-  :root { --gutter: var(--sp-6); --topbar-height: 68px; }
+  :root { --gutter: var(--sp-6); }
   body { padding-top: calc(var(--topbar-height) + env(safe-area-inset-top)); }
 }
 @media (min-width: 1025px) {
+  :root { --topbar-height: 68px; }
   html, body { min-width: var(--w-max); }
   .container { width: var(--w-max); max-width: none; }
 }
