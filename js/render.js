@@ -182,7 +182,10 @@ export function renderModal(item, personal = { owned: false, wishlist: false }, 
     <button class="modal-nav modal-nav--mobile modal-nav--prev" type="button" data-modal-nav="prev" aria-label="查看上一个制品详情" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
     </button>
-    ${renderImage({ src: item.image, imageMeta: item.imageMeta, alt: `${item.name}详情图`, className: "lightbox__img", width: 1200, height: 1200, loading: "eager", usage: "detail", fetchpriority: "high" })}
+    <button class="lightbox__image-button" type="button" data-image-zoom aria-label="放大查看${escapeHtml(item.name)}">
+      ${renderImage({ src: item.image, imageMeta: item.imageMeta, alt: `${item.name}详情图`, className: "lightbox__img", width: 1200, height: 1200, loading: "eager", usage: "detail", fetchpriority: "high" })}
+      <span class="lightbox__zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/></svg></span>
+    </button>
     <button class="modal-nav modal-nav--mobile modal-nav--next" type="button" data-modal-nav="next" aria-label="查看下一个制品详情" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
     </button>

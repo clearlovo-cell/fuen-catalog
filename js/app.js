@@ -68,6 +68,8 @@ const els = {
   panel: $("#filters-panel"), toggle: $("#filters-toggle"), toggleLabel: $("#filters-toggle-label"), filterCount: $("#filter-count"), moreFilters: $("#more-filters"), resetDivider: $("#reset-divider"),
   materialChips: $("#material-chips"), materialMore: $("#material-more"), materialField: $("#material-field"), sizeField: $("#size-field"),
   size: $("#filter-size"), overlay: $("#lightbox-overlay"), modal: $("#lightbox"), modalContent: $("#modal-content"), modalClose: $("#modal-close"),
+  imageViewerOverlay: $("#goods-image-overlay"), imageViewerDialog: $("#goods-image-dialog"), imageViewerTitle: $("#goods-image-title"), imageViewerStage: $("#goods-image-stage"), imageViewerContent: $("#goods-image-content"),
+  imageViewerClose: $("#goods-image-close"), imageViewerZoomOut: $("#goods-image-zoom-out"), imageViewerZoomIn: $("#goods-image-zoom-in"), imageViewerReset: $("#goods-image-reset"), imageViewerScale: $("#goods-image-scale"),
   orderToggle: $("#reverse-order"), fab: $("#back-to-top"), fabBottom: $("#go-to-bottom"),
   homeHero: $("#home-hero"), collectionHero: $("#collection-hero"),
   collectionTitle: $("#collection-title-text"), collectionSubtitle: $("#collection-subtitle"), collectionCount: $("#collection-count"), collectionTotal: $("#collection-total"),
@@ -77,6 +79,7 @@ const els = {
   toast: $("#toast")
 };
 const desktopQuery = window.matchMedia("(min-width: 768px)");
+const mobileModalQuery = window.matchMedia("(max-width: 767px)");
 let lastFocusedElement = null;
 let currentGoodsId = null;
 let visibleGoodsIds = [];
@@ -443,7 +446,15 @@ function updateMaterialMoreVisibility() {
   if (wasExpanded) els.materialChips.classList.add("is-expanded");
 }
 
+function resetModalDrag() {
+  els.modal.classList.remove("is-dragging");
+  els.modal.style.removeProperty("transform");
+  els.overlay.style.removeProperty("opacity");
+}
+
 function openModal(id) {
+  closeImageViewer({ restoreFocus: false });
+  resetModalDrag();
   const item = state.goods.find(goods => String(goods.id) === String(id));
   if (!item) return;
   clearTimeout(modalTimer);
@@ -465,6 +476,8 @@ function openModal(id) {
 }
 
 function closeModal() {
+  closeImageViewer({ restoreFocus: false });
+  resetModalDrag();
   if (els.overlay.hidden) return;
   clearTimeout(modalTimer);
   els.overlay.classList.remove("is-open");
@@ -492,6 +505,8 @@ function updateModalNav() {
 
 function stepModal(direction) {
   if (!currentGoodsId || visibleGoodsIds.length < 2) return;
+  closeImageViewer({ restoreFocus: false });
+  resetModalDrag();
   const index = visibleGoodsIds.indexOf(currentGoodsId);
   if (index === -1) return;
   const length = visibleGoodsIds.length;
@@ -530,6 +545,192 @@ function trapFocus(event, container) {
     first.focus();
   }
 }
+
+const IMAGE_VIEWER_MAX_SCALE = 4;
+let imageViewerReturnFocus = null;
+let imageViewerScaleValue = 1;
+let imageViewerPanX = 0;
+let imageViewerPanY = 0;
+let imageViewerGesture = null;
+let imageViewerLastTap = null;
+let imageViewerIgnoreDoubleClickUntil = 0;
+const imageViewerPointers = new Map();
+
+function applyImageViewerTransform() {
+  if (imageViewerScaleValue === 1) {
+    imageViewerPanX = 0;
+    imageViewerPanY = 0;
+  } else {
+    const maxX = Math.max(0, (els.imageViewerContent.offsetWidth * imageViewerScaleValue - els.imageViewerStage.clientWidth) / 2);
+    const maxY = Math.max(0, (els.imageViewerContent.offsetHeight * imageViewerScaleValue - els.imageViewerStage.clientHeight) / 2);
+    imageViewerPanX = Math.min(maxX, Math.max(-maxX, imageViewerPanX));
+    imageViewerPanY = Math.min(maxY, Math.max(-maxY, imageViewerPanY));
+  }
+  els.imageViewerContent.style.transform = `translate(${imageViewerPanX}px, ${imageViewerPanY}px) scale(${imageViewerScaleValue})`;
+  els.imageViewerScale.textContent = `${Math.round(imageViewerScaleValue * 100)}%`;
+  els.imageViewerZoomOut.disabled = imageViewerScaleValue <= 1;
+  els.imageViewerZoomIn.disabled = imageViewerScaleValue >= IMAGE_VIEWER_MAX_SCALE;
+  els.imageViewerStage.classList.toggle("is-zoomed", imageViewerScaleValue > 1);
+}
+
+function resetImageViewerScale() {
+  imageViewerScaleValue = 1;
+  imageViewerPanX = 0;
+  imageViewerPanY = 0;
+  applyImageViewerTransform();
+}
+
+function zoomImageAt(nextScale, clientX, clientY) {
+  const rect = els.imageViewerStage.getBoundingClientRect();
+  const x = clientX ?? rect.left + rect.width / 2;
+  const y = clientY ?? rect.top + rect.height / 2;
+  const localX = x - rect.left - rect.width / 2;
+  const localY = y - rect.top - rect.height / 2;
+  const scale = Math.min(IMAGE_VIEWER_MAX_SCALE, Math.max(1, nextScale));
+  imageViewerPanX = localX - (localX - imageViewerPanX) / imageViewerScaleValue * scale;
+  imageViewerPanY = localY - (localY - imageViewerPanY) / imageViewerScaleValue * scale;
+  imageViewerScaleValue = scale;
+  applyImageViewerTransform();
+}
+
+function openImageViewer() {
+  const item = state.goodsById.get(String(currentGoodsId));
+  if (!item || !els.imageViewerOverlay.hidden) return;
+  imageViewerReturnFocus = document.activeElement;
+  els.imageViewerTitle.textContent = `${item.name}详情图`;
+  els.imageViewerContent.innerHTML = renderImage({ src: item.image, imageMeta: item.imageMeta, alt: `${item.name}详情图`, className: "goods-image-viewer__img", width: 1200, height: 1200, loading: "eager", usage: "detail", sizes: "100vw", fetchpriority: "high" });
+  const image = els.imageViewerContent.querySelector("img");
+  image.draggable = false;
+  image.addEventListener("load", applyImageViewerTransform, { once: true });
+  bindImageFallbacks(els.imageViewerContent);
+  registerImages(els.imageViewerContent);
+  els.imageViewerOverlay.hidden = false;
+  resetImageViewerScale();
+  requestAnimationFrame(() => {
+    applyImageViewerTransform();
+    els.imageViewerClose.focus();
+  });
+}
+
+function closeImageViewer({ restoreFocus = true } = {}) {
+  if (els.imageViewerOverlay.hidden) return;
+  els.imageViewerOverlay.hidden = true;
+  imageViewerPointers.clear();
+  imageViewerGesture = null;
+  imageViewerLastTap = null;
+  els.imageViewerStage.classList.remove("is-panning", "is-zoomed");
+  releaseImages(els.imageViewerContent);
+  els.imageViewerContent.replaceChildren();
+  els.imageViewerContent.style.removeProperty("transform");
+  if (restoreFocus) {
+    if (imageViewerReturnFocus?.isConnected) imageViewerReturnFocus.focus();
+    else els.modalClose.focus();
+  }
+  imageViewerReturnFocus = null;
+}
+
+function imagePinchGesture() {
+  const [first, second] = [...imageViewerPointers.values()];
+  return {
+    type: "pinch",
+    distance: Math.max(1, Math.hypot(second.x - first.x, second.y - first.y)),
+    centerX: (first.x + second.x) / 2,
+    centerY: (first.y + second.y) / 2,
+    scale: imageViewerScaleValue,
+    panX: imageViewerPanX,
+    panY: imageViewerPanY
+  };
+}
+
+els.imageViewerClose.addEventListener("click", () => closeImageViewer());
+els.imageViewerOverlay.addEventListener("click", event => { if (event.target === els.imageViewerOverlay) closeImageViewer(); });
+els.imageViewerZoomOut.addEventListener("click", () => zoomImageAt(imageViewerScaleValue / 1.25));
+els.imageViewerZoomIn.addEventListener("click", () => zoomImageAt(imageViewerScaleValue * 1.25));
+els.imageViewerReset.addEventListener("click", resetImageViewerScale);
+els.imageViewerStage.addEventListener("dblclick", event => {
+  if (performance.now() < imageViewerIgnoreDoubleClickUntil) return;
+  if (imageViewerScaleValue > 1) resetImageViewerScale();
+  else zoomImageAt(2, event.clientX, event.clientY);
+});
+els.imageViewerStage.addEventListener("wheel", event => {
+  event.preventDefault();
+  zoomImageAt(imageViewerScaleValue * (event.deltaY < 0 ? 1.18 : .85), event.clientX, event.clientY);
+}, { passive: false });
+els.imageViewerStage.addEventListener("pointerdown", event => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  els.imageViewerStage.setPointerCapture(event.pointerId);
+  imageViewerPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (imageViewerPointers.size === 1) {
+    imageViewerGesture = { type: "pan", startX: event.clientX, startY: event.clientY, panX: imageViewerPanX, panY: imageViewerPanY, moved: false };
+  } else if (imageViewerPointers.size === 2) {
+    imageViewerGesture = imagePinchGesture();
+  }
+  if (imageViewerScaleValue > 1) els.imageViewerStage.classList.add("is-panning");
+});
+els.imageViewerStage.addEventListener("pointermove", event => {
+  if (!imageViewerPointers.has(event.pointerId)) return;
+  event.preventDefault();
+  imageViewerPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (imageViewerPointers.size >= 2) {
+    if (imageViewerGesture?.type !== "pinch") imageViewerGesture = imagePinchGesture();
+    const [first, second] = [...imageViewerPointers.values()];
+    const distance = Math.max(1, Math.hypot(second.x - first.x, second.y - first.y));
+    const centerX = (first.x + second.x) / 2;
+    const centerY = (first.y + second.y) / 2;
+    const rect = els.imageViewerStage.getBoundingClientRect();
+    const stageCenterX = rect.left + rect.width / 2;
+    const stageCenterY = rect.top + rect.height / 2;
+    const scale = Math.min(IMAGE_VIEWER_MAX_SCALE, Math.max(1, imageViewerGesture.scale * distance / imageViewerGesture.distance));
+    const imageX = (imageViewerGesture.centerX - stageCenterX - imageViewerGesture.panX) / imageViewerGesture.scale;
+    const imageY = (imageViewerGesture.centerY - stageCenterY - imageViewerGesture.panY) / imageViewerGesture.scale;
+    imageViewerScaleValue = scale;
+    imageViewerPanX = centerX - stageCenterX - imageX * scale;
+    imageViewerPanY = centerY - stageCenterY - imageY * scale;
+    applyImageViewerTransform();
+    return;
+  }
+  if (imageViewerGesture?.type !== "pan") return;
+  const dx = event.clientX - imageViewerGesture.startX;
+  const dy = event.clientY - imageViewerGesture.startY;
+  if (Math.hypot(dx, dy) > 6) imageViewerGesture.moved = true;
+  if (imageViewerScaleValue > 1) {
+    imageViewerPanX = imageViewerGesture.panX + dx;
+    imageViewerPanY = imageViewerGesture.panY + dy;
+    applyImageViewerTransform();
+  }
+});
+
+function finishImagePointer(event) {
+  const pointer = imageViewerPointers.get(event.pointerId);
+  if (!pointer) return;
+  const gesture = imageViewerGesture;
+  const wasSinglePointer = imageViewerPointers.size === 1;
+  imageViewerPointers.delete(event.pointerId);
+  if (els.imageViewerStage.hasPointerCapture(event.pointerId)) els.imageViewerStage.releasePointerCapture(event.pointerId);
+  if (event.type === "pointerup" && wasSinglePointer && gesture?.type === "pan" && !gesture.moved && event.pointerType !== "mouse") {
+    const now = performance.now();
+    if (imageViewerLastTap && now - imageViewerLastTap.time < 320 && Math.hypot(event.clientX - imageViewerLastTap.x, event.clientY - imageViewerLastTap.y) < 28) {
+      if (imageViewerScaleValue > 1) resetImageViewerScale();
+      else zoomImageAt(2, event.clientX, event.clientY);
+      imageViewerIgnoreDoubleClickUntil = now + 400;
+      imageViewerLastTap = null;
+    } else {
+      imageViewerLastTap = { time: now, x: event.clientX, y: event.clientY };
+    }
+  }
+  if (imageViewerPointers.size === 1) {
+    const remaining = [...imageViewerPointers.values()][0];
+    imageViewerGesture = { type: "pan", startX: remaining.x, startY: remaining.y, panX: imageViewerPanX, panY: imageViewerPanY, moved: true };
+  } else if (imageViewerPointers.size >= 2) {
+    imageViewerGesture = imagePinchGesture();
+  } else {
+    imageViewerGesture = null;
+    els.imageViewerStage.classList.remove("is-panning");
+  }
+}
+
+els.imageViewerStage.addEventListener("pointerup", finishImagePointer);
+els.imageViewerStage.addEventListener("pointercancel", finishImagePointer);
 
 function showToast(message) {
   clearTimeout(toastTimer);
@@ -641,19 +842,78 @@ els.overlay.addEventListener("click", event => {
 
 let touchStartX = 0;
 let touchStartY = 0;
+let modalTouch = null;
+let suppressModalClick = false;
 els.modal.addEventListener("touchstart", event => {
-  if (event.touches.length !== 1) return;
+  if (!mobileModalQuery.matches || event.touches.length !== 1 || event.target.closest("input, select, textarea")) {
+    modalTouch = null;
+    return;
+  }
   touchStartX = event.touches[0].clientX;
   touchStartY = event.touches[0].clientY;
+  modalTouch = { axis: null, closing: false, lastDy: 0, startedAt: performance.now(), startScrollTop: els.modal.scrollTop };
 }, { passive: true });
+els.modal.addEventListener("touchmove", event => {
+  if (!modalTouch || event.touches.length !== 1) return;
+  const dx = event.touches[0].clientX - touchStartX;
+  const dy = event.touches[0].clientY - touchStartY;
+  modalTouch.lastDy = dy;
+  if (!modalTouch.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
+    if (Math.abs(dx) > Math.abs(dy) * 1.5) modalTouch.axis = "horizontal";
+    else if (Math.abs(dy) > Math.abs(dx) * 1.15) modalTouch.axis = "vertical";
+  }
+  if (modalTouch.axis === "horizontal") {
+    if (Math.abs(dx) > 10) suppressModalClick = true;
+    return;
+  }
+  if (modalTouch.axis !== "vertical") return;
+  const canClose = dy > 0 && modalTouch.startScrollTop <= 1 && els.modal.scrollTop <= 0;
+  if (!canClose) {
+    if (modalTouch.closing) resetModalDrag();
+    modalTouch.closing = false;
+    return;
+  }
+  event.preventDefault();
+  modalTouch.closing = true;
+  suppressModalClick = true;
+  els.modal.classList.add("is-dragging");
+  els.modal.style.transform = `translateY(${dy}px)`;
+  els.overlay.style.opacity = String(Math.max(.4, 1 - dy / window.innerHeight));
+}, { passive: false });
 els.modal.addEventListener("touchend", event => {
-  if (!currentGoodsId || visibleGoodsIds.length < 2) return;
-  const dx = event.changedTouches[0].clientX - touchStartX;
-  const dy = event.changedTouches[0].clientY - touchStartY;
-  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  stepModal(dx < 0 ? "next" : "prev");
+  const gesture = modalTouch;
+  modalTouch = null;
+  if (gesture?.closing) {
+    const distance = Math.max(0, gesture.lastDy);
+    const elapsed = Math.max(1, performance.now() - gesture.startedAt);
+    const shouldClose = distance >= Math.min(120, els.modal.clientHeight * .25) || (distance >= 48 && distance / elapsed >= .5);
+    resetModalDrag();
+    if (shouldClose) closeModal();
+    window.setTimeout(() => { suppressModalClick = false; }, 0);
+    return;
+  }
+  if (currentGoodsId && visibleGoodsIds.length > 1 && gesture && gesture.axis !== "vertical") {
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) >= Math.abs(dy) * 1.5) stepModal(dx < 0 ? "next" : "prev");
+  }
+  window.setTimeout(() => { suppressModalClick = false; }, 0);
+}, { passive: true });
+els.modal.addEventListener("touchcancel", () => {
+  modalTouch = null;
+  resetModalDrag();
+  window.setTimeout(() => { suppressModalClick = false; }, 0);
 }, { passive: true });
 els.modalContent.addEventListener("click", event => {
+  if (suppressModalClick) {
+    event.preventDefault();
+    return;
+  }
+  const imageButton = event.target.closest("[data-image-zoom]");
+  if (imageButton) {
+    openImageViewer();
+    return;
+  }
   const button = event.target.closest("[data-personal-action]");
   if (!button || !currentGoodsId) return;
   const kind = button.dataset.personalAction;
@@ -674,6 +934,14 @@ showToast(persisted && pricePersisted ? actionName : `${actionName}，但仅在�
 
 document.addEventListener("keydown", event => {
   if (els.overlay.hidden) return;
+  if (!els.imageViewerOverlay.hidden) {
+    if (event.key === "Escape") { event.preventDefault(); closeImageViewer(); }
+    if (["+", "="].includes(event.key)) { event.preventDefault(); zoomImageAt(imageViewerScaleValue * 1.25); }
+    if (event.key === "-") { event.preventDefault(); zoomImageAt(imageViewerScaleValue / 1.25); }
+    if (event.key === "0") { event.preventDefault(); resetImageViewerScale(); }
+    if (event.key === "Tab") trapFocus(event, els.imageViewerDialog);
+    return;
+  }
   if (event.key === "Escape") { event.preventDefault(); closeModal(); }
   if (event.key === "ArrowLeft") { event.preventDefault(); stepModal("prev"); }
   if (event.key === "ArrowRight") { event.preventDefault(); stepModal("next"); }
@@ -697,7 +965,12 @@ function updateScrollButtons() {
   els.fabBottom.classList.toggle("is-visible", maxScrollTop > 100 && window.scrollY < maxScrollTop - 100);
 }
 window.addEventListener("scroll", updateScrollButtons, { passive: true });
-window.addEventListener("resize", () => requestAnimationFrame(() => { updateMoreFiltersVisibility(); updateMaterialMoreVisibility(); updateScrollButtons(); }));
+window.addEventListener("resize", () => requestAnimationFrame(() => {
+  updateMoreFiltersVisibility();
+  updateMaterialMoreVisibility();
+  updateScrollButtons();
+  if (!els.imageViewerOverlay.hidden) applyImageViewerTransform();
+}));
 window.addEventListener("hashchange", () => updateRoute());
 desktopQuery.addEventListener("change", updateMoreFiltersVisibility);
 subscribe(updatePersonalUI);
