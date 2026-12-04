@@ -79,7 +79,7 @@ body[data-route="home"] { padding-top: 0; }
   0%, 100% { opacity: .55; transform: translateY(-2px); }
   50% { opacity: 1; transform: translateY(4px); }
 }
-@media (min-width: 840px) {
+@media (min-width: 1025px) {
   .home-hero { min-width: var(--w-max); }
   .home-hero__content { top: calc(50% + (var(--topbar-height) + env(safe-area-inset-top)) / 2); left: 30%; width: 46%; }
   .home-hero__scroll-cue { bottom: max(22px, env(safe-area-inset-bottom)); }

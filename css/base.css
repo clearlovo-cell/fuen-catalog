@@ -43,18 +43,18 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 .skip-link:focus { transform: translateY(0); }
 :focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; box-shadow: var(--sh-focus); }
 ::selection { background: var(--c-active-bg); color: var(--c-accent-text); }
-@media (max-width: 839px) {
+@media (max-width: 1024px) {
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 768px) {
   :root { --gutter: var(--sp-6); --topbar-height: 68px; }
   body { padding-top: calc(var(--topbar-height) + env(safe-area-inset-top)); }
 }
-@media (min-width: 840px) {
+@media (min-width: 1025px) {
   html, body { min-width: var(--w-max); }
   .container { width: var(--w-max); max-width: none; }
 }
-@media (min-width: 840px) and (max-width: 1099px) {
+@media (min-width: 1025px) and (max-width: 1099px) {
   :root { --topbar-height: clamp(56px, calc(20px + 4.3vw), 64px); }
 }
 @media (prefers-reduced-motion: reduce) {
