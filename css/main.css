@@ -3,7 +3,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: var(--z-header);
-  min-height: calc(60px + env(safe-area-inset-top));
+  min-height: calc(var(--topbar-height) + env(safe-area-inset-top));
   padding-top: env(safe-area-inset-top);
   border-bottom: 1px solid var(--c-gold-bd);
   background: var(--c-nav-bg);
@@ -12,7 +12,7 @@
 @supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
   .topbar { background: var(--c-topbar-bg); backdrop-filter: blur(16px) saturate(1.15); -webkit-backdrop-filter: blur(16px) saturate(1.15); }
 }
-.topbar__inner { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.topbar__inner { min-height: var(--topbar-height); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .topbar__brand { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; color: var(--c-text); font-size: var(--fs-base); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
 .topbar__brand-full { display: none; }
 .topbar__brand-short { display: inline; }
@@ -254,7 +254,7 @@ body[data-route="home"] .series-section { display: block; }
 body[data-route="special"] .fab { display: none; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: calc(var(--z-modal) + 10); width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border: 1px solid rgba(255,217,102,.4); border-radius: var(--r-pill); background: var(--c-text); color: var(--c-bg); box-shadow: var(--sh-2); font-size: var(--fs-sm); text-align: center; transform: translateX(-50%); }
 
-@media (max-width: 1099px) {
+@media (max-width: 839px) {
   .fab { bottom: calc(max(var(--sp-4), env(safe-area-inset-bottom)) + 68px); }
   .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
@@ -266,7 +266,7 @@ body[data-route="special"] .fab { display: none; }
   .rail__cover { width: 84px; height: 84px; }
 }
 @media (min-width: 768px) {
-  .topbar__inner { min-height: 68px; }
+  .topbar__inner { min-height: var(--topbar-height); }
   .topbar__brand { font-size: var(--fs-base); }
   .topbar__brand-full { display: inline; }
   .topbar__brand-short { display: none; }

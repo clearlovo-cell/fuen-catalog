@@ -1,10 +1,10 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 84px; scrollbar-gutter: stable; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-height) + 24px); scrollbar-gutter: stable; }
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100dvh;
-  padding-top: calc(60px + env(safe-area-inset-top));
+  padding-top: calc(var(--topbar-height) + env(safe-area-inset-top));
   font-family: var(--font-body);
   font-size: var(--fs-base);
   line-height: 1.65;
@@ -43,12 +43,15 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
   background: radial-gradient(circle at 6px 0, var(--c-surface-sunken) 5.5px, transparent 6px) 0 0 / 12px 10px repeat-x;
   pointer-events: none;
 }
-@media (max-width: 1099px) {
+@media (max-width: 839px) {
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 768px) {
-  :root { --gutter: var(--sp-6); }
-  body { padding-top: calc(68px + env(safe-area-inset-top)); }
+  :root { --gutter: var(--sp-6); --topbar-height: 68px; }
+  body { padding-top: calc(var(--topbar-height) + env(safe-area-inset-top)); }
+}
+@media (min-width: 840px) and (max-width: 1099px) {
+  :root { --topbar-height: clamp(56px, calc(20px + 4.3vw), 64px); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

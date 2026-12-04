@@ -114,6 +114,7 @@
   --z-fab: 30;
   --z-filter-panel: 40;
   --z-modal: 100;
+  --topbar-height: 60px;
   --w-max: 1120px;
   --gutter: var(--sp-4);
 }

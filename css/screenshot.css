@@ -1,7 +1,7 @@
 /* 选择模式顶部操作栏 */
 .screenshot-toolbar {
   position: sticky;
-  top: 60px;
+  top: var(--topbar-height);
   z-index: 45;
   border-bottom: 1px solid var(--c-control-bd);
   background: var(--c-panel-strong);
@@ -285,7 +285,7 @@ body.is-screenshot-selecting #goods-grid .card__title {
 
 @media (min-width: 768px) {
   .screenshot-toolbar {
-    top: 68px;
+    top: var(--topbar-height);
   }
 }
 

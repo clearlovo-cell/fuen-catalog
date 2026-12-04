@@ -11,7 +11,7 @@
 .ss-directory__list a { min-height: 40px; display: flex; align-items: center; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-btn); color: var(--c-text-2); font-size: var(--fs-sm); }
 .ss-directory__list a:hover, .ss-directory__list a:focus-visible, .ss-directory__list a.is-active { background: var(--c-hover-soft); color: var(--c-accent-text); }
 .ss-directory--desktop { display: none; }
-.ss-directory-sticky { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: var(--z-filter-panel); margin-bottom: var(--sp-2); padding-block: 0 var(--sp-3); background: transparent; }
+.ss-directory-sticky { position: sticky; top: calc(var(--topbar-height) + env(safe-area-inset-top)); z-index: var(--z-filter-panel); margin-bottom: var(--sp-2); padding-block: 0 var(--sp-3); background: transparent; }
 .ss-directory-sticky.is-directory-hidden { transform: translateY(calc(-100% - 16px)); opacity: 0; pointer-events: none; }
 .ss-directory--mobile { position: relative; max-height: calc(66dvh - 80px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; background: var(--c-card-bg); box-shadow: var(--sh-2); backdrop-filter: blur(12px); scrollbar-width: thin; scrollbar-color: var(--c-scrollbar-thumb) transparent; }
 .ss-directory--mobile summary { position: sticky; top: 0; z-index: 1; min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--sp-4); background: var(--c-card-bg); font-weight: 600; cursor: pointer; list-style: none; }
@@ -25,7 +25,7 @@
 .ss-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .ss-card__heading { min-width: 0; }
 .ss-card__title { font-size: var(--fs-base); font-weight: 600; }
-.ss-card { min-width: 0; padding: var(--sp-4); scroll-margin-top: 84px; border: 0; border-radius: var(--r-sheet); background: var(--c-card-bg); box-shadow: var(--c-card-shadow); }
+.ss-card { min-width: 0; padding: var(--sp-4); scroll-margin-top: 84px; overflow-anchor: none; border: 0; border-radius: var(--r-sheet); background: var(--c-card-bg); box-shadow: var(--c-card-shadow); }
 .ss-card__actions { flex: 0 0 auto; display: flex; gap: var(--sp-2); }
 .ss-action, .ss-icon-button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--sp-4); border: 0; box-shadow: var(--sh-1); border-radius: var(--r-pill); background: var(--c-panel-soft); color: var(--c-text-2); font-size: var(--fs-sm); font-weight: 600; transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease); }
 .ss-action:hover:not(:disabled), .ss-icon-button:hover { border-color: var(--c-active-bd); background: var(--c-hover-soft); color: var(--c-accent-text); }
