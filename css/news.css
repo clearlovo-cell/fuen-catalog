@@ -1,4 +1,4 @@
-.news-view { max-width: 960px; padding-block: var(--sp-8) var(--sp-12); }
+.news-view { padding-block: var(--sp-8) var(--sp-12); }
 .news-list { display: grid; gap: var(--sp-3); }
 .news-entry {
   display: grid;

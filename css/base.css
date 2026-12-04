@@ -32,23 +32,16 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 .skip-link:focus { transform: translateY(0); }
 :focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; box-shadow: var(--sh-focus); }
 ::selection { background: var(--c-active-bg); color: var(--c-accent-text); }
-.lace-bottom { position: relative; }
-.lace-bottom::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -9px;
-  height: 10px;
-  background: radial-gradient(circle at 6px 0, var(--c-surface-sunken) 5.5px, transparent 6px) 0 0 / 12px 10px repeat-x;
-  pointer-events: none;
-}
 @media (max-width: 839px) {
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 768px) {
   :root { --gutter: var(--sp-6); --topbar-height: 68px; }
   body { padding-top: calc(var(--topbar-height) + env(safe-area-inset-top)); }
+}
+@media (min-width: 840px) {
+  html, body { min-width: var(--w-max); }
+  .container { width: var(--w-max); max-width: none; }
 }
 @media (min-width: 840px) and (max-width: 1099px) {
   :root { --topbar-height: clamp(56px, calc(20px + 4.3vw), 64px); }
