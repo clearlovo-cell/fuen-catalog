@@ -1,4 +1,6 @@
 :root {
+  --safe-area-left: env(safe-area-inset-left);
+  --safe-area-right: env(safe-area-inset-right);
   color-scheme: light;
   /* 基底 */
   --c-bg: #FFFFFF;

@@ -3,7 +3,7 @@
 .menu-toggle {
   position: fixed;
   top: max(7px, env(safe-area-inset-top));
-  right: max(var(--sp-4), env(safe-area-inset-right));
+  right: max(var(--sp-4), var(--safe-area-right));
   z-index: calc(var(--z-header) + 40);
   width: 46px;
   height: 46px;
@@ -31,7 +31,7 @@
   position: fixed;
   inset: calc(var(--topbar-height) + env(safe-area-inset-top)) 0 0;
   z-index: calc(var(--z-header) + 20);
-  padding: var(--sp-2) max(8px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  padding: var(--sp-2) max(8px, var(--safe-area-right)) calc(32px + env(safe-area-inset-bottom)) max(8px, var(--safe-area-left));
   overflow-y: auto;
   background: var(--c-panel-strong);
   backdrop-filter: blur(16px);
@@ -62,7 +62,7 @@ body.is-menu-open { overflow: hidden; }
   max-width: none;
   min-height: calc(64px + env(safe-area-inset-bottom));
   margin-inline: 0;
-  padding: 6px max(var(--gutter), env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  padding: 6px max(var(--gutter), var(--safe-area-right)) calc(6px + env(safe-area-inset-bottom)) max(var(--gutter), var(--safe-area-left));
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--c-panel-strong);
@@ -90,10 +90,10 @@ body.is-modal-open .mobile-quick-nav,
 body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-events: none; }
 @media (max-width: 1024px) {
   .topbar__nav { display: none; }
-  .topbar__inner { padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(58px, env(safe-area-inset-right)); }
+  .topbar__inner { padding-left: max(var(--gutter), var(--safe-area-left)); padding-right: max(58px, var(--safe-area-right)); }
 }
 @media (min-width: 768px) and (max-width: 1024px) {
-  .mobile-menu { top: calc(var(--topbar-height) + env(safe-area-inset-top)); padding-inline: max(var(--gutter), env(safe-area-inset-left)); }
+  .mobile-menu { top: calc(var(--topbar-height) + env(safe-area-inset-top)); padding-inline: max(var(--gutter), var(--safe-area-left)); }
   .menu-toggle { top: max(11px, env(safe-area-inset-top)); }
 }
 @media (min-width: 1025px) {
@@ -101,7 +101,7 @@ body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-eve
   .topbar__nav { position: absolute; top: 50%; left: 50%; margin-left: 0; transform: translate(-55%, -50%); }
 }
 @media (min-width: 1025px) and (max-width: 1099px) {
-  .topbar__inner { gap: 4px; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
+  .topbar__inner { gap: 4px; padding-left: max(var(--gutter), var(--safe-area-left)); padding-right: max(var(--gutter), var(--safe-area-right)); }
   .topbar__brand { font-size: clamp(13px, calc(10px + .5vw), 16px); letter-spacing: .03em; }
   .topbar__nav { gap: clamp(2px, .5vw, 6px); }
   .topbar__nav a, .topbar__nav button { min-width: 44px; min-height: 44px; padding-inline: clamp(5px, .75vw, 10px); font-size: clamp(12px, calc(8px + .55vw), 13px); white-space: nowrap; }
