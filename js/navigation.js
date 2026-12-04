@@ -54,6 +54,6 @@ document.addEventListener("keydown", event => {
 });
 brand.addEventListener("click", () => closeMenu({ restoreFocus: false }));
 window.addEventListener("hashchange", () => closeMenu({ restoreFocus: false }));
-window.matchMedia("(min-width: 840px)").addEventListener("change", event => {
+window.matchMedia("(min-width: 1025px)").addEventListener("change", event => {
   if (event.matches) closeMenu({ restoreFocus: false });
 });

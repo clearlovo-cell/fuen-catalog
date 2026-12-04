@@ -1,6 +1,6 @@
 const artwork = document.querySelector("#home-artwork");
 const image = artwork?.querySelector("img");
-const mobileArtworkQuery = window.matchMedia("(max-width: 839px)");
+const mobileArtworkQuery = window.matchMedia("(max-width: 1024px)");
 let fallbackAttempted = false;
 
 function waitForImage() {

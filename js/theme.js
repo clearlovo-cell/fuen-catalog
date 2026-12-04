@@ -3,8 +3,8 @@ const THEME_COLORS = { light: "#FFFFFF", dark: "#2E2B2C" };
 const root = document.documentElement;
 const systemQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const ARTWORK_MEDIA = {
-  mobile: "(max-width: 839px)",
-  desktop: "(min-width: 840px)"
+  mobile: "(max-width: 1024px)",
+  desktop: "(min-width: 1025px)"
 };
 const choices = document.querySelectorAll("[data-theme-choice]");
 let preference = root.dataset.themePreference || "light";
