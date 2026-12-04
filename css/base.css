@@ -58,6 +58,9 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 @media (min-width: 1025px) and (max-width: 1099px) {
   :root { --topbar-height: clamp(56px, calc(20px + 4.3vw), 64px); }
 }
+@media (orientation: landscape) and (max-width: 1024px) {
+  :root[data-safari-safe-fallback="true"] { --gutter: 44px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
