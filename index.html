@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    if (/iPhone/.test(navigator.userAgent) && /CriOS/.test(navigator.userAgent)) {
+      document.documentElement.dataset.iosChrome = "true";
+    }
+  </script>
   <meta name="description" content="《茉莉花之炯》斐恩官方周边中文图鉴，支持检索、个人仓库、心愿单与本地备份。">
   <meta name="theme-color" id="theme-color" content="#FFFFFF">
   <script>
