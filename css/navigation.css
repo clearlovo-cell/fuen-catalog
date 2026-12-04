@@ -90,7 +90,7 @@ body.is-modal-open .mobile-quick-nav,
 body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-events: none; }
 @media (max-width: 1024px) {
   .topbar__nav { display: none; }
-  .topbar__inner { padding-right: 58px; }
+  .topbar__inner { padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(58px, env(safe-area-inset-right)); }
 }
 @media (min-width: 768px) and (max-width: 1024px) {
   .mobile-menu { top: calc(var(--topbar-height) + env(safe-area-inset-top)); padding-inline: max(16px, env(safe-area-inset-left)); }
