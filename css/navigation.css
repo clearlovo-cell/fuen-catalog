@@ -98,7 +98,7 @@ body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-eve
 }
 @media (min-width: 840px) {
   .topbar__inner { width: 100%; max-width: none; min-width: var(--w-max); }
-  .topbar__nav { position: absolute; left: 50%; margin-left: 0; transform: translateX(-55%); }
+  .topbar__nav { position: absolute; top: 50%; left: 50%; margin-left: 0; transform: translate(-55%, -50%); }
 }
 @media (min-width: 840px) and (max-width: 1099px) {
   .topbar__inner { gap: 4px; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
