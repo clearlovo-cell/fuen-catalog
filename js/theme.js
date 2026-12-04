@@ -2,7 +2,10 @@ const THEME_KEY = "fuen-catalog:theme:v1";
 const THEME_COLORS = { light: "#FFFFFF", dark: "#2E2B2C" };
 const root = document.documentElement;
 const systemQuery = window.matchMedia("(prefers-color-scheme: dark)");
-const mobileQuery = window.matchMedia("(max-width: 767px)");
+const ARTWORK_MEDIA = {
+  mobile: "(max-width: 839px)",
+  desktop: "(min-width: 840px)"
+};
 const choices = document.querySelectorAll("[data-theme-choice]");
 let preference = root.dataset.themePreference || "light";
 
@@ -14,8 +17,7 @@ function syncArtwork() {
   const theme = effectiveTheme();
   document.querySelectorAll("#home-artwork source[data-artwork-theme]").forEach(source => {
     const themeMatches = source.dataset.artworkTheme === theme;
-    const viewportMatches = source.dataset.viewport === "mobile" ? mobileQuery.matches : !mobileQuery.matches;
-    source.media = themeMatches && viewportMatches ? "all" : "not all";
+    source.media = themeMatches ? ARTWORK_MEDIA[source.dataset.viewport] : "not all";
   });
 }
 
@@ -50,7 +52,6 @@ choices.forEach(button => {
 systemQuery.addEventListener("change", () => {
   if (preference === "system") applyTheme();
 });
-mobileQuery.addEventListener("change", syncArtwork);
 window.addEventListener("storage", event => {
   if (event.key !== THEME_KEY) return;
   setPreference(event.newValue || "light", false);

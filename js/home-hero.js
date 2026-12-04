@@ -1,6 +1,6 @@
 const artwork = document.querySelector("#home-artwork");
 const image = artwork?.querySelector("img");
-const mobileQuery = window.matchMedia("(max-width: 767px)");
+const mobileArtworkQuery = window.matchMedia("(max-width: 839px)");
 let fallbackAttempted = false;
 
 function waitForImage() {
@@ -14,7 +14,7 @@ function waitForImage() {
 function useFallbackArtwork() {
   fallbackAttempted = true;
   artwork.querySelectorAll("source").forEach(source => { source.media = "not all"; });
-  image.src = mobileQuery.matches
+  image.src = mobileArtworkQuery.matches
     ? "./assets/img/title-mobile-night.webp"
     : "./assets/img/title-desktop-night.webp";
 }
@@ -27,9 +27,10 @@ export async function prepareHomeArtwork() {
     await waitForImage();
   }
   if (image.naturalWidth) {
-    try {
-      await image.decode();
-    } catch {}
+    await Promise.race([
+      image.decode().catch(() => {}),
+      new Promise(resolve => window.setTimeout(resolve, 3000))
+    ]);
   }
 }
 
