@@ -21,6 +21,7 @@
         if (["light", "dark", "system"].includes(saved)) preference = saved;
       } catch {}
       const isDark = preference === "dark" || (preference === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      preference = isDark ? "dark" : "light";
       document.documentElement.classList.add("js");
       document.documentElement.dataset.themePreference = preference;
       document.documentElement.dataset.theme = isDark ? "dark" : "light";
@@ -28,22 +29,31 @@
   </script>
   <title>FUEN ATLAS</title>
   <link rel="icon" href="./favicon.png" type="image/png">
-  <link rel="stylesheet" href="./css/tokens.css?v=20261205-safe-area">
-  <link rel="stylesheet" href="./css/base.css?v=20261205-safe-area">
-  <link rel="stylesheet" href="./css/main.css?v=20261205-safe-area">
+  <link rel="stylesheet" href="./css/tokens.css?v=20261206-background">
+  <link rel="stylesheet" href="./css/base.css?v=20261206-background">
+  <link rel="stylesheet" href="./css/main.css?v=20261206-background">
   <link rel="stylesheet" href="./css/screenshot.css">
   <link rel="stylesheet" href="./css/nickname.css">
-  <link rel="stylesheet" href="./css/navigation.css?v=20261205-safe-area">
-  <link rel="stylesheet" href="./css/home-hero.css?v=20261205-safe-area">
+  <link rel="stylesheet" href="./css/navigation.css?v=20261206-background">
+  <link rel="stylesheet" href="./css/home-hero.css?v=20261206-background">
   <link rel="stylesheet" href="./css/special.css">
   <link rel="stylesheet" href="./css/settings.css">
-  <link rel="stylesheet" href="./css/ss.css?v=20261205-safe-area">
+  <link rel="stylesheet" href="./css/ss.css?v=20261206-background">
   <link rel="stylesheet" href="./css/local-media.css">
   <link rel="stylesheet" href="./css/news.css">
   <link rel="stylesheet" href="./css/page-loader.css">
   <link rel="preload" href="./assets/img/fuen-atlas-logo.svg" as="image" type="image/svg+xml">
 </head>
 <body id="top" data-route="home">
+  <div class="site-background" aria-hidden="true">
+    <picture id="site-background-artwork" class="site-background__artwork">
+      <source media="not all" data-artwork-theme="dark" data-viewport="mobile" srcset="./assets/img/title-mobile-night.webp">
+      <source media="not all" data-artwork-theme="dark" data-viewport="desktop" srcset="./assets/img/title-desktop-night.webp">
+      <source media="not all" data-artwork-theme="light" data-viewport="mobile" srcset="./assets/img/title-mobile.webp">
+      <img src="./assets/img/title-desktop.webp" alt="" fetchpriority="high">
+    </picture>
+    <div class="site-background__shade"></div>
+  </div>
   <a class="skip-link" href="#main-content">跳至当前页面内容</a>
   <div id="route-loader" class="route-loader" role="status" aria-label="页面加载中">
     <img src="./assets/img/fuen-atlas-logo.svg" alt="FUEN ATLAS" width="320" height="80" fetchpriority="high">
@@ -68,6 +78,13 @@
     </div>
   </header>
 
+  <div id="mobile-quick-settings" class="mobile-quick-settings" role="group" aria-label="快捷设置">
+    <button class="quick-setting" type="button" data-sound-toggle aria-pressed="true" aria-label="关闭全站声音" title="关闭全站声音">
+      <svg data-sound-icon="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
+      <svg data-sound-icon="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9l5 6M21 9l-5 6"/></svg>
+    </button>
+    <button class="quick-setting" type="button" data-theme-toggle aria-label="切换至深色模式" title="切换至深色模式"><span class="quick-setting__theme" aria-hidden="true"></span></button>
+  </div>
   <button id="menu-toggle" class="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
     <span></span><span></span><span></span>
   </button>
@@ -96,13 +113,6 @@
     <div class="band lace-bottom">
     <header class="site-header">
       <div id="home-hero" class="home-hero" aria-labelledby="home-title">
-        <picture id="home-artwork" class="home-hero__artwork">
-          <source media="not all" data-artwork-theme="dark" data-viewport="mobile" srcset="./assets/img/title-mobile-night.webp">
-          <source media="not all" data-artwork-theme="dark" data-viewport="desktop" srcset="./assets/img/title-desktop-night.webp">
-          <source media="not all" data-artwork-theme="light" data-viewport="mobile" srcset="./assets/img/title-mobile.webp">
-          <img src="./assets/img/title-desktop.webp" alt="" fetchpriority="high">
-        </picture>
-        <div class="home-hero__shade" aria-hidden="true"></div>
         <div class="home-hero__content">
           <h1 id="home-title" class="home-hero__title" lang="ja">マツリカの炯-kEi-<small>フエン</small></h1>
           <p id="home-slogan" class="home-hero__slogan" lang="ja">お前の顔を、絵にして残したい、そう思ったよ。</p>
@@ -215,23 +225,18 @@
 
     <section id="ss-view" class="ss-view container" aria-label="留言与短篇" hidden>
       <div class="ss-directory-sticky">
-        <details id="ss-directory-mobile" class="ss-directory ss-directory--mobile">
-          <summary>目录</summary>
-          <nav id="ss-directory-mobile-list" class="ss-directory__list" aria-label="SS 移动端目录"></nav>
-        </details>
+        <button id="ss-directory-mobile-open" class="ss-directory-mobile-open" type="button" aria-expanded="false" aria-controls="ss-directory-drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+          <span>目录</span>
+        </button>
       </div>
       <div class="ss-layout">
-        <button id="ss-directory-expand" class="ss-directory-expand ss-directory__toggle" type="button" aria-label="展开目录" title="展开目录" aria-controls="ss-directory-list" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </button>
-        <aside id="ss-directory-desktop" class="ss-directory ss-directory--desktop">
-          <div class="ss-directory__header">
+        <aside id="ss-directory-desktop" class="ss-directory--desktop">
+          <nav id="ss-directory-dots" class="ss-directory-dots" aria-label="SS 文章定位"></nav>
+          <div id="ss-directory-panel" class="ss-directory-panel">
             <h2>目录</h2>
-            <button id="ss-directory-collapse" class="ss-directory__toggle" type="button" aria-label="收起目录" title="收起目录" aria-controls="ss-directory-list">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-            </button>
+            <nav id="ss-directory-list" class="ss-directory__list" aria-label="SS 目录"></nav>
           </div>
-          <nav id="ss-directory-list" class="ss-directory__list" aria-label="SS 目录"></nav>
         </aside>
         <div id="ss-content" class="ss-content">
           <div id="ss-loading" class="state-panel" role="status">
@@ -426,16 +431,6 @@
         <p id="settings-updated-at">数据更新日期：读取中…</p>
         <small>本站仅供图鉴参考 图片版权归官方所有</small>
       </section>
-      <section class="settings-preferences" aria-label="偏好设置">
-        <div class="settings-preference">
-          <h2>显示模式</h2>
-          <div class="segmented-control segmented-control--theme" role="group" aria-label="显示模式">
-            <button type="button" data-theme-choice="light" aria-pressed="true">浅色</button>
-            <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
-            <button type="button" data-theme-choice="system" aria-pressed="false">跟随系统</button>
-          </div>
-        </div>
-      </section>
       <div id="settings-loading" class="state-panel" role="status"><p>正在读取帮助内容…</p></div>
       <div id="settings-error" class="state-panel" role="alert" hidden>
         <p>帮助内容暂时无法读取，请稍后重试。</p>
@@ -454,6 +449,13 @@
   </footer>
 
   <button id="reverse-order" class="order-toggle" type="button" aria-pressed="false" aria-label="开启倒序查看" title="将当前图鉴列表倒序排列" disabled><span>逆</span></button>
+  <div id="desktop-quick-settings" class="desktop-quick-settings" role="group" aria-label="快捷设置">
+    <button class="quick-setting" type="button" data-sound-toggle aria-pressed="true" aria-label="关闭全站声音" title="关闭全站声音">
+      <svg data-sound-icon="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
+      <svg data-sound-icon="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9l5 6M21 9l-5 6"/></svg>
+    </button>
+    <button class="quick-setting" type="button" data-theme-toggle aria-label="切换至深色模式" title="切换至深色模式"><span class="quick-setting__theme" aria-hidden="true"></span></button>
+  </div>
   <button id="back-to-top" class="fab fab--up" type="button" aria-label="返回顶部" title="返回顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
   <button id="go-to-bottom" class="fab" type="button" aria-label="前往底部" title="前往底部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
 
@@ -485,6 +487,33 @@
       </header>
       <div id="ss-reader-body" class="ss-reader__body"></div>
     </section>
+  </div>
+
+  <div id="ss-directory-drawer" class="ss-directory-drawer" hidden>
+    <div class="ss-directory-drawer__backdrop" data-ss-directory-close></div>
+    <aside class="ss-directory-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="ss-directory-drawer-title" tabindex="-1">
+      <header class="ss-directory-drawer__header">
+        <h2 id="ss-directory-drawer-title">目录</h2>
+        <button id="ss-directory-drawer-close" class="ss-icon-button" type="button" aria-label="关闭目录">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <nav id="ss-directory-mobile-list" class="ss-directory__list" aria-label="SS 移动端目录"></nav>
+    </aside>
+  </div>
+
+  <div id="ss-unlock-overlay" class="ss-unlock-overlay" hidden>
+    <form id="ss-unlock-form" class="ss-unlock-dialog" role="dialog" aria-modal="true" aria-labelledby="ss-unlock-title" tabindex="-1">
+      <h2 id="ss-unlock-title">解锁阅读</h2>
+      <p>输入阅读密码，查看全部上锁内容。</p>
+      <label for="ss-unlock-password">阅读密码</label>
+      <input id="ss-unlock-password" type="password" autocomplete="current-password" required>
+      <p id="ss-unlock-error" class="ss-unlock-error" role="alert" hidden></p>
+      <div class="ss-unlock-dialog__actions">
+        <button id="ss-unlock-cancel" class="btn btn--small btn--secondary" type="button">取消</button>
+        <button class="btn btn--small" type="submit">解锁</button>
+      </div>
+    </form>
   </div>
 
   <div id="lightbox-overlay" class="lightbox-overlay" hidden>
@@ -562,7 +591,7 @@
   <div id="clear-data-overlay" class="clear-data-overlay" hidden>
     <section id="clear-data-dialog" class="clear-data-dialog" role="dialog" aria-modal="true" aria-labelledby="clear-data-title" tabindex="-1">
       <h2 id="clear-data-title">确认清空个人数据？</h2>
-      <p>将清空仓库、心愿单、金额、数量、Nickname、Slogan 和标题连接样式。显示模式和声音设置会保留。此操作无法撤销，建议先导出备份。</p>
+      <p>将清空仓库、心愿单、金额、数量、Nickname、Slogan、标题连接样式和 SS 阅读解锁状态。显示模式和声音设置会保留。此操作无法撤销，建议先导出备份。</p>
       <label class="clear-media-option">
         <input id="clear-include-media" type="checkbox">
         <span>同时删除收藏卡照片、背景音乐、菜单语音及槽位绑定</span>
@@ -628,6 +657,7 @@
   <script type="module" src="./js/sound.js"></script>
   <script type="module" src="./js/music.js"></script>
   <script type="module" src="./js/menu-voice.js"></script>
+  <script type="module" src="./js/quick-settings.js"></script>
   <script type="module" src="./js/profile-photo.js"></script>
   <script type="module" src="./js/navigation.js"></script>
   <script type="module" src="./js/app.js"></script>
