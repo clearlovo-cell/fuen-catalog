@@ -31,7 +31,7 @@
   <link rel="icon" href="./favicon.png" type="image/png">
   <link rel="stylesheet" href="./css/tokens.css?v=20261206-refinement">
   <link rel="stylesheet" href="./css/base.css?v=20261206-refinement">
-  <link rel="stylesheet" href="./css/main.css?v=20261206-refinement">
+  <link rel="stylesheet" href="./css/main.css?v=20261206-viewer3">
   <link rel="stylesheet" href="./css/screenshot.css">
   <link rel="stylesheet" href="./css/nickname.css">
   <link rel="stylesheet" href="./css/navigation.css?v=20261206-contact">
@@ -41,10 +41,10 @@
   <link rel="stylesheet" href="./css/ss.css?v=20261206-refinement">
   <link rel="stylesheet" href="./css/local-media.css">
   <link rel="stylesheet" href="./css/news.css">
-  <link rel="stylesheet" href="./css/page-loader.css">
+  <link rel="stylesheet" href="./css/page-loader.css?v=20261206-loader2">
   <link rel="preload" href="./assets/img/fuen-atlas-logo.svg" as="image" type="image/svg+xml">
 </head>
-<body id="top" data-route="home">
+<body id="top" data-route="home" class="is-route-loading">
   <div class="site-background" aria-hidden="true">
     <picture id="site-background-artwork" class="site-background__artwork">
       <source media="not all" data-artwork-theme="dark" data-viewport="mobile" srcset="./assets/img/title-mobile-night.webp">
@@ -540,22 +540,8 @@
   </div>
 
   <div id="goods-image-overlay" class="goods-image-overlay" hidden>
-    <section id="goods-image-dialog" class="goods-image-dialog" role="dialog" aria-modal="true" aria-labelledby="goods-image-title" tabindex="-1">
-      <header class="goods-image-viewer__header">
-        <h2 id="goods-image-title">制品图片</h2>
-        <div class="goods-image-viewer__controls">
-          <button id="goods-image-zoom-out" class="goods-image-viewer__button" type="button" aria-label="缩小图片">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
-          </button>
-          <button id="goods-image-reset" class="goods-image-viewer__scale" type="button" aria-label="恢复图片原始大小" title="恢复原始大小"><span id="goods-image-scale">100%</span></button>
-          <button id="goods-image-zoom-in" class="goods-image-viewer__button" type="button" aria-label="放大图片">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
-          </button>
-          <button id="goods-image-close" class="goods-image-viewer__button" type="button" aria-label="关闭图片查看器">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-          </button>
-        </div>
-      </header>
+    <section id="goods-image-dialog" class="goods-image-dialog" role="dialog" aria-modal="true" aria-label="制品图片" tabindex="-1">
+      <div id="goods-image-stage" class="goods-image-viewer__stage" tabindex="0" aria-label="制品图片，可滚轮或双指缩放，放大后拖动查看">
       <div id="goods-image-stage" class="goods-image-viewer__stage" tabindex="0" aria-label="制品图片，可双指缩放，放大后拖动查看">
         <div id="goods-image-content" class="goods-image-viewer__content"></div>
       </div>
