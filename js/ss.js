@@ -1,6 +1,7 @@
 import { bindImageFallbacks, escapeHtml, renderImage } from "./render.js";
 
 const mobileQuery = window.matchMedia("(max-width: 767px)");
+const mobileDirectoryQuery = window.matchMedia("(max-width: 1024px)");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const view = document.querySelector("#ss-view");
 const content = document.querySelector("#ss-content");
@@ -176,7 +177,7 @@ function setActiveEntry(id) {
     if (selected) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   });
-  if (!changed || mobileQuery.matches) return;
+  if (!changed || mobileDirectoryQuery.matches) return;
   const dot = [...desktopDots.querySelectorAll("[data-ss-directory]")].find(item => item.dataset.ssDirectory === id);
   if (dot) {
     const dotTop = dot.getBoundingClientRect().top - desktopDots.getBoundingClientRect().top + desktopDots.scrollTop;
@@ -190,7 +191,7 @@ function setActiveEntry(id) {
 }
 
 function updateActiveEntry() {
-  if (mobileQuery.matches || !loaded || !isSSRoute()) return;
+  if (mobileDirectoryQuery.matches || !loaded || !isSSRoute()) return;
   const center = window.innerHeight / 2;
   let nearestId = "";
   let nearestDistance = Infinity;
@@ -222,7 +223,7 @@ function setMobileDirectoryHidden(hidden) {
 
 function updateMobileDirectory() {
   const y = window.scrollY;
-  if (!mobileQuery.matches || !isSSRoute()) {
+  if (!mobileDirectoryQuery.matches || !isSSRoute()) {
     setMobileDirectoryHidden(false);
     lastScrollY = y;
     directionStartY = y;
@@ -269,7 +270,7 @@ function scheduleDesktopDirectoryClose() {
 }
 
 function openDirectoryDrawer() {
-  if (!mobileQuery.matches || !isSSRoute() || !directoryDrawer.hidden) return;
+  if (!mobileDirectoryQuery.matches || !isSSRoute() || !directoryDrawer.hidden) return;
   clearTimeout(drawerCloseTimer);
   setMobileDirectoryHidden(false);
   drawerReturnFocus = document.activeElement;
@@ -871,7 +872,7 @@ export function initialiseSS() {
     }
   });
   document.addEventListener("touchstart", event => {
-    if (!mobileQuery.matches || !isSSRoute() || event.touches.length !== 1) {
+    if (!mobileDirectoryQuery.matches || !isSSRoute() || event.touches.length !== 1) {
       directoryTouch = null;
       return;
     }
@@ -898,12 +899,14 @@ export function initialiseSS() {
     else if (!gesture.drawerOpen && dx >= 60) openDirectoryDrawer();
   }, { passive: true });
   mobileQuery.addEventListener("change", () => {
-    closeDirectoryDrawer({ restoreFocus: false, immediate: true });
     if (!mobileQuery.matches) closeReader();
     content.querySelectorAll("[data-ss-entry]").forEach(card => updateCard(card.dataset.ssEntry, { preservePosition: false }));
     updateOverflows();
-    scheduleActiveEntry();
     scheduleCardFade();
+  });
+  mobileDirectoryQuery.addEventListener("change", () => {
+    closeDirectoryDrawer({ restoreFocus: false, immediate: true });
+    scheduleActiveEntry();
     scheduleMobileDirectory();
   });
   window.addEventListener("scroll", () => {
