@@ -68,8 +68,7 @@ const els = {
   panel: $("#filters-panel"), toggle: $("#filters-toggle"), toggleLabel: $("#filters-toggle-label"), filterCount: $("#filter-count"), moreFilters: $("#more-filters"), resetDivider: $("#reset-divider"),
   materialChips: $("#material-chips"), materialMore: $("#material-more"), materialField: $("#material-field"), sizeField: $("#size-field"),
   size: $("#filter-size"), overlay: $("#lightbox-overlay"), modal: $("#lightbox"), modalContent: $("#modal-content"), modalClose: $("#modal-close"),
-  imageViewerOverlay: $("#goods-image-overlay"), imageViewerDialog: $("#goods-image-dialog"), imageViewerTitle: $("#goods-image-title"), imageViewerStage: $("#goods-image-stage"), imageViewerContent: $("#goods-image-content"),
-  imageViewerClose: $("#goods-image-close"), imageViewerZoomOut: $("#goods-image-zoom-out"), imageViewerZoomIn: $("#goods-image-zoom-in"), imageViewerReset: $("#goods-image-reset"), imageViewerScale: $("#goods-image-scale"),
+  imageViewerOverlay: $("#goods-image-overlay"), imageViewerDialog: $("#goods-image-dialog"), imageViewerStage: $("#goods-image-stage"), imageViewerContent: $("#goods-image-content"),
   orderToggle: $("#reverse-order"), fab: $("#back-to-top"), fabBottom: $("#go-to-bottom"),
   homeHero: $("#home-hero"), collectionHero: $("#collection-hero"),
   collectionTitle: $("#collection-title-text"), collectionSubtitle: $("#collection-subtitle"), collectionCount: $("#collection-count"), collectionTotal: $("#collection-total"),
@@ -551,8 +550,7 @@ let imageViewerScaleValue = 1;
 let imageViewerPanX = 0;
 let imageViewerPanY = 0;
 let imageViewerGesture = null;
-let imageViewerLastTap = null;
-let imageViewerIgnoreDoubleClickUntil = 0;
+let imageViewerSuppressClick = false;
 const imageViewerPointers = new Map();
 
 function applyImageViewerTransform() {
@@ -566,9 +564,6 @@ function applyImageViewerTransform() {
     imageViewerPanY = Math.min(maxY, Math.max(-maxY, imageViewerPanY));
   }
   els.imageViewerContent.style.transform = `translate(${imageViewerPanX}px, ${imageViewerPanY}px) scale(${imageViewerScaleValue})`;
-  els.imageViewerScale.textContent = `${Math.round(imageViewerScaleValue * 100)}%`;
-  els.imageViewerZoomOut.disabled = imageViewerScaleValue <= 1;
-  els.imageViewerZoomIn.disabled = imageViewerScaleValue >= IMAGE_VIEWER_MAX_SCALE;
   els.imageViewerStage.classList.toggle("is-zoomed", imageViewerScaleValue > 1);
 }
 
@@ -596,7 +591,8 @@ function openImageViewer() {
   const item = state.goodsById.get(String(currentGoodsId));
   if (!item || !els.imageViewerOverlay.hidden) return;
   imageViewerReturnFocus = document.activeElement;
-  els.imageViewerTitle.textContent = `${item.name}详情图`;
+  imageViewerSuppressClick = false;
+  els.imageViewerDialog.setAttribute("aria-label", `${item.name}详情图`);
   els.imageViewerContent.innerHTML = renderImage({ src: item.image, imageMeta: item.imageMeta, alt: `${item.name}详情图`, className: "goods-image-viewer__img", width: 1200, height: 1200, loading: "eager", usage: "detail", sizes: "100vw", fetchpriority: "high" });
   const image = els.imageViewerContent.querySelector("img");
   image.draggable = false;
@@ -607,7 +603,7 @@ function openImageViewer() {
   resetImageViewerScale();
   requestAnimationFrame(() => {
     applyImageViewerTransform();
-    els.imageViewerClose.focus();
+    els.imageViewerStage.focus();
   });
 }
 
@@ -616,7 +612,7 @@ function closeImageViewer({ restoreFocus = true } = {}) {
   els.imageViewerOverlay.hidden = true;
   imageViewerPointers.clear();
   imageViewerGesture = null;
-  imageViewerLastTap = null;
+  imageViewerSuppressClick = false;
   els.imageViewerStage.classList.remove("is-panning", "is-zoomed");
   releaseImages(els.imageViewerContent);
   els.imageViewerContent.replaceChildren();
@@ -641,15 +637,8 @@ function imagePinchGesture() {
   };
 }
 
-els.imageViewerClose.addEventListener("click", () => closeImageViewer());
-els.imageViewerOverlay.addEventListener("click", event => { if (event.target === els.imageViewerOverlay) closeImageViewer(); });
-els.imageViewerZoomOut.addEventListener("click", () => zoomImageAt(imageViewerScaleValue / 1.25));
-els.imageViewerZoomIn.addEventListener("click", () => zoomImageAt(imageViewerScaleValue * 1.25));
-els.imageViewerReset.addEventListener("click", resetImageViewerScale);
-els.imageViewerStage.addEventListener("dblclick", event => {
-  if (performance.now() < imageViewerIgnoreDoubleClickUntil) return;
-  if (imageViewerScaleValue > 1) resetImageViewerScale();
-  else zoomImageAt(2, event.clientX, event.clientY);
+els.imageViewerOverlay.addEventListener("click", () => {
+  if (!imageViewerSuppressClick) closeImageViewer();
 });
 els.imageViewerStage.addEventListener("wheel", event => {
   event.preventDefault();
@@ -660,8 +649,10 @@ els.imageViewerStage.addEventListener("pointerdown", event => {
   els.imageViewerStage.setPointerCapture(event.pointerId);
   imageViewerPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   if (imageViewerPointers.size === 1) {
+    imageViewerSuppressClick = false;
     imageViewerGesture = { type: "pan", startX: event.clientX, startY: event.clientY, panX: imageViewerPanX, panY: imageViewerPanY, moved: false };
   } else if (imageViewerPointers.size === 2) {
+    imageViewerSuppressClick = true;
     imageViewerGesture = imagePinchGesture();
   }
   if (imageViewerScaleValue > 1) els.imageViewerStage.classList.add("is-panning");
@@ -671,6 +662,7 @@ els.imageViewerStage.addEventListener("pointermove", event => {
   event.preventDefault();
   imageViewerPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   if (imageViewerPointers.size >= 2) {
+    imageViewerSuppressClick = true;
     if (imageViewerGesture?.type !== "pinch") imageViewerGesture = imagePinchGesture();
     const [first, second] = [...imageViewerPointers.values()];
     const distance = Math.max(1, Math.hypot(second.x - first.x, second.y - first.y));
@@ -691,7 +683,10 @@ els.imageViewerStage.addEventListener("pointermove", event => {
   if (imageViewerGesture?.type !== "pan") return;
   const dx = event.clientX - imageViewerGesture.startX;
   const dy = event.clientY - imageViewerGesture.startY;
-  if (Math.hypot(dx, dy) > 6) imageViewerGesture.moved = true;
+  if (Math.hypot(dx, dy) > 6) {
+    imageViewerGesture.moved = true;
+    imageViewerSuppressClick = true;
+  }
   if (imageViewerScaleValue > 1) {
     imageViewerPanX = imageViewerGesture.panX + dx;
     imageViewerPanY = imageViewerGesture.panY + dy;
@@ -702,21 +697,8 @@ els.imageViewerStage.addEventListener("pointermove", event => {
 function finishImagePointer(event) {
   const pointer = imageViewerPointers.get(event.pointerId);
   if (!pointer) return;
-  const gesture = imageViewerGesture;
-  const wasSinglePointer = imageViewerPointers.size === 1;
   imageViewerPointers.delete(event.pointerId);
   if (els.imageViewerStage.hasPointerCapture(event.pointerId)) els.imageViewerStage.releasePointerCapture(event.pointerId);
-  if (event.type === "pointerup" && wasSinglePointer && gesture?.type === "pan" && !gesture.moved && event.pointerType !== "mouse") {
-    const now = performance.now();
-    if (imageViewerLastTap && now - imageViewerLastTap.time < 320 && Math.hypot(event.clientX - imageViewerLastTap.x, event.clientY - imageViewerLastTap.y) < 28) {
-      if (imageViewerScaleValue > 1) resetImageViewerScale();
-      else zoomImageAt(2, event.clientX, event.clientY);
-      imageViewerIgnoreDoubleClickUntil = now + 400;
-      imageViewerLastTap = null;
-    } else {
-      imageViewerLastTap = { time: now, x: event.clientX, y: event.clientY };
-    }
-  }
   if (imageViewerPointers.size === 1) {
     const remaining = [...imageViewerPointers.values()][0];
     imageViewerGesture = { type: "pan", startX: remaining.x, startY: remaining.y, panX: imageViewerPanX, panY: imageViewerPanY, moved: true };
@@ -725,6 +707,7 @@ function finishImagePointer(event) {
   } else {
     imageViewerGesture = null;
     els.imageViewerStage.classList.remove("is-panning");
+    window.setTimeout(() => { imageViewerSuppressClick = false; }, 0);
   }
 }
 

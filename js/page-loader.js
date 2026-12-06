@@ -29,6 +29,7 @@ export async function endRouteLoad(token, route) {
   await wait(remaining);
   if (token !== sequence) return;
   loader.classList.add("is-leaving");
+  document.body.classList.remove("is-route-loading");
   document.dispatchEvent(new CustomEvent("fuen:route-reveal", { detail: { route } }));
   await wait(reducedMotion.matches ? 0 : EXIT_DURATION);
   if (token !== sequence) return;
@@ -36,5 +37,4 @@ export async function endRouteLoad(token, route) {
   loader.setAttribute("aria-hidden", "true");
   main.setAttribute("aria-busy", "false");
   blockedRegions.forEach(region => { if (region) region.inert = false; });
-  document.body.classList.remove("is-route-loading");
 }
