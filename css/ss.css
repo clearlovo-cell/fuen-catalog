@@ -98,8 +98,10 @@
 .ss-image-dialog__body { min-height: 0; display: grid; place-items: center; overflow: auto; overscroll-behavior: contain; }
 .ss-image-dialog__body img { width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 110px); object-fit: contain; }
 
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .ss-entry { scroll-margin-top: 140px; }
+}
+@media (max-width: 767px) {
   .ss-card__body--paired { max-height: 260px; overflow: hidden; }
   .ss-card__body--paired .ss-card__scroll { overflow: visible; }
   .ss-card__body--full { max-height: 292px; display: grid; gap: var(--sp-4); overflow: hidden; }
@@ -108,16 +110,6 @@
 }
 @media (min-width: 768px) {
   .ss-view { padding-block: var(--sp-8) var(--sp-10); }
-  .ss-directory-sticky { display: none; }
-  .ss-directory--desktop { position: fixed; top: calc(var(--topbar-height) + env(safe-area-inset-top) + 16px); bottom: 16px; left: max(12px, var(--safe-area-left)); z-index: var(--z-filter-panel); display: flex; flex-direction: column; justify-content: center; }
-  .ss-directory-dots { display: flex; flex-direction: column; gap: 2px; padding: 0; overflow: hidden; overscroll-behavior: contain; }
-  .ss-directory-dots a { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
-  .ss-directory-dots a > span { width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--c-text-3); transition: width var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease); }
-  .ss-directory-dots a:hover > span, .ss-directory-dots a:focus-visible > span, .ss-directory-dots a.is-active > span { width: 12px; background: var(--c-accent-text); }
-  .ss-directory-panel { position: absolute; top: 50%; left: 32px; width: min(300px, calc(100vw - 64px)); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-card); opacity: 0; visibility: hidden; pointer-events: none; background: var(--c-panel-strong); box-shadow: var(--sh-3); transform: translate(-8px, -50%); transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease), visibility var(--dur-1); }
-  .ss-directory-panel h2 { flex: 0 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-2); font-size: var(--fs-base); }
-  .ss-directory-panel .ss-directory__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  .ss-directory--desktop:hover .ss-directory-panel, .ss-directory--desktop:focus-within .ss-directory-panel, .ss-directory--desktop.is-directory-open .ss-directory-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(0, -50%); }
   .ss-content { max-width: 960px; margin-inline: auto; }
   .ss-card { padding: var(--sp-5); }
   .ss-card__body--paired .ss-card__scroll { max-height: 340px; padding-right: var(--sp-2); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--c-scrollbar-thumb) transparent; }
@@ -129,6 +121,18 @@
   .ss-card__scroll::-webkit-scrollbar-thumb, .ss-reader__scroll::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: var(--r-pill); background: var(--c-scrollbar-thumb); background-clip: padding-box; }
   .ss-reader { display: none !important; }
   .ss-image-dialog { width: fit-content; max-width: calc(100% - 48px); }
+}
+@media (min-width: 1025px) {
+  .ss-directory-sticky { display: none; }
+  .ss-directory--desktop { position: fixed; top: calc(var(--topbar-height) + env(safe-area-inset-top) + 16px); bottom: 16px; left: max(12px, var(--safe-area-left)); z-index: var(--z-filter-panel); display: flex; flex-direction: column; justify-content: center; }
+  .ss-directory-dots { display: flex; flex-direction: column; gap: 2px; padding: 0; overflow: hidden; overscroll-behavior: contain; }
+  .ss-directory-dots a { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
+  .ss-directory-dots a > span { width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--c-text-3); transition: width var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease); }
+  .ss-directory-dots a:hover > span, .ss-directory-dots a:focus-visible > span, .ss-directory-dots a.is-active > span { width: 12px; background: var(--c-accent-text); }
+  .ss-directory-panel { position: absolute; top: 50%; left: 32px; width: min(300px, calc(100vw - 64px)); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-card); opacity: 0; visibility: hidden; pointer-events: none; background: var(--c-panel-strong); box-shadow: var(--sh-3); transform: translate(-8px, -50%); transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease), visibility var(--dur-1); }
+  .ss-directory-panel h2 { flex: 0 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-2); font-size: var(--fs-base); }
+  .ss-directory-panel .ss-directory__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .ss-directory--desktop:hover .ss-directory-panel, .ss-directory--desktop:focus-within .ss-directory-panel, .ss-directory--desktop.is-directory-open .ss-directory-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(0, -50%); }
 }
 @media (min-width: 1100px) {
   .ss-content { max-width: 1000px; }
