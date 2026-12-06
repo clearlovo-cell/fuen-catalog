@@ -22,8 +22,8 @@
 .topbar__nav a[aria-current="page"] { align-self: stretch; color: var(--c-accent-text); background: transparent; border: 0; border-radius: 0; }
 .topbar__nav a[aria-current="page"]:hover { background: var(--c-hover-bg); }
 
-/* 首屏至筛选栏的整块微透明渐变背景 */
-.band { position: relative; background: linear-gradient(180deg, var(--c-band-start), var(--c-band-end)); }
+/* 首屏至筛选栏共用全站背景 */
+.band { position: relative; background: transparent; }
 .band > * { position: relative; z-index: 1; }
 
 /* 首页与个人页头 */
@@ -172,7 +172,7 @@ body[data-route="home"] .series-section { display: block; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
 /* 页脚与悬浮按钮 */
-.site-footer { border-top: 1px solid var(--c-line); background: var(--c-surface-sunken); }
+.site-footer { position: relative; z-index: 1; flex-shrink: 0; border-top: 1px solid var(--c-gold-bd); background: var(--c-topbar-bg); backdrop-filter: blur(16px) saturate(1.15); -webkit-backdrop-filter: blur(16px) saturate(1.15); }
 .footer__inner { padding-block: var(--sp-8); text-align: center; color: var(--c-text-2); font-size: var(--fs-xs); }
 .footer__inner > div { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); margin-bottom: var(--sp-2); color: var(--c-text); }
 .footer__mark { color: var(--c-primary-strong); font-size: var(--fs-xl); }

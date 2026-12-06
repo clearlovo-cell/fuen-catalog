@@ -4,6 +4,10 @@
   color-scheme: light;
   /* 基底 */
   --c-bg: #FFFFFF;
+  --c-site-fill: #FFFCFA;
+  --c-site-shade: rgba(255, 255, 255, .84);
+  --c-site-shade-mobile: rgba(255, 255, 255, .8);
+  --site-saturation: 65%;
   --c-surface: #FFFFFF;
   --c-surface-sunken: #FAF7F8;
   --c-line: #E7E1DC;
@@ -124,6 +128,10 @@
 :root[data-theme="dark"] {
     color-scheme: dark;
     --c-bg: #2E2B2C;
+    --c-site-fill: #2D2D2D;
+    --c-site-shade: rgba(46, 43, 44, .82);
+    --c-site-shade-mobile: rgba(45, 45, 45, .76);
+    --site-saturation: 72%;
     --c-surface: #383436;
     --c-surface-sunken: #423D3F;
     --c-line: #51494C;
