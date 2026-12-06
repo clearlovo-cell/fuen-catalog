@@ -7,15 +7,41 @@
   align-items: center;
   justify-content: center;
   padding: var(--sp-6);
-  background: #FFFFFF url("../assets/img/site-background-light.svg") repeat;
+  background: transparent;
   opacity: 1;
   transition: opacity 500ms var(--ease);
 }
 .js .route-loader.is-leaving { opacity: 0; pointer-events: none; }
 .route-loader img { width: min(320px, 78vw); height: auto; }
 body.is-route-loading { overflow: hidden; }
-html[data-theme="dark"] .route-loader { background: #2E2B2C; }
+#main-content,
+.topbar,
+.site-footer,
+.mobile-quick-nav,
+#mobile-quick-settings,
+#desktop-quick-settings,
+#menu-toggle,
+.order-toggle,
+.fab { transition: opacity 500ms var(--ease); }
+.js body.is-route-loading #main-content,
+.js body.is-route-loading .topbar,
+.js body.is-route-loading .site-footer,
+.js body.is-route-loading .mobile-quick-nav,
+.js body.is-route-loading #mobile-quick-settings,
+.js body.is-route-loading #desktop-quick-settings,
+.js body.is-route-loading #menu-toggle,
+.js body.is-route-loading .order-toggle,
+.js body.is-route-loading .fab { opacity: 0; pointer-events: none; }
 html[data-theme="dark"] .route-loader img { filter: invert(.88); }
 @media (prefers-reduced-motion: reduce) {
-  .js .route-loader { transition: none; }
+  .js .route-loader,
+  #main-content,
+  .topbar,
+  .site-footer,
+  .mobile-quick-nav,
+  #mobile-quick-settings,
+  #desktop-quick-settings,
+  #menu-toggle,
+  .order-toggle,
+  .fab { transition: none; }
 }
