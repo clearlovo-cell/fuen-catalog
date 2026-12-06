@@ -12,6 +12,7 @@
   transition: opacity 500ms var(--ease);
 }
 .js .route-loader.is-leaving { opacity: 0; pointer-events: none; }
+.js body.is-route-loading .route-loader { opacity: 1; transition: none; }
 .route-loader img { width: min(320px, 78vw); height: auto; }
 body.is-route-loading { overflow: hidden; }
 #main-content,
@@ -31,7 +32,7 @@ body.is-route-loading { overflow: hidden; }
 .js body.is-route-loading #desktop-quick-settings,
 .js body.is-route-loading #menu-toggle,
 .js body.is-route-loading .order-toggle,
-.js body.is-route-loading .fab { opacity: 0; pointer-events: none; }
+.js body.is-route-loading .fab { opacity: 0; pointer-events: none; transition: none; }
 html[data-theme="dark"] .route-loader img { filter: invert(.88); }
 @media (prefers-reduced-motion: reduce) {
   .js .route-loader,
