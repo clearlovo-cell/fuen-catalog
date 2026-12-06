@@ -1,19 +1,20 @@
-.ss-view { padding-block: var(--sp-6) var(--sp-8); }
+.ss-view { padding-block: var(--sp-3) var(--sp-8); }
 .ss-layout, .ss-content, .ss-entry { min-width: 0; }
-.ss-directory-sticky { position: sticky; top: calc(var(--topbar-height) + env(safe-area-inset-top)); z-index: var(--z-filter-panel); margin-bottom: var(--sp-3); pointer-events: none; }
+.ss-directory-sticky { position: sticky; top: calc(var(--topbar-height) + env(safe-area-inset-top) + 12px); z-index: var(--z-filter-panel); margin-bottom: var(--sp-3); pointer-events: none; transition: transform var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease); }
+.ss-directory-sticky.is-directory-hidden { transform: translateY(calc(-100% - 12px)); opacity: 0; pointer-events: none; }
+.ss-directory-sticky.is-directory-hidden .ss-directory-mobile-open { pointer-events: none; }
 .ss-directory-mobile-open {
-  min-width: 88px;
+  width: 44px;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 var(--sp-4);
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
   border: 0;
-  border-radius: var(--r-pill);
-  background: var(--c-topbar-bg);
-  box-shadow: var(--sh-2);
-  backdrop-filter: blur(12px);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--c-text-2);
   font-weight: 600;
   pointer-events: auto;
@@ -108,14 +109,14 @@
 @media (min-width: 768px) {
   .ss-view { padding-block: var(--sp-8) var(--sp-10); }
   .ss-directory-sticky { display: none; }
-  .ss-directory--desktop { position: fixed; top: 50%; left: max(12px, var(--safe-area-left)); z-index: var(--z-filter-panel); display: block; transform: translateY(-50%); }
-  .ss-directory-dots { display: grid; gap: 2px; padding: 6px; border-radius: var(--r-pill); background: var(--c-panel-soft); box-shadow: var(--sh-1); }
+  .ss-directory--desktop { position: fixed; top: calc(var(--topbar-height) + env(safe-area-inset-top) + 16px); bottom: 16px; left: max(12px, var(--safe-area-left)); z-index: var(--z-filter-panel); display: flex; flex-direction: column; justify-content: center; }
+  .ss-directory-dots { display: flex; flex-direction: column; gap: 2px; padding: 0; overflow: hidden; overscroll-behavior: contain; }
   .ss-directory-dots a { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
   .ss-directory-dots a > span { width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--c-text-3); transition: width var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease); }
   .ss-directory-dots a:hover > span, .ss-directory-dots a:focus-visible > span, .ss-directory-dots a.is-active > span { width: 12px; background: var(--c-accent-text); }
-  .ss-directory-panel { position: absolute; top: 50%; left: 44px; width: min(300px, calc(100vw - 72px)); max-height: 70dvh; overflow: hidden; border-radius: var(--r-card); opacity: 0; visibility: hidden; pointer-events: none; background: var(--c-panel-strong); box-shadow: var(--sh-3); transform: translate(-8px, -50%); transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease), visibility var(--dur-1); }
-  .ss-directory-panel h2 { padding: var(--sp-4) var(--sp-4) var(--sp-2); font-size: var(--fs-base); }
-  .ss-directory-panel .ss-directory__list { max-height: calc(70dvh - 56px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .ss-directory-panel { position: absolute; top: 50%; left: 32px; width: min(300px, calc(100vw - 64px)); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-card); opacity: 0; visibility: hidden; pointer-events: none; background: var(--c-panel-strong); box-shadow: var(--sh-3); transform: translate(-8px, -50%); transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease), visibility var(--dur-1); }
+  .ss-directory-panel h2 { flex: 0 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-2); font-size: var(--fs-base); }
+  .ss-directory-panel .ss-directory__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .ss-directory--desktop:hover .ss-directory-panel, .ss-directory--desktop:focus-within .ss-directory-panel, .ss-directory--desktop.is-directory-open .ss-directory-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(0, -50%); }
   .ss-content { max-width: 960px; margin-inline: auto; }
   .ss-card { padding: var(--sp-5); }

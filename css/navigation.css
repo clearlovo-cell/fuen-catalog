@@ -20,19 +20,15 @@
   color: var(--c-text-2);
   transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
 }
-.quick-setting:hover { background: var(--c-hover-soft); color: var(--c-accent-text); }
+.quick-setting:hover { background: transparent; color: var(--c-accent-text); }
 .quick-setting[aria-pressed="true"][data-sound-toggle] { color: var(--c-accent-text); }
-.quick-setting svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.quick-setting svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .quick-setting [data-sound-icon="off"] { display: none; }
 .quick-setting[aria-pressed="false"] [data-sound-icon="on"] { display: none; }
 .quick-setting[aria-pressed="false"] [data-sound-icon="off"] { display: block; }
-.quick-setting__theme {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(90deg, #FFFFFF 50%, #E9B8C6 50%);
-  box-shadow: 0 0 0 1px var(--c-active-bd), var(--sh-1);
-}
+.quick-setting [data-theme-icon="moon"] { display: none; }
+html[data-theme="dark"] .quick-setting [data-theme-icon="sun"] { display: none; }
+html[data-theme="dark"] .quick-setting [data-theme-icon="moon"] { display: block; }
 .desktop-quick-settings { display: none; }
 .menu-toggle {
   position: fixed;
@@ -47,7 +43,7 @@
   gap: 5px;
   border: 0;
   border-radius: 6px;
-  background: var(--c-control-bg);
+  background: transparent;
   color: var(--c-text);
   box-shadow: none;
 }
@@ -151,6 +147,6 @@ body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-eve
     display: grid;
     gap: var(--sp-2);
   }
-  .desktop-quick-settings .quick-setting { background: var(--c-control-bg); box-shadow: var(--sh-2); }
-  .desktop-quick-settings .quick-setting:hover { background: var(--c-control-hover); }
+  .desktop-quick-settings .quick-setting { background: transparent; }
+  .desktop-quick-settings .quick-setting:hover { background: transparent; }
 }
