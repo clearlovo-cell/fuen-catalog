@@ -73,6 +73,11 @@ collections:
         label: SS 内容列表
         file: data/ss.json
         fields:
+          - name: lock
+            label: 统一阅读密码
+            widget: object
+            fields:
+              - { name: passwordHash, label: 密码 SHA-256 摘要, widget: string, required: false, hint: "仅保存摘要，不填写时上锁文章暂不可解锁。" }
           - name: entries
             label: 文章列表
             label_singular: 文章
@@ -84,6 +89,7 @@ collections:
               - { name: source, label: 来源名称, widget: string }
               - { name: image, label: 制品图片, widget: image, required: false, hint: "不填写时前台图片按钮置灰。" }
               - { name: order, label: 排序权重, widget: number, value_type: int, default: 10, hint: "数字越小越靠前。" }
+              - { name: locked, label: "需要阅读密码", widget: boolean, default: false, required: false }
               - name: segments
                 label: 对译段落
                 label_singular: 段落
