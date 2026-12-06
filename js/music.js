@@ -86,7 +86,7 @@ fileInput.addEventListener("change", async () => {
     await saveMediaRecord(MEDIA_IDS.backgroundMusic, file, file.name);
     await refreshMusic();
     if (getSoundPreferences().enabled) {
-      const played = await playBackgroundMusic();
+      const played = await startBackgroundMusic();
       if (played) showStatus("音乐已保存，正在播放");
     } else {
       showStatus("音乐已保存，全站声音已关闭");
@@ -98,16 +98,9 @@ fileInput.addEventListener("change", async () => {
   }
 });
 
-async function playBackgroundMusic() {
-  if (!currentRecord) return false;
-  if (!audio.paused) {
-    audio.pause();
-    return true;
-  }
-  if (!getSoundPreferences().enabled) {
-    showStatus("全站声音已关闭，请先开启“声音”");
-    return false;
-  }
+export async function startBackgroundMusic() {
+  if (!currentRecord || !getSoundPreferences().enabled) return false;
+  if (!audio.paused) return true;
   try {
     await preparePlayback(audio, getSoundPreferences().backgroundVolume * (voicePlaying ? 0.35 : 1));
     await audio.play();
@@ -119,7 +112,20 @@ async function playBackgroundMusic() {
   }
 }
 
-playButton.addEventListener("click", playBackgroundMusic);
+async function toggleBackgroundMusic() {
+  if (!currentRecord) return;
+  if (!audio.paused) {
+    audio.pause();
+    return;
+  }
+  if (!getSoundPreferences().enabled) {
+    showStatus("全站声音已关闭，请先开启“声音”");
+    return;
+  }
+  await startBackgroundMusic();
+}
+
+playButton.addEventListener("click", toggleBackgroundMusic);
 
 removeButton.addEventListener("click", async () => {
   const confirmed = await confirmAction({

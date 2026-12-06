@@ -41,7 +41,7 @@ document.addEventListener("keydown", event => {
     return;
   }
   if (event.key !== "Tab") return;
-  const focusable = [brand, toggle, ...focusableLinks()];
+  const focusable = [brand, ...document.querySelectorAll("#mobile-quick-settings button"), toggle, ...focusableLinks()];
   const first = focusable[0];
   const last = focusable.at(-1);
   if (event.shiftKey && document.activeElement === first) {

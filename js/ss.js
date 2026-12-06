@@ -5,14 +5,19 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const view = document.querySelector("#ss-view");
 const content = document.querySelector("#ss-content");
 const directory = document.querySelector("#ss-directory-list");
-const mobileDirectory = document.querySelector("#ss-directory-mobile-list");
-const mobileDirectoryDetails = document.querySelector("#ss-directory-mobile");
-const directorySticky = document.querySelector(".ss-directory-sticky");
-const layout = document.querySelector(".ss-layout");
+const desktopDots = document.querySelector("#ss-directory-dots");
 const desktopDirectory = document.querySelector("#ss-directory-desktop");
-const directoryCollapse = document.querySelector("#ss-directory-collapse");
-const directoryExpand = document.querySelector("#ss-directory-expand");
+const mobileDirectory = document.querySelector("#ss-directory-mobile-list");
+const mobileDirectoryOpen = document.querySelector("#ss-directory-mobile-open");
+const directoryDrawer = document.querySelector("#ss-directory-drawer");
+const directoryDrawerPanel = directoryDrawer.querySelector(".ss-directory-drawer__panel");
+const directoryDrawerClose = document.querySelector("#ss-directory-drawer-close");
 const topbar = document.querySelector(".topbar");
+const unlockOverlay = document.querySelector("#ss-unlock-overlay");
+const unlockForm = document.querySelector("#ss-unlock-form");
+const unlockPassword = document.querySelector("#ss-unlock-password");
+const unlockError = document.querySelector("#ss-unlock-error");
+const unlockCancel = document.querySelector("#ss-unlock-cancel");
 const reader = document.querySelector("#ss-reader");
 const readerBody = document.querySelector("#ss-reader-body");
 const readerTitle = document.querySelector("#ss-reader-title");
@@ -36,12 +41,14 @@ let lastTarget = "";
 let activeEntryId = "";
 let activeEntryFrame = 0;
 let cardFadeFrame = 0;
-let mobileDirectoryFrame = 0;
-let directoryCollapsed = false;
-let mobileDirectoryHidden = false;
-let lastScrollY = window.scrollY;
-let directionStartY = window.scrollY;
-let scrollDirection = 0;
+let directoryCloseTimer;
+let drawerCloseTimer;
+let drawerReturnFocus = null;
+let unlockReturnFocus = null;
+let directoryTouch = null;
+let lockHash = "";
+let unlocked = false;
+const UNLOCK_STORAGE_KEY = "fuen-catalog:ss-unlock:v1";
 let resizeTimer;
 
 function text(value) {
@@ -64,6 +71,14 @@ function entryDomId(id) {
 
 function imageIcon() {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 17 5-5 4 4 2-2 5 5"/></svg>';
+}
+
+function lockIcon() {
+  return '<svg class="ss-lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+}
+
+function isLocked(entry) {
+  return Boolean(entry?.locked) && !unlocked;
 }
 
 function modeIcon(mode) {
@@ -97,6 +112,9 @@ function renderFull(entry, readerMode = false) {
 }
 
 function renderCardBody(entry, mode) {
+  if (isLocked(entry)) {
+    return `<div class="ss-card__body ss-card__lock"><div>${lockIcon()}<h3>此内容已上锁</h3><p>${lockHash ? "输入阅读密码，查看完整日中对照。" : "阅读密码尚未配置，暂时无法解锁。"}</p><button class="btn btn--small" type="button" data-ss-unlock="${escapeHtml(entry.id)}"${lockHash ? "" : " disabled"}>输入阅读密码</button></div></div>`;
+  }
   if (mode === "full") return `<div class="ss-card__body ss-card__body--full">${renderFull(entry)}</div>`;
   return `<div class="ss-card__body ss-card__body--paired"><div class="ss-card__scroll ss-pairs">${renderPairs(entry)}</div></div>`;
 }
@@ -114,7 +132,7 @@ function renderEntry(entry) {
         </div>
         <div class="ss-card__actions">
           <button class="ss-action ss-action--icon" type="button" data-ss-image="${escapeHtml(entry.id)}" aria-label="查看制品图片" title="查看制品图片"${hasImage ? "" : " disabled"}>${imageIcon()}</button>
-          ${renderModeButton(entry.id, mode)}
+          ${isLocked(entry) ? "" : renderModeButton(entry.id, mode)}
         </div>
       </header>
       ${renderCardBody(entry, mode)}
@@ -126,13 +144,14 @@ function renderEntry(entry) {
 }
 
 function directoryLink(entry) {
-  return `<a href="#/ss?entry=${encodeURIComponent(entry.id)}" data-ss-directory="${escapeHtml(entry.id)}">${text(entry.title)}</a>`;
+  return `<a href="#/ss?entry=${encodeURIComponent(entry.id)}" data-ss-directory="${escapeHtml(entry.id)}"><span>${text(entry.title)}</span>${isLocked(entry) ? lockIcon() : ""}</a>`;
 }
 
 function renderDirectory() {
   const html = entries.map(entry => directoryLink(entry)).join("");
   directory.innerHTML = html;
   mobileDirectory.innerHTML = html;
+  desktopDots.innerHTML = entries.map(entry => `<a href="#/ss?entry=${encodeURIComponent(entry.id)}" data-ss-directory="${escapeHtml(entry.id)}" aria-label="${text(entry.title)}" title="${text(entry.title)}"><span aria-hidden="true"></span></a>`).join("");
 }
 
 function renderContent() {
@@ -151,8 +170,8 @@ function setActiveEntry(id) {
     if (selected) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   });
-  if (!changed || mobileQuery.matches || directoryCollapsed) return;
-  const container = document.querySelector(".ss-directory--desktop");
+  if (!changed || mobileQuery.matches) return;
+  const container = directory;
   const link = [...directory.querySelectorAll("[data-ss-directory]")].find(item => item.dataset.ssDirectory === id);
   if (!container || !link) return;
   const linkTop = link.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
@@ -185,72 +204,94 @@ function scheduleActiveEntry() {
   });
 }
 
-function setDirectoryCollapsed(collapsed) {
-  if (mobileQuery.matches) return;
-  directoryCollapsed = collapsed;
-  layout.classList.toggle("is-directory-collapsed", collapsed);
-  desktopDirectory.hidden = collapsed;
-  directoryExpand.hidden = !collapsed;
-  updateOverflows();
-  scheduleActiveEntry();
-  if (!collapsed && activeEntryId) {
-    const activeId = activeEntryId;
-    activeEntryId = "";
-    setActiveEntry(activeId);
-  }
+function openDesktopDirectory() {
+  clearTimeout(directoryCloseTimer);
+  desktopDirectory.classList.add("is-directory-open");
 }
 
-function setMobileDirectoryHidden(hidden) {
-  mobileDirectoryHidden = hidden;
-  if (hidden) mobileDirectoryDetails.open = false;
-  directorySticky.classList.toggle("is-directory-hidden", hidden);
-  if (hidden) directorySticky.setAttribute("aria-hidden", "true");
-  else directorySticky.removeAttribute("aria-hidden");
+function scheduleDesktopDirectoryClose() {
+  clearTimeout(directoryCloseTimer);
+  directoryCloseTimer = window.setTimeout(() => desktopDirectory.classList.remove("is-directory-open"), 150);
 }
 
-function updateMobileDirectory() {
-  const y = window.scrollY;
-  if (!mobileQuery.matches || !isSSRoute()) {
-    setMobileDirectoryHidden(false);
-    lastScrollY = y;
-    directionStartY = y;
-    scrollDirection = 0;
-    return;
-  }
-  if (mobileDirectoryDetails.open) {
-    setMobileDirectoryHidden(false);
-    lastScrollY = y;
-    directionStartY = y;
-    scrollDirection = 0;
-    return;
-  }
-  if (y <= 24) {
-    setMobileDirectoryHidden(false);
-    scrollDirection = 0;
-    directionStartY = y;
-    lastScrollY = y;
-    return;
-  }
-  const delta = y - lastScrollY;
-  if (Math.abs(delta) < 2) return;
-  const direction = Math.sign(delta);
-  if (direction !== scrollDirection) {
-    scrollDirection = direction;
-    directionStartY = lastScrollY;
-  }
-  if (Math.abs(y - directionStartY) >= 24) {
-    if (mobileDirectoryHidden && scrollDirection < 0) setMobileDirectoryHidden(false);
-    else if (!mobileDirectoryHidden && scrollDirection > 0 && y > 96) setMobileDirectoryHidden(true);
-  }
-  lastScrollY = y;
-}
-
-function scheduleMobileDirectory() {
-  if (mobileDirectoryFrame) return;
-  mobileDirectoryFrame = requestAnimationFrame(() => {
-    mobileDirectoryFrame = 0;
-    updateMobileDirectory();
+function openDirectoryDrawer() {
+  if (!mobileQuery.matches || !isSSRoute() || !directoryDrawer.hidden) return;
+  clearTimeout(drawerCloseTimer);
+  drawerReturnFocus = document.activeElement;
+  directoryDrawer.hidden = false;
+  mobileDirectoryOpen.setAttribute("aria-expanded", "true");
+  document.body.classList.add("is-modal-open");
+  requestAnimationFrame(() => {
+    directoryDrawer.classList.add("is-open");
+    directoryDrawerClose.focus();
   });
+}
+
+function closeDirectoryDrawer({ restoreFocus = true, immediate = false } = {}) {
+  if (directoryDrawer.hidden) return;
+  clearTimeout(drawerCloseTimer);
+  directoryDrawer.classList.remove("is-open");
+  mobileDirectoryOpen.setAttribute("aria-expanded", "false");
+  const finish = () => {
+    directoryDrawer.hidden = true;
+    if (reader.hidden && imageOverlay.hidden && unlockOverlay.hidden) document.body.classList.remove("is-modal-open");
+    if (restoreFocus && drawerReturnFocus?.isConnected) drawerReturnFocus.focus();
+  };
+  if (immediate || reducedMotion.matches) finish();
+  else drawerCloseTimer = window.setTimeout(finish, 220);
+}
+
+function openUnlock(id, trigger) {
+  const entry = entriesById.get(id);
+  if (!entry || !isLocked(entry) || !lockHash) return;
+  unlockReturnFocus = trigger;
+  unlockPassword.value = "";
+  unlockError.hidden = true;
+  unlockOverlay.hidden = false;
+  document.body.classList.add("is-modal-open");
+  requestAnimationFrame(() => unlockPassword.focus());
+}
+
+function closeUnlock({ restoreFocus = true } = {}) {
+  if (unlockOverlay.hidden) return;
+  unlockOverlay.hidden = true;
+  unlockPassword.value = "";
+  if (reader.hidden && imageOverlay.hidden && directoryDrawer.hidden) document.body.classList.remove("is-modal-open");
+  if (restoreFocus && unlockReturnFocus?.isConnected) unlockReturnFocus.focus();
+}
+
+function readUnlockState() {
+  try {
+    unlocked = Boolean(lockHash) && localStorage.getItem(UNLOCK_STORAGE_KEY) === lockHash;
+  } catch {
+    unlocked = false;
+  }
+}
+
+function refreshUnlockedContent() {
+  if (!loaded) return;
+  if (activeReaderId && isLocked(entriesById.get(activeReaderId))) closeReader();
+  renderDirectory();
+  renderContent();
+}
+
+export function clearSSUnlock() {
+  unlocked = false;
+  let persisted = true;
+  try {
+    localStorage.removeItem(UNLOCK_STORAGE_KEY);
+  } catch {
+    persisted = false;
+  }
+  closeUnlock({ restoreFocus: false });
+  refreshUnlockedContent();
+  return { persisted };
+}
+
+async function passwordDigest(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function clearCardFade() {
@@ -300,6 +341,12 @@ function updateOverflows() {
   if (!loaded) return;
   content.querySelectorAll("[data-ss-entry]").forEach(card => {
     const id = card.dataset.ssEntry;
+    const entry = entriesById.get(id);
+    if (isLocked(entry)) {
+      card.classList.remove("has-overflow");
+      card.querySelector("[data-ss-expand]").hidden = true;
+      return;
+    }
     let overflow = expanded.has(id) && !mobileQuery.matches;
     if (!overflow && mobileQuery.matches && card.dataset.mode === "full") {
       overflow = [...card.querySelectorAll(".ss-full-pane")].some(pane => pane.scrollHeight > pane.clientHeight + 2);
@@ -441,7 +488,7 @@ function updateCard(id, { preservePosition = true } = {}) {
 
 function toggleMode(id) {
   const entry = entriesById.get(id);
-  if (!entry) return;
+  if (!entry || isLocked(entry)) return;
   const nextMode = (modes.get(id) || "paired") === "paired" ? "full" : "paired";
   modes.set(id, nextMode);
   updateCard(id);
@@ -515,7 +562,7 @@ function renderReader(id, mode = modes.get(id) || "paired") {
 }
 
 function openReader(id, trigger) {
-  if (!mobileQuery.matches || !entriesById.has(id)) return;
+  if (!mobileQuery.matches || !entriesById.has(id) || isLocked(entriesById.get(id))) return;
   readerReturnFocus = trigger || document.querySelector(`[data-ss-expand="${id}"]`);
   activeReaderId = id;
   renderReader(id);
@@ -533,7 +580,7 @@ function closeReader() {
 }
 
 function trapFocus(event, container) {
-  const focusable = [...container.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+  const focusable = [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
     .filter(element => element.getClientRects().length > 0);
   if (!focusable.length) {
     event.preventDefault();
@@ -563,6 +610,8 @@ async function loadSS({ force = false } = {}) {
     fetchImageManifest()
   ])
     .then(([data, imageManifest]) => {
+      lockHash = String(data.lock?.passwordHash || "").trim().toLowerCase();
+      readUnlockState();
       const sourceEntries = Array.isArray(data.entries)
         ? data.entries
         : (Array.isArray(data.sections) ? data.sections : []).flatMap(section => Array.isArray(section.entries) ? section.entries : []);
@@ -616,9 +665,10 @@ export function updateSSRoute() {
   document.querySelector(".filter-section").hidden = active;
   document.querySelector("#catalog").hidden = active;
   scheduleCardFade();
-  scheduleMobileDirectory();
   if (!active) {
     lastTarget = "";
+    closeDirectoryDrawer({ restoreFocus: false, immediate: true });
+    closeUnlock({ restoreFocus: false });
     closeReader();
     closeImage();
     return Promise.resolve(true);
@@ -641,11 +691,14 @@ async function fetchImageManifest() {
 }
 
 export function initialiseSS() {
-  directoryCollapse.addEventListener("click", () => setDirectoryCollapsed(true));
-  directoryExpand.addEventListener("click", () => setDirectoryCollapsed(false));
   content.addEventListener("click", event => {
     if (event.target.closest("#ss-retry")) {
       loadSS({ force: true });
+      return;
+    }
+    const unlockButton = event.target.closest("[data-ss-unlock]");
+    if (unlockButton) {
+      openUnlock(unlockButton.dataset.ssUnlock, unlockButton);
       return;
     }
     const modeButton = event.target.closest("[data-ss-mode]");
@@ -677,7 +730,7 @@ export function initialiseSS() {
   const handleDirectoryClick = event => {
     const link = event.target.closest("[data-ss-directory]");
     if (!link) return;
-    if (link.closest("#ss-directory-mobile-list")) mobileDirectoryDetails.open = false;
+    if (link.closest("#ss-directory-mobile-list")) closeDirectoryDrawer({ restoreFocus: false });
     if (routeParts().params.get("entry") === link.dataset.ssDirectory) {
       event.preventDefault();
       locateEntry(link.dataset.ssDirectory);
@@ -685,46 +738,120 @@ export function initialiseSS() {
   };
   directory.addEventListener("click", handleDirectoryClick);
   mobileDirectory.addEventListener("click", handleDirectoryClick);
-  mobileDirectoryDetails.addEventListener("toggle", scheduleCardFade);
-  mobileDirectoryDetails.querySelector("summary").addEventListener("click", event => {
+  desktopDots.addEventListener("click", handleDirectoryClick);
+  mobileDirectoryOpen.addEventListener("click", openDirectoryDrawer);
+  directoryDrawerClose.addEventListener("click", () => closeDirectoryDrawer());
+  directoryDrawer.querySelector("[data-ss-directory-close]").addEventListener("click", () => closeDirectoryDrawer());
+  desktopDirectory.addEventListener("mouseenter", openDesktopDirectory);
+  desktopDirectory.addEventListener("mouseleave", scheduleDesktopDirectoryClose);
+  desktopDirectory.addEventListener("focusin", openDesktopDirectory);
+  desktopDirectory.addEventListener("focusout", event => {
+    if (!desktopDirectory.contains(event.relatedTarget)) scheduleDesktopDirectoryClose();
+  });
+  unlockCancel.addEventListener("click", () => closeUnlock());
+  unlockOverlay.addEventListener("click", event => {
+    if (event.target === unlockOverlay) closeUnlock();
+  });
+  unlockForm.addEventListener("submit", async event => {
     event.preventDefault();
-    setMobileDirectoryHidden(false);
-    scrollDirection = 0;
-    directionStartY = lastScrollY = window.scrollY;
-    mobileDirectoryDetails.open = !mobileDirectoryDetails.open;
+    if (!lockHash) {
+      unlockError.textContent = "阅读密码尚未配置。";
+      unlockError.hidden = false;
+      return;
+    }
+    const submit = unlockForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      const digest = await passwordDigest(unlockPassword.value);
+      if (digest !== lockHash) {
+        unlockError.textContent = "密码不正确，请重新输入。";
+        unlockError.hidden = false;
+        unlockPassword.select();
+        return;
+      }
+      unlocked = true;
+      try {
+        localStorage.setItem(UNLOCK_STORAGE_KEY, lockHash);
+      } catch {
+        console.warn("SS 解锁状态暂时无法保存");
+      }
+      closeUnlock({ restoreFocus: false });
+      refreshUnlockedContent();
+      const target = document.querySelector(`[data-ss-entry="${CSS.escape(unlockReturnFocus?.dataset.ssUnlock || "")}"] .ss-card`);
+      target?.setAttribute("tabindex", "-1");
+      target?.focus();
+    } finally {
+      submit.disabled = false;
+    }
   });
   document.querySelector("#ss-reader-close").addEventListener("click", closeReader);
   readerMode.addEventListener("click", () => { if (activeReaderId) toggleMode(activeReaderId); });
   document.querySelector("#ss-image-close").addEventListener("click", closeImage);
   imageOverlay.addEventListener("click", event => { if (event.target === imageOverlay) closeImage(); });
-  document.addEventListener("click", event => {
-    if (!mobileQuery.matches || !mobileDirectoryDetails.open || directorySticky.contains(event.target)) return;
-    mobileDirectoryDetails.open = false;
-    scheduleCardFade();
-    scheduleMobileDirectory();
-  });
   document.addEventListener("keydown", event => {
     if (!imageOverlay.hidden) {
       if (event.key === "Escape") { event.preventDefault(); closeImage(); }
       if (event.key === "Tab") trapFocus(event, imageDialog);
       return;
     }
-    if (reader.hidden) return;
-    if (event.key === "Escape") { event.preventDefault(); closeReader(); }
-    if (event.key === "Tab") trapFocus(event, reader.querySelector(".ss-reader__dialog"));
+    if (!unlockOverlay.hidden) {
+      if (event.key === "Escape") { event.preventDefault(); closeUnlock(); }
+      if (event.key === "Tab") trapFocus(event, unlockForm);
+      return;
+    }
+    if (!directoryDrawer.hidden) {
+      if (event.key === "Escape") { event.preventDefault(); closeDirectoryDrawer(); }
+      if (event.key === "Tab") trapFocus(event, directoryDrawerPanel);
+      return;
+    }
+    if (!reader.hidden) {
+      if (event.key === "Escape") { event.preventDefault(); closeReader(); }
+      if (event.key === "Tab") trapFocus(event, reader.querySelector(".ss-reader__dialog"));
+      return;
+    }
+    if (event.key === "Escape" && desktopDirectory.classList.contains("is-directory-open")) {
+      desktopDirectory.classList.remove("is-directory-open");
+      if (desktopDirectory.contains(document.activeElement)) document.activeElement.blur();
+    }
   });
+  document.addEventListener("touchstart", event => {
+    if (!mobileQuery.matches || !isSSRoute() || event.touches.length !== 1) {
+      directoryTouch = null;
+      return;
+    }
+    const touch = event.touches[0];
+    if (directoryDrawer.hidden && (touch.clientX > 24 || document.body.classList.contains("is-modal-open"))) {
+      directoryTouch = null;
+      return;
+    }
+    if (!directoryDrawer.hidden && !directoryDrawerPanel.contains(event.target)) {
+      directoryTouch = null;
+      return;
+    }
+    directoryTouch = { x: touch.clientX, y: touch.clientY, drawerOpen: !directoryDrawer.hidden };
+  }, { passive: true });
+  document.addEventListener("touchend", event => {
+    const gesture = directoryTouch;
+    directoryTouch = null;
+    if (!gesture) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - gesture.x;
+    const dy = touch.clientY - gesture.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (gesture.drawerOpen && dx < 0) closeDirectoryDrawer();
+    else if (!gesture.drawerOpen && dx >= 60) openDirectoryDrawer();
+  }, { passive: true });
   mobileQuery.addEventListener("change", () => {
+    closeDirectoryDrawer({ restoreFocus: false, immediate: true });
     if (!mobileQuery.matches) closeReader();
     content.querySelectorAll("[data-ss-entry]").forEach(card => updateCard(card.dataset.ssEntry, { preservePosition: false }));
     updateOverflows();
     scheduleActiveEntry();
     scheduleCardFade();
-    scheduleMobileDirectory();
   });
   window.addEventListener("scroll", () => {
     scheduleActiveEntry();
     scheduleCardFade();
-    scheduleMobileDirectory();
   }, { passive: true });
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
@@ -732,8 +859,12 @@ export function initialiseSS() {
       updateOverflows();
       scheduleActiveEntry();
       scheduleCardFade();
-      scheduleMobileDirectory();
       fitImageDialog();
     }, 120);
+  });
+  window.addEventListener("storage", event => {
+    if (event.key !== UNLOCK_STORAGE_KEY) return;
+    unlocked = Boolean(lockHash) && event.newValue === lockHash;
+    refreshUnlockedContent();
   });
 }

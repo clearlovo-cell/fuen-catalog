@@ -1,5 +1,6 @@
 import { applyBackup, createBackupArchive, getBackupMediaConflicts, readBackupFile } from "./backup.js";
 import { clearPersonalData } from "./storage.js";
+import { clearSSUnlock } from "./ss.js";
 import { clearPriceData } from "./prices.js";
 import { clearProfile } from "./nickname.js";
 import { clearMediaRecords } from "./local-media.js";
@@ -128,6 +129,7 @@ async function clearAllPersonalData() {
   const personal = clearPersonalData();
   const prices = clearPriceData();
   const profile = clearProfile();
+  const unlock = clearSSUnlock();
   let mediaCleared = true;
   if (document.querySelector("#clear-include-media").checked) {
     try {
@@ -137,7 +139,7 @@ async function clearAllPersonalData() {
     }
   }
   closeClearDialog();
-  showToast(personal.persisted && prices.persisted && profile.persisted && mediaCleared
+  showToast(personal.persisted && prices.persisted && profile.persisted && unlock.persisted && mediaCleared
     ? "个人数据已清空"
     : "个人数据已清空，但部分本地内容未能保存或删除，请检查存储设置");
 }

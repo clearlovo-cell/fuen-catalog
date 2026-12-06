@@ -2,7 +2,7 @@ import { filterGoods, splitMaterials, uniqueValues } from "./filter.js";
 import { bindImageFallbacks, escapeHtml, formatAmount, renderCard, renderCardPrice, renderImage, renderModal, renderPriceEditors } from "./render.js";
 import { hasItem, isStorageAvailable, subscribe, toggleItem } from "./storage.js";
 import { getPriceRecord, removePriceRecord, savePriceRecord, subscribePrices } from "./prices.js";
-import { prepareHomeArtwork } from "./home-hero.js";
+import { prepareSiteBackground } from "./site-background.js";
 import { beginRouteLoad, endRouteLoad } from "./page-loader.js";
 import { initialiseSpecial, updateSpecial } from "./special.js";
 import { getCollectionStats } from "./stats.js";
@@ -419,9 +419,8 @@ async function updateRoute({ initial = false } = {}) {
   const ssReadiness = updateSSRoute();
   if (!initial) window.scrollTo({ top: 0, behavior: "auto" });
 
-  const readiness = [];
+  const readiness = [prepareSiteBackground()];
   if (GOODS_ROUTES.has(state.route)) readiness.push(loadData());
-  if (state.route === "home") readiness.push(prepareHomeArtwork());
   if (state.route === "ss") readiness.push(ssReadiness);
   if (state.route === "sound") readiness.push(refreshMusic({ preservePlayback: true }), refreshVoices({ preservePlayback: true }));
   if (state.route === "news") readiness.push(loadNews());
