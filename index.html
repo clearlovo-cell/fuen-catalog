@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="./css/main.css?v=20261206-refinement">
   <link rel="stylesheet" href="./css/screenshot.css">
   <link rel="stylesheet" href="./css/nickname.css">
-  <link rel="stylesheet" href="./css/navigation.css?v=20261206-refinement">
+  <link rel="stylesheet" href="./css/navigation.css?v=20261206-contact">
   <link rel="stylesheet" href="./css/home-hero.css?v=20261206-refinement">
   <link rel="stylesheet" href="./css/special.css">
   <link rel="stylesheet" href="./css/settings.css">
@@ -97,8 +97,16 @@
       <a href="#/special" data-route-link="special" data-menu-voice-slot="special"><span>Special</span><small>档案</small></a>
       <a href="#/sound" data-route-link="sound" data-menu-voice-slot="sound"><span>Sound</span><small>声音</small></a>
       <a href="#/news" data-route-link="news" data-menu-voice-slot="news"><span>News</span><small>更新记录</small></a>
-      <a href="#/help" data-route-link="help" data-menu-voice-slot="help"><span>Help</span><small>帮助与设置</small></a>
+      <a href="#/help" data-route-link="help" data-menu-voice-slot="help"><span>Help</span><small>帮助</small></a>
     </nav>
+    <div class="mobile-menu__contact" aria-label="站长联系方式" hidden>
+      <a id="mobile-contact-email" href="#" aria-label="发送邮件给站长" title="发送邮件给站长">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      </a>
+      <a id="mobile-contact-xiaohongshu" href="#" target="_blank" rel="noopener noreferrer" aria-label="打开站长小红书主页" title="打开站长小红书主页">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><text x="12" y="15" text-anchor="middle" font-size="6" font-weight="700" fill="currentColor" stroke="none">小红书</text></svg>
+      </a>
+    </div>
   </div>
 
   <nav class="mobile-quick-nav" aria-label="移动端快捷导航">
@@ -421,7 +429,7 @@
 
     <section id="settings-view" class="settings-view container" aria-labelledby="settings-title" hidden>
       <header class="page-heading">
-        <h1 id="settings-title">Help <small>帮助与设置</small></h1>
+        <h1 id="settings-title">Help <small>帮助</small></h1>
       </header>
       <section id="settings-site-card" class="settings-site-card" aria-label="网站信息">
         <p>FUEN ATLAS</p>
