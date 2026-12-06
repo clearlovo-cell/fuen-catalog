@@ -37,6 +37,7 @@ body {
 }
 .site-background__shade { position: absolute; inset: 0; background: var(--c-site-shade); }
 #main-content { position: relative; z-index: 1; flex: 1 0 auto; width: 100%; }
+html[data-theme="light"] body[data-route="home"] .site-background__shade { background: rgba(255, 255, 255, .72); }
 body.is-modal-open { overflow: hidden; }
 button, input, select { font: inherit; }
 a { color: inherit; text-decoration: none; }
@@ -68,7 +69,8 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 @media (max-width: 1024px) {
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .site-background__shade { background: var(--c-site-shade-mobile); }
-  .site-background__artwork img { object-position: center; }
+  .site-background__artwork img { object-position: center top; }
+  html[data-theme="light"] body[data-route="home"] .site-background__shade { background: rgba(255, 255, 255, .68); }
 }
 @media (min-width: 768px) {
   :root { --gutter: var(--sp-6); }

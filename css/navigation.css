@@ -44,12 +44,12 @@ html[data-theme="dark"] .quick-setting [data-theme-icon="moon"] { display: block
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--c-text);
+  color: var(--c-text-2);
   box-shadow: none;
 }
 .menu-toggle span {
   width: 20px;
-  height: 1.5px;
+  height: 1.7px;
   border-radius: 2px;
   background: currentColor;
   transition: transform var(--dur-2) var(--ease), opacity var(--dur-1) var(--ease);
@@ -147,6 +147,6 @@ body.is-screenshot-selecting .mobile-quick-nav { visibility: hidden; pointer-eve
     display: grid;
     gap: var(--sp-2);
   }
-  .desktop-quick-settings .quick-setting { background: transparent; }
-  .desktop-quick-settings .quick-setting:hover { background: transparent; }
+  .desktop-quick-settings .quick-setting { background: var(--c-control-bg); box-shadow: var(--sh-2); }
+  .desktop-quick-settings .quick-setting:hover { background: var(--c-control-hover); }
 }

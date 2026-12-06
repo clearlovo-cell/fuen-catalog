@@ -8,7 +8,7 @@ body[data-route="home"] { padding-top: 0; }
 }
 .home-hero__content {
   position: absolute;
-  top: 50%;
+  top: 66.666%;
   left: 50%;
   width: min(86%, 680px);
   transform: translate(-50%, -50%);
@@ -60,7 +60,7 @@ body[data-route="home"] { padding-top: 0; }
 }
 @media (min-width: 1025px) {
   .home-hero { min-width: var(--w-max); min-height: 100svh; }
-  .home-hero__content { left: 30%; width: 46%; }
+  .home-hero__content { top: 50%; left: 30%; width: 46%; }
   .home-hero__scroll-cue { bottom: max(22px, env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -133,14 +133,14 @@ body[data-route="home"] .series-section { display: block; }
 .catalog__subtitle { color: var(--c-text-3); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .14em; white-space: nowrap; }
 .catalog__heading p { color: var(--c-text-2); font-size: var(--fs-xs); white-space: nowrap; }
 .goods-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--sp-3); }
-.card { position: relative; display: block; width: 100%; min-width: 0; padding: 0; overflow: hidden; text-align: left; border: 0; border-radius: var(--r-card); background: var(--c-card-bg); box-shadow: var(--c-card-shadow); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+.card { position: relative; display: block; width: 100%; min-width: 0; padding: 0; overflow: hidden; text-align: left; border: 0; border-radius: var(--r-card); background: var(--c-card-bg); box-shadow: var(--c-card-shadow); backdrop-filter: none; -webkit-backdrop-filter: none; transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
 .card:hover { transform: translateY(-4px); box-shadow: var(--c-card-shadow-hover); }
 .card:active { transform: translateY(-1px) scale(.99); }
-.card__media { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--c-card-media); }
+.card__media { position: relative; aspect-ratio: 1; overflow: hidden; background: transparent; }
 .card__media > picture, .lightbox__media > picture, .rail__item > picture { display: contents; }
 .card__img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-2) var(--ease); }
 .card:hover .card__img { transform: scale(1.03); }
-.card__body { padding: var(--sp-3); border-top: 1px dashed var(--c-line); background: var(--c-card-body-bg); }
+.card__body { padding: var(--sp-3); border-top: 1px dashed var(--c-line); background: var(--c-card-bg); }
 .card__title { display: -webkit-box; min-height: 1.4em; margin-bottom: var(--sp-2); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; font-size: var(--fs-sm); font-weight: 700; line-height: 1.4; }
 .card__size { display: block; margin: 0 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .card__meta { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
@@ -186,9 +186,9 @@ body[data-route="home"] .series-section { display: block; }
 .fab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
 
 /* 制品详情 */
-.lightbox-overlay { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-end; justify-content: center; padding: 0; background: var(--c-overlay); backdrop-filter: blur(4px); opacity: 0; transition: opacity var(--dur-2) var(--ease); }
+.lightbox-overlay { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-end; justify-content: center; padding: 0; background: var(--c-detail-overlay); backdrop-filter: blur(4px); opacity: 0; transition: opacity var(--dur-2) var(--ease); }
 .lightbox-overlay.is-open { opacity: 1; }
-.lightbox { position: relative; width: 100%; max-height: 92dvh; padding: var(--sp-5); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none; background: var(--c-card-body-bg); box-shadow: var(--sh-3); transform: translateY(100%); transition: transform var(--dur-2) var(--ease); }
+.lightbox { position: relative; width: 100%; max-height: 92dvh; padding: var(--sp-5); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none; background: var(--c-detail-bg); box-shadow: var(--sh-3); transform: translateY(100%); transition: transform var(--dur-2) var(--ease); }
 .lightbox-overlay.is-open .lightbox { transform: translateY(0); }
 .lightbox.is-dragging { transition: none; }
 .lightbox__drag-handle { position: absolute; top: 7px; left: 50%; z-index: 4; width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--c-text-3); opacity: .45; transform: translateX(-50%); pointer-events: none; }

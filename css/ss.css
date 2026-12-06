@@ -12,9 +12,9 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  border-radius: 50%;
+  background: var(--c-control-bg);
+  box-shadow: var(--sh-2);
   color: var(--c-text-2);
   font-weight: 600;
   pointer-events: auto;
