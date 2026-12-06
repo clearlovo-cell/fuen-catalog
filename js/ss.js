@@ -12,6 +12,7 @@ const mobileDirectoryOpen = document.querySelector("#ss-directory-mobile-open");
 const directoryDrawer = document.querySelector("#ss-directory-drawer");
 const directoryDrawerPanel = directoryDrawer.querySelector(".ss-directory-drawer__panel");
 const directoryDrawerClose = document.querySelector("#ss-directory-drawer-close");
+const directorySticky = document.querySelector(".ss-directory-sticky");
 const topbar = document.querySelector(".topbar");
 const unlockOverlay = document.querySelector("#ss-unlock-overlay");
 const unlockForm = document.querySelector("#ss-unlock-form");
@@ -41,6 +42,11 @@ let lastTarget = "";
 let activeEntryId = "";
 let activeEntryFrame = 0;
 let cardFadeFrame = 0;
+let mobileDirectoryFrame = 0;
+let mobileDirectoryHidden = false;
+let lastScrollY = window.scrollY;
+let directionStartY = window.scrollY;
+let scrollDirection = 0;
 let directoryCloseTimer;
 let drawerCloseTimer;
 let drawerReturnFocus = null;
@@ -171,6 +177,11 @@ function setActiveEntry(id) {
     else link.removeAttribute("aria-current");
   });
   if (!changed || mobileQuery.matches) return;
+  const dot = [...desktopDots.querySelectorAll("[data-ss-directory]")].find(item => item.dataset.ssDirectory === id);
+  if (dot) {
+    const dotTop = dot.getBoundingClientRect().top - desktopDots.getBoundingClientRect().top + desktopDots.scrollTop;
+    desktopDots.scrollTo({ top: dotTop - desktopDots.clientHeight / 2 + dot.offsetHeight / 2, behavior: reducedMotion.matches ? "auto" : "smooth" });
+  }
   const container = directory;
   const link = [...directory.querySelectorAll("[data-ss-directory]")].find(item => item.dataset.ssDirectory === id);
   if (!container || !link) return;
@@ -204,6 +215,49 @@ function scheduleActiveEntry() {
   });
 }
 
+function setMobileDirectoryHidden(hidden) {
+  mobileDirectoryHidden = hidden;
+  directorySticky.classList.toggle("is-directory-hidden", hidden);
+}
+
+function updateMobileDirectory() {
+  const y = window.scrollY;
+  if (!mobileQuery.matches || !isSSRoute()) {
+    setMobileDirectoryHidden(false);
+    lastScrollY = y;
+    directionStartY = y;
+    scrollDirection = 0;
+    return;
+  }
+  if (!directoryDrawer.hidden || y <= 24) {
+    setMobileDirectoryHidden(false);
+    lastScrollY = y;
+    directionStartY = y;
+    scrollDirection = 0;
+    return;
+  }
+  const delta = y - lastScrollY;
+  if (Math.abs(delta) < 2) return;
+  const direction = Math.sign(delta);
+  if (direction !== scrollDirection) {
+    scrollDirection = direction;
+    directionStartY = lastScrollY;
+  }
+  if (Math.abs(y - directionStartY) >= 24) {
+    if (scrollDirection < 0) setMobileDirectoryHidden(false);
+    else if (y > 96) setMobileDirectoryHidden(true);
+  }
+  lastScrollY = y;
+}
+
+function scheduleMobileDirectory() {
+  if (mobileDirectoryFrame) return;
+  mobileDirectoryFrame = requestAnimationFrame(() => {
+    mobileDirectoryFrame = 0;
+    updateMobileDirectory();
+  });
+}
+
 function openDesktopDirectory() {
   clearTimeout(directoryCloseTimer);
   desktopDirectory.classList.add("is-directory-open");
@@ -217,6 +271,7 @@ function scheduleDesktopDirectoryClose() {
 function openDirectoryDrawer() {
   if (!mobileQuery.matches || !isSSRoute() || !directoryDrawer.hidden) return;
   clearTimeout(drawerCloseTimer);
+  setMobileDirectoryHidden(false);
   drawerReturnFocus = document.activeElement;
   directoryDrawer.hidden = false;
   mobileDirectoryOpen.setAttribute("aria-expanded", "true");
@@ -665,6 +720,7 @@ export function updateSSRoute() {
   document.querySelector(".filter-section").hidden = active;
   document.querySelector("#catalog").hidden = active;
   scheduleCardFade();
+  scheduleMobileDirectory();
   if (!active) {
     lastTarget = "";
     closeDirectoryDrawer({ restoreFocus: false, immediate: true });
@@ -848,10 +904,12 @@ export function initialiseSS() {
     updateOverflows();
     scheduleActiveEntry();
     scheduleCardFade();
+    scheduleMobileDirectory();
   });
   window.addEventListener("scroll", () => {
     scheduleActiveEntry();
     scheduleCardFade();
+    scheduleMobileDirectory();
   }, { passive: true });
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
@@ -859,6 +917,7 @@ export function initialiseSS() {
       updateOverflows();
       scheduleActiveEntry();
       scheduleCardFade();
+      scheduleMobileDirectory();
       fitImageDialog();
     }, 120);
   });

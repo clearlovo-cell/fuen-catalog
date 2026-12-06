@@ -28,11 +28,13 @@ function volume(value, fallback) {
 }
 
 let preferences = {
-  enabled: read(SOUND_KEY, "on") !== "off",
+  enabled: false,
   backgroundVolume: volume(read(BGM_VOLUME_KEY, "0.35"), 0.35),
   menuVoiceEnabled: read(VOICE_ENABLED_KEY, "on") !== "off",
   menuVoiceVolume: volume(read(VOICE_VOLUME_KEY, "0.8"), 0.8)
 };
+
+write(SOUND_KEY, "off");
 
 try {
   localStorage.removeItem(LEGACY_MUSIC_KEY);
