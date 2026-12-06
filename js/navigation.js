@@ -31,7 +31,7 @@ toggle.addEventListener("click", () => {
   else closeMenu();
 });
 menu.addEventListener("click", event => {
-  if (event.target === menu || event.target.closest("[data-route-link]")) closeMenu({ restoreFocus: false });
+  if (event.target === menu || event.target.closest("[data-route-link], .mobile-menu__contact a")) closeMenu({ restoreFocus: false });
 });
 document.addEventListener("keydown", event => {
   if (menu.hidden) return;
@@ -57,3 +57,29 @@ window.addEventListener("hashchange", () => closeMenu({ restoreFocus: false }));
 window.matchMedia("(min-width: 1025px)").addEventListener("change", event => {
   if (event.matches) closeMenu({ restoreFocus: false });
 });
+
+async function loadContactLinks() {
+  const container = menu.querySelector(".mobile-menu__contact");
+  const emailLink = document.querySelector("#mobile-contact-email");
+  const xiaohongshuLink = document.querySelector("#mobile-contact-xiaohongshu");
+  try {
+    const response = await fetch("./data/site.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Site contact: ${response.status}`);
+    const site = await response.json();
+    const email = String(site.email || "").trim();
+    let xiaohongshu = "";
+    try {
+      const url = new URL(String(site.xiaohongshu || ""));
+      if (["http:", "https:"].includes(url.protocol)) xiaohongshu = url.href;
+    } catch {}
+    if (email) emailLink.href = `mailto:${email}`;
+    if (xiaohongshu) xiaohongshuLink.href = xiaohongshu;
+    emailLink.hidden = !email;
+    xiaohongshuLink.hidden = !xiaohongshu;
+    container.hidden = !email && !xiaohongshu;
+  } catch {
+    container.hidden = true;
+  }
+}
+
+loadContactLinks();
