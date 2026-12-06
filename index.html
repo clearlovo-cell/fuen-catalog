@@ -29,16 +29,16 @@
   </script>
   <title>FUEN ATLAS</title>
   <link rel="icon" href="./favicon.png" type="image/png">
-  <link rel="stylesheet" href="./css/tokens.css?v=20261206-background">
-  <link rel="stylesheet" href="./css/base.css?v=20261206-background">
-  <link rel="stylesheet" href="./css/main.css?v=20261206-background">
+  <link rel="stylesheet" href="./css/tokens.css?v=20261206-optimization">
+  <link rel="stylesheet" href="./css/base.css?v=20261206-optimization">
+  <link rel="stylesheet" href="./css/main.css?v=20261206-optimization">
   <link rel="stylesheet" href="./css/screenshot.css">
   <link rel="stylesheet" href="./css/nickname.css">
-  <link rel="stylesheet" href="./css/navigation.css?v=20261206-background">
-  <link rel="stylesheet" href="./css/home-hero.css?v=20261206-background">
+  <link rel="stylesheet" href="./css/navigation.css?v=20261206-optimization">
+  <link rel="stylesheet" href="./css/home-hero.css?v=20261206-optimization">
   <link rel="stylesheet" href="./css/special.css">
   <link rel="stylesheet" href="./css/settings.css">
-  <link rel="stylesheet" href="./css/ss.css?v=20261206-background">
+  <link rel="stylesheet" href="./css/ss.css?v=20261206-optimization">
   <link rel="stylesheet" href="./css/local-media.css">
   <link rel="stylesheet" href="./css/news.css">
   <link rel="stylesheet" href="./css/page-loader.css">
@@ -79,13 +79,13 @@
   </header>
 
   <div id="mobile-quick-settings" class="mobile-quick-settings" role="group" aria-label="快捷设置">
-    <button class="quick-setting" type="button" data-sound-toggle aria-pressed="true" aria-label="关闭全站声音" title="关闭全站声音">
-      <svg data-sound-icon="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
-      <svg data-sound-icon="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9l5 6M21 9l-5 6"/></svg>
+    <button class="quick-setting" type="button" data-sound-toggle aria-pressed="false" aria-label="开启全站声音并播放背景音乐" title="开启全站声音并播放背景音乐">
+      <svg data-sound-icon="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+      <svg data-sound-icon="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/></svg>
     </button>
-    <button class="quick-setting" type="button" data-theme-toggle aria-label="切换至深色模式" title="切换至深色模式"><span class="quick-setting__theme" aria-hidden="true"></span></button>
+    <button class="quick-setting" type="button" data-theme-toggle aria-label="切换至深色模式" title="切换至深色模式"><svg data-theme-icon="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg data-theme-icon="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button>
   </div>
-  <button id="menu-toggle" class="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
     <span></span><span></span><span></span>
   </button>
   <div id="mobile-menu" class="mobile-menu" hidden>
@@ -225,9 +225,8 @@
 
     <section id="ss-view" class="ss-view container" aria-label="留言与短篇" hidden>
       <div class="ss-directory-sticky">
-        <button id="ss-directory-mobile-open" class="ss-directory-mobile-open" type="button" aria-expanded="false" aria-controls="ss-directory-drawer">
+        <button id="ss-directory-mobile-open" class="ss-directory-mobile-open" type="button" aria-label="打开文章目录" aria-expanded="false" aria-controls="ss-directory-drawer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
-          <span>目录</span>
         </button>
       </div>
       <div class="ss-layout">
@@ -368,7 +367,7 @@
         <div class="settings-preference">
           <h2>全站声音</h2>
           <label class="size-switch size-switch__control sound-switch">
-            <input id="sound-enabled" type="checkbox" role="switch" aria-label="全站声音" checked>
+            <input id="sound-enabled" type="checkbox" role="switch" aria-label="全站声音">
             <span class="size-switch__track" aria-hidden="true"><span></span></span>
           </label>
         </div>
@@ -450,11 +449,11 @@
 
   <button id="reverse-order" class="order-toggle" type="button" aria-pressed="false" aria-label="开启倒序查看" title="将当前图鉴列表倒序排列" disabled><span>逆</span></button>
   <div id="desktop-quick-settings" class="desktop-quick-settings" role="group" aria-label="快捷设置">
-    <button class="quick-setting" type="button" data-sound-toggle aria-pressed="true" aria-label="关闭全站声音" title="关闭全站声音">
-      <svg data-sound-icon="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
-      <svg data-sound-icon="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9l5 6M21 9l-5 6"/></svg>
+    <button class="quick-setting" type="button" data-sound-toggle aria-pressed="false" aria-label="开启全站声音并播放背景音乐" title="开启全站声音并播放背景音乐">
+      <svg data-sound-icon="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+      <svg data-sound-icon="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/></svg>
     </button>
-    <button class="quick-setting" type="button" data-theme-toggle aria-label="切换至深色模式" title="切换至深色模式"><span class="quick-setting__theme" aria-hidden="true"></span></button>
+    <button class="quick-setting" type="button" data-theme-toggle aria-label="切换至深色模式" title="切换至深色模式"><svg data-theme-icon="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg data-theme-icon="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button>
   </div>
   <button id="back-to-top" class="fab fab--up" type="button" aria-label="返回顶部" title="返回顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
   <button id="go-to-bottom" class="fab" type="button" aria-label="前往底部" title="前往底部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
