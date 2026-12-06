@@ -119,7 +119,7 @@ function renderFull(entry, readerMode = false) {
 
 function renderCardBody(entry, mode) {
   if (isLocked(entry)) {
-    return `<div class="ss-card__body ss-card__lock"><div>${lockIcon()}<h3>此内容已上锁</h3><p>${lockHash ? "输入阅读密码，查看完整日中对照。" : "阅读密码尚未配置，暂时无法解锁。"}</p><button class="btn btn--small" type="button" data-ss-unlock="${escapeHtml(entry.id)}"${lockHash ? "" : " disabled"}>输入阅读密码</button></div></div>`;
+    return `<div class="ss-card__body ss-card__lock"><div>${lockIcon()}<h3>此内容已锁定</h3><p>${lockHash ? "请联系站长获取密码" : "阅读密码尚未配置，暂时无法解锁。"}</p><button class="btn btn--small" type="button" data-ss-unlock="${escapeHtml(entry.id)}"${lockHash ? "" : " disabled"}>输入密码</button></div></div>`;
   }
   if (mode === "full") return `<div class="ss-card__body ss-card__body--full">${renderFull(entry)}</div>`;
   return `<div class="ss-card__body ss-card__body--paired"><div class="ss-card__scroll ss-pairs">${renderPairs(entry)}</div></div>`;
