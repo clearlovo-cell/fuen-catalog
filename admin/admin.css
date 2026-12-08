@@ -769,6 +769,8 @@ body.fuen-content-route #nc-root .fuen-native-content {
   box-sizing: border-box;
   width: 100%;
   max-width: 1228px;
+  min-height: calc(100vh - var(--fuen-header-height, 64px));
+  min-height: calc(100dvh - var(--fuen-header-height, 64px));
   margin: 0 auto;
   padding: 24px;
 }
@@ -866,13 +868,15 @@ body.fuen-content-route #nc-root .fuen-native-collection-header {
 body.fuen-content-route #nc-root .fuen-native-file-list {
   width: 100%;
   max-width: none;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
 }
 
 body.fuen-content-route #nc-root .fuen-native-file-card {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
-  margin-right: 0;
+  margin-inline: 0 !important;
   margin-bottom: 14px;
   border: 1px solid var(--fuen-card-border);
   border-radius: var(--fuen-card-radius);
@@ -1155,3 +1159,4 @@ body.fuen-content-route #nc-root .fuen-segment {
     gap: 4px;
   }
 }
+
