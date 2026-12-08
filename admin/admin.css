@@ -764,6 +764,154 @@ body.fuen-custom-route #nc-root main {
   border-top: 1px solid #edf0f2;
 }
 
+body.fuen-content-route #nc-root .fuen-native-content {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1228px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+body.fuen-content-route #nc-root .fuen-native-content > * {
+  min-width: 0;
+}
+
+body.fuen-content-route #nc-root .fuen-native-collections {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 260px;
+}
+
+body.fuen-content-route #nc-root .fuen-native-collection-main {
+  position: static;
+  float: none;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: calc(100% - 284px);
+  max-width: calc(100% - 284px);
+  min-width: 0;
+  margin-left: 284px;
+  padding-left: 0;
+}
+
+body.fuen-content-route #nc-root .fuen-native-collection-main > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+}
+
+body.fuen-content-route #nc-root .fuen-native-managed-frame {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.fuen-content-route #nc-root .fuen-native-managed-frame > label,
+body.fuen-content-route #nc-root .fuen-native-managed-frame > [class*="FieldLabel"],
+body.fuen-content-route #nc-root .fuen-native-managed-frame > [class*="ControlTopbar"],
+body.fuen-content-route #nc-root .fuen-native-managed-frame > [class*="NestedObjectLabel"] {
+  display: none;
+}
+
+body.fuen-content-route #nc-root .fuen-native-managed-frame .fuen-managed-editor {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.fuen-content-route #nc-root .fuen-native-object {
+  padding-top: 8px !important;
+}
+
+body.fuen-content-route #nc-root .fuen-native-object > [class*="TopBar"] {
+  display: none !important;
+}
+
+body.fuen-content-route #nc-root .fuen-native-object > div > [class*="ControlContainer"]:first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+body.fuen-content-route #nc-root .fuen-native-object [class*="ControlContainer"],
+body.fuen-content-route #nc-root .fuen-native-object [class*="ControlTopbar"] {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.fuen-content-route #nc-root .fuen-native-object [class*="FieldLabel"] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #4a5965 !important;
+}
+
+body.fuen-content-route #nc-root .fuen-native-collections,
+body.fuen-content-route #nc-root .fuen-native-collection-header {
+  box-sizing: border-box;
+  border: 1px solid var(--fuen-card-border);
+  border-radius: var(--fuen-card-radius);
+  background: #fff;
+  box-shadow: var(--fuen-card-shadow-soft);
+}
+
+body.fuen-content-route #nc-root .fuen-native-collection-header {
+  margin-bottom: 18px;
+  padding: 22px;
+}
+
+body.fuen-content-route #nc-root .fuen-native-file-list {
+  width: 100%;
+  max-width: none;
+}
+
+body.fuen-content-route #nc-root .fuen-native-file-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  margin-bottom: 14px;
+  border: 1px solid var(--fuen-card-border);
+  border-radius: var(--fuen-card-radius);
+  background: #fff;
+  box-shadow: var(--fuen-card-shadow-soft);
+}
+
+body.fuen-content-route #nc-root .fuen-editor-main-pane {
+  overflow: hidden;
+  border: 1px solid var(--fuen-card-border) !important;
+  border-radius: var(--fuen-card-radius) !important;
+  background: #fff;
+  box-shadow: var(--fuen-card-shadow-soft);
+}
+
+body.fuen-content-route #nc-root .fuen-managed-layout {
+  gap: 20px;
+}
+
+body.fuen-content-route #nc-root .fuen-managed-nav,
+body.fuen-content-route #nc-root .fuen-managed-editor {
+  border: 1px solid var(--fuen-card-border);
+  border-radius: var(--fuen-card-radius);
+  background: #fff;
+  box-shadow: var(--fuen-card-shadow-soft);
+}
+
+body.fuen-content-route #nc-root .fuen-managed-editor {
+  padding: 20px;
+}
+
+body.fuen-content-route #nc-root .fuen-field-group,
+body.fuen-content-route #nc-root .fuen-segment {
+  border: 1px solid var(--fuen-card-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(23 35 45 / 4%);
+}
+
 @media (max-width: 1200px) {
   .fuen-managed-layout {
     grid-template-columns: 140px minmax(0, 1fr);
@@ -781,12 +929,35 @@ body.fuen-custom-route #nc-root main {
   }
 
   #nc-root header nav {
+    display: flex !important;
+    align-items: center !important;
     gap: 0 !important;
+    width: 100% !important;
     max-width: 100%;
   }
 
-  #nc-root header nav a {
-    padding: 8px 6px !important;
+  #nc-root header nav > ul {
+    display: flex !important;
+    flex: 1 1 auto;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  #nc-root header nav li,
+  #nc-root header nav > button {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  #nc-root header nav a,
+  #nc-root header nav button {
+    width: 100%;
+    margin: 0 !important;
+    padding: 8px 4px !important;
+    justify-content: center;
     font-size: 12px !important;
   }
 
@@ -819,6 +990,41 @@ body.fuen-custom-route #nc-root main {
 
   .fuen-admin-panel-header {
     padding: 18px;
+  }
+
+  body.fuen-content-route #nc-root .fuen-native-content {
+    gap: 16px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  body.fuen-content-route #nc-root .fuen-native-collections {
+    position: static;
+    width: 100%;
+  }
+
+  body.fuen-content-route #nc-root .fuen-native-collection-main {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  body.fuen-content-route #nc-root .fuen-native-collections,
+  body.fuen-content-route #nc-root .fuen-native-collection-header,
+  body.fuen-content-route #nc-root .fuen-native-file-card,
+  body.fuen-content-route #nc-root .fuen-native-managed-frame,
+  body.fuen-content-route #nc-root .fuen-editor-main-pane,
+  body.fuen-content-route #nc-root .fuen-managed-nav,
+  body.fuen-content-route #nc-root .fuen-managed-editor {
+    border-radius: 12px;
+  }
+
+  body.fuen-content-route #nc-root .fuen-native-collection-header {
+    padding: 18px;
+  }
+
+  body.fuen-content-route #nc-root .fuen-managed-editor {
+    padding: 14px;
   }
 
   .fuen-dashboard-content {

@@ -663,7 +663,37 @@
     });
   }
 
+  function markContentPage() {
+    const contentRoute = window.location.hash.startsWith("#/collections/");
+    document.body.classList.toggle("fuen-content-route", contentRoute);
+    if (!contentRoute) return;
+    const root = document.getElementById("nc-root");
+    if (!root) return;
+    const main = root.querySelector("main");
+    main?.classList.remove("fuen-native-content");
+    main?.parentElement?.classList.toggle("fuen-native-content", !window.location.hash.includes("/entries/"));
+    const collectionName = window.location.hash.match(/^#\/collections\/([^/]+)/)?.[1];
+    const collectionLink = [...root.querySelectorAll("a[href^='#/collections/']")].find(link => link.getAttribute("href") === `#/collections/${collectionName}`);
+    let sidebar = collectionLink?.closest("li")?.parentElement;
+    while (sidebar && sidebar !== root && !(sidebar.querySelector("input") && sidebar.querySelector("h1, h2"))) sidebar = sidebar.parentElement;
+    if (sidebar && sidebar !== root) {
+      sidebar.classList.add("fuen-native-collections");
+      sidebar.nextElementSibling?.classList.add("fuen-native-collection-main");
+    }
+    const title = [...root.querySelectorAll("main h1, main h2")].find(heading =>
+      !sidebar?.contains(heading) && heading.textContent.trim() === collectionLink?.textContent.trim()
+    );
+    title?.parentElement?.parentElement?.classList.add("fuen-native-collection-header");
+    root.querySelectorAll("a[href*='/entries/']").forEach(link => {
+      const card = link.closest("li") || link;
+      card.classList.add("fuen-native-file-card");
+      card.parentElement?.classList.add("fuen-native-file-list");
+    });
+    root.querySelectorAll(".fuen-managed-list").forEach(list => list.parentElement?.classList.add("fuen-native-managed-frame"));
+  }
+
   function syncCustomRoute() {
+    markContentPage();
     const hash = window.location.hash;
     if (hash !== "#/dashboard" && hash !== "#/global-search") {
       closeOverlays();
@@ -719,6 +749,7 @@
 
   function initializeShortcuts() {
     const initializeNavigation = () => {
+      markContentPage();
       if (!ensureTopNavigation()) return;
       if (dashboardOnLogin) {
         dashboardOnLogin = false;

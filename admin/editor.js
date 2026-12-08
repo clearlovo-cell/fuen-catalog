@@ -1,6 +1,6 @@
 (() => {
   const Admin = window.FuenAdmin;
-  const ListControl = CMS.getWidget("list").control;
+  const ObjectControl = CMS.getWidget("object").control;
   const listPreview = CMS.getWidget("list").preview;
   const goodsGroups = [
     { name: "basic", label: "基本信息", fields: ["name", "series", "type", "image"], open: true },
@@ -131,22 +131,18 @@
   function renderNativeGroup(component, item, index, group, fields) {
     const selectedFields = fields.filter(field => group.fields.includes(field.get("name")));
     if (!selectedFields.size) return null;
-    const singleItemField = component.props.field
-      .set("fields", selectedFields)
-      .set("allow_add", false)
-      .set("allow_remove", false)
-      .set("allow_reorder", false)
-      .set("collapsed", false);
-    const control = h(ListControl, {
+    const singleItemField = component.props.field.set("fields", selectedFields);
+    const control = h(ObjectControl, {
       ...component.props,
       key: `${group.name}-${index}`,
-      value: listValue(component).slice(index, index + 1),
+      value: listValue(component).get(index),
       field: singleItemField,
       forID: `${component.props.forID}.${index}.${group.name}`,
       classNameWrapper: "fuen-native-object",
-      onChange: changed => {
-        const changedItem = changed?.get ? changed.get(0) : changed?.[0];
-        if (!changedItem) return;
+      forList: true,
+      collapsed: false,
+      onChangeObject: (changedField, newValue) => {
+        const changedItem = listValue(component).get(index).set(changedField.get("name"), newValue);
         component.props.onChange(listValue(component).set(index, changedItem));
         Admin.setDirty(true);
         if (Admin.types[managerType(component)]) Admin.rememberEdit(managerType(component), changedItem.toJS(), index);
