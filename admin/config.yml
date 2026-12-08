@@ -81,7 +81,8 @@ collections:
           - name: entries
             label: 文章列表
             label_singular: 文章
-            widget: list
+            widget: managed_list
+            manager: ss
             summary: "{{fields.title}}"
             fields:
               - { name: title, label: 文章标题, widget: string }
@@ -93,7 +94,9 @@ collections:
               - name: segments
                 label: 对译段落
                 label_singular: 段落
-                widget: list
+                widget: managed_list
+                manager: segments
+                collapsed: true
                 summary: "{{fields.ja}}"
                 fields:
                   - { name: ja, label: 日文原文, widget: text }
@@ -110,7 +113,8 @@ collections:
           - name: entries
             label: 更新记录
             label_singular: 记录
-            widget: list
+            widget: managed_list
+            manager: news
             add_to_top: true
             summary: "{{fields.date}} {{fields.title}}"
             fields:
@@ -129,7 +133,8 @@ collections:
         fields:
           - name: series
             label: 系列
-            widget: list
+            widget: managed_list
+            manager: series
             fields:
               - { name: name, label: 系列名, widget: string }
               - { name: slug, label: URL 标识, widget: string, hint: "仅使用小写英文、数字与连字符，例如 formula、chibi。" }
@@ -150,8 +155,10 @@ collections:
         fields:
           - name: goods
             label: 谷子
-            widget: list
+            widget: managed_list
+            manager: goods
             add_to_top: true
+            summary: "{{fields.name}} | {{fields.series}} | {{fields.type}} | {{fields.year}}"
             fields:
               - { name: name, label: 制品名称, widget: string }
               - { name: id, label: 唯一 ID, widget: uuid }
