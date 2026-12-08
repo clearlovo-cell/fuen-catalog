@@ -132,18 +132,24 @@ body.fuen-custom-route #nc-root main {
 }
 
 .fuen-search-filters {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
   padding: 0 26px 20px;
 }
 
 .fuen-search-filter {
   display: flex;
-  align-items: center;
-  gap: 5px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
   color: #4a5965;
   font-size: 12px;
+}
+
+.fuen-search-filter select {
+  width: 100%;
 }
 
 .fuen-search-filter select,
@@ -263,15 +269,27 @@ body.fuen-custom-route #nc-root main {
   gap: 12px;
 }
 
+.fuen-dashboard-quick {
+  display: flex;
+  flex-direction: column;
+}
+
 .fuen-dashboard-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
+.fuen-dashboard-quick .fuen-dashboard-actions {
+  flex: 1;
+  align-items: center;
+  align-content: center;
+}
+
 .fuen-dashboard-actions .fuen-admin-button {
-  min-height: 38px;
-  padding: 8px 16px;
+  flex: 1 1 112px;
+  min-height: 42px;
+  padding: 9px 16px;
   border-color: #365f7d;
   border-radius: 8px;
   background: #365f7d;
@@ -345,15 +363,8 @@ body.fuen-custom-route #nc-root main {
   min-width: 0;
 }
 
-.fuen-dashboard-record-title,
-.fuen-dashboard-record-detail {
+.fuen-dashboard-record-title {
   overflow-wrap: anywhere;
-}
-
-.fuen-dashboard-record-detail {
-  color: #667580;
-  font-size: 12px;
-  line-height: 1.6;
 }
 
 .fuen-dashboard-record-tags {
@@ -413,12 +424,67 @@ body.fuen-custom-route #nc-root main {
   flex: 0 0 auto;
 }
 
+.fuen-dashboard-problems {
+  display: flex;
+  flex-direction: column;
+  height: 430px;
+}
+
+.fuen-dashboard-problem-filters {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  margin: -4px 0 12px;
+  padding: 2px 0 6px;
+  overflow-x: auto;
+}
+
+.fuen-problem-filter {
+  flex: 0 0 auto;
+  min-height: 28px;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  border: 1px solid #dce5eb;
+  border-radius: 999px;
+  background: #f7f9fa;
+  color: #51778f;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.fuen-problem-filter:hover,
+.fuen-problem-filter:focus-visible {
+  border-color: #365f7d;
+  outline: 2px solid rgb(54 95 125 / 16%);
+}
+
+.fuen-problem-filter.is-active {
+  border-color: #365f7d;
+  background: #365f7d;
+  color: #fff;
+}
+
 .fuen-dashboard-problems .fuen-dashboard-updated {
-  margin: -4px 0 8px;
+  flex: 0 0 auto;
+  margin: 0 0 8px;
+}
+
+.fuen-dashboard-problem-list {
+  flex: 1;
+  min-height: 0;
+  padding-right: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .fuen-dashboard-problems .fuen-dashboard-record {
+  align-items: flex-start;
   padding-block: 13px;
+}
+
+.fuen-dashboard-problems .fuen-dashboard-record-tags {
+  flex: 0 1 65%;
 }
 
 .fuen-managed-list {
@@ -773,7 +839,9 @@ body.fuen-custom-route #nc-root main {
   }
 
   .fuen-dashboard-problems .fuen-dashboard-record-tags {
+    flex: 0 0 auto;
     justify-content: flex-start;
+    width: 100%;
   }
 
   .fuen-search-result {
@@ -855,17 +923,8 @@ body.fuen-custom-route #nc-root main {
   }
 
   .fuen-search-filters {
-    padding: 0 16px 12px;
-  }
-
-  .fuen-search-filter {
-    flex: 1 1 130px;
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .fuen-search-filter select {
-    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 16px 16px;
   }
 
   .fuen-search-results,

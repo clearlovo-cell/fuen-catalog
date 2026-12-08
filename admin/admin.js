@@ -484,16 +484,29 @@
     const incomplete = dashboardSection("待完善内容提示");
     incomplete.classList.add("fuen-dashboard-problems");
     const problems = contentProblems(data);
-    incomplete.append(element("p", "fuen-dashboard-updated", `共 ${problems.length} 项待完善（包含选填资料）`));
-    problems.forEach(problem => {
-      const record = dashboardRecord({
-        ...problem,
-        detail: `待补 ${problem.missing.join("、")}`,
-        status: "待完善"
+    const problemFields = [...new Set(problems.flatMap(problem => problem.missing))];
+    if (problemFilter !== "all" && !problemFields.includes(problemFilter)) problemFilter = "all";
+    const filterRow = element("div", "fuen-dashboard-problem-filters");
+    filterRow.setAttribute("aria-label", "按待补内容筛选");
+    for (const field of ["all", ...problemFields]) {
+      const filter = element("button", `fuen-problem-filter${problemFilter === field ? " is-active" : ""}`, field === "all" ? "全部" : field);
+      filter.type = "button";
+      filter.setAttribute("aria-pressed", String(problemFilter === field));
+      filter.addEventListener("click", () => {
+        problemFilter = field;
+        renderDashboard(data);
       });
-      incomplete.append(record);
-    });
-    if (!problems.length) incomplete.append(element("p", "fuen-admin-empty", "当前检查项均已完善。"));
+      filterRow.append(filter);
+    }
+    incomplete.append(filterRow);
+    const visibleProblems = problemFilter === "all" ? problems : problems.filter(problem => problem.missing.includes(problemFilter));
+    const summary = `共 ${problems.length} 项待完善（包含选填资料）${problemFilter === "all" ? "" : ` · 当前显示 ${visibleProblems.length} 项`}`;
+    incomplete.append(element("p", "fuen-dashboard-updated", summary));
+    const problemList = element("div", "fuen-dashboard-problem-list");
+    visibleProblems.forEach(problem => problemList.append(dashboardRecord({ ...problem, tags: problem.missing })));
+    if (!problems.length) problemList.append(element("p", "fuen-admin-empty", "当前检查项均已完善。"));
+    else if (!visibleProblems.length) problemList.append(element("p", "fuen-admin-empty", "没有符合当前筛选的内容。"));
+    incomplete.append(problemList);
 
     content.append(counts, quick, recent, favorites, incomplete);
   }
@@ -503,9 +516,8 @@
     row.type = "button";
     const content = element("span", "fuen-dashboard-record-content");
     content.append(element("span", "fuen-dashboard-record-title", record.title));
-    if (record.detail) content.append(element("span", "fuen-dashboard-record-detail", record.detail));
     const tags = element("span", "fuen-dashboard-record-tags");
-    if (record.status) tags.append(element("small", "fuen-status-tag", record.status));
+    (record.tags || []).forEach(tag => tags.append(element("small", "fuen-status-tag", tag)));
     tags.append(element("small", "fuen-status-tag", types[record.type]?.label || record.type));
     row.append(content, tags);
     row.addEventListener("click", () => navigate({ type: record.type, id: record.id, index: record.index, action: "select" }));
