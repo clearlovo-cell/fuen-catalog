@@ -257,6 +257,21 @@
     });
   }
 
+  function reorderItem(component, source, destination) {
+    const items = listValue(component);
+    if (!Number.isInteger(source) || source === destination || source < 0 || destination < 0 || source >= items.size || destination >= items.size) return;
+    const item = items.get(source);
+    const next = items.delete(source).insert(destination, item);
+    component.props.onChange(next);
+    Admin.setDirty(true);
+    component.setState({ selectedIndex: destination, currentIndex: destination, draggedIndex: null, dragOverIndex: null }, () => {
+      savePosition(component, destination);
+      activate(component, destination);
+    });
+    const type = managerType(component);
+    if (Admin.types[type]) Admin.rememberEdit(type, item.toJS(), destination);
+  }
+
   function handleNavigation(component, detail) {
     if (managerType(component) === "segments" || detail.type !== managerType(component)) return;
     if (detail.action === "add") {
@@ -295,8 +310,6 @@
       if (type === "goods") {
         if (component.state.series !== "all" && item.series !== component.state.series) return false;
         if (component.state.kind !== "all" && item.type !== component.state.kind) return false;
-        if (component.state.year !== "all" && String(item.year || "") !== component.state.year) return false;
-        if (component.state.status !== "all" && item.status !== component.state.status) return false;
       }
       if (type === "ss" && component.state.locked !== "all" && String(Boolean(item.locked)) !== component.state.locked) return false;
       return true;
@@ -314,9 +327,7 @@
     if (type === "goods") {
       const filters = [
         ["series", "全部系列", [...new Set(items.map(item => item.series).filter(Boolean))]],
-        ["kind", "全部类型", [...new Set(items.map(item => item.type).filter(Boolean))]],
-        ["year", "全部年份", [...new Set(items.map(item => item.year).filter(Boolean))].sort((a, b) => b - a)],
-        ["status", "全部状态", [...new Set(items.map(item => item.status).filter(Boolean))]]
+        ["kind", "全部类型", [...new Set(items.map(item => item.type).filter(Boolean))]]
       ];
       filters.forEach(([key, label, options]) => children.push(h("select", {
         key,
@@ -331,12 +342,32 @@
       onChange: event => component.setState({ locked: event.target.value })
     }, h("option", { value: "all" }, "全部文章"), h("option", { value: "false" }, "公开"), h("option", { value: "true" }, "需要密码")));
     children.push(h("div", { key: "count", className: "fuen-managed-count" }, `${matches.length} / ${items.length} 项`));
-    const list = matches.length ? matches.map(({ item, index }) => h("button", {
-      type: "button",
+    const list = matches.length ? matches.map(({ item, index }) => h("div", {
       key: Admin.entryKey(type, item, index),
+      className: `fuen-managed-item-row${component.state.draggedIndex === index ? " is-dragging" : ""}${component.state.dragOverIndex === index ? " is-drag-over" : ""}`,
+      draggable: true,
+      onDragStart: event => {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", String(index));
+        component.setState({ draggedIndex: index });
+      },
+      onDragOver: event => {
+        if (component.state.draggedIndex === null) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        if (component.state.dragOverIndex !== index) component.setState({ dragOverIndex: index });
+      },
+      onDrop: event => {
+        event.preventDefault();
+        const source = component.state.draggedIndex ?? Number(event.dataTransfer.getData("text/plain"));
+        reorderItem(component, source, index);
+      },
+      onDragEnd: () => component.setState({ draggedIndex: null, dragOverIndex: null })
+    }, h("span", { className: "fuen-drag-handle", title: "拖动调整顺序", "aria-hidden": "true" }, "⋮⋮"), h("button", {
+      type: "button",
       className: `fuen-managed-item${index === component.state.selectedIndex ? " is-active" : ""}`,
       onClick: () => changeSelection(component, index)
-    }, h("span", { className: "fuen-managed-item-title" }, Admin.types[type].title(item)), h("span", { className: "fuen-managed-item-meta" }, itemMeta(component, item).join(" · ")))) : [h("p", { className: "fuen-admin-empty" }, "没有匹配条目。")];
+    }, h("span", { className: "fuen-managed-item-title" }, Admin.types[type].title(item)), h("span", { className: "fuen-managed-item-meta" }, itemMeta(component, item).join(" · "))))) : [h("p", { className: "fuen-admin-empty" }, "没有匹配条目。")];
     children.push(h("div", { key: "items", className: "fuen-managed-items" }, list));
     return h("aside", { className: "fuen-managed-nav" }, children);
   }
@@ -440,9 +471,9 @@
         query: "",
         series: "all",
         kind: "all",
-        year: "all",
-        status: "all",
         locked: "all",
+        draggedIndex: null,
+        dragOverIndex: null,
         seriesNames: {}
       };
     },

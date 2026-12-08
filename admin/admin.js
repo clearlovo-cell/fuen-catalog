@@ -1,6 +1,5 @@
 (() => {
   const STORAGE_KEY = "fuen-atlas-admin:v1";
-  const SITE_URL = "https://fuenatlas.cn";
   const types = {
     goods: {
       label: "谷子",
@@ -58,18 +57,16 @@
 
   let localState = readState();
   let contentPromise;
-  let searchDialog;
-  let dashboardDialog;
+  let searchPage;
+  let dashboardPage;
   let searchInput;
   let searchResults;
   let searchFilters;
   let searchState = { query: "", type: "all", series: "all", kind: "all", year: "all", status: "all", locked: "all" };
-  let lastFocus;
   let dirty = false;
-  let saveBar;
-  let saveStatus;
   let previewFollow = true;
   let previewDevice = "desktop";
+  let dashboardOnLogin = !window.location.hash || window.location.hash === "#/";
 
   const normalize = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().trim();
   const entryKey = (type, item, index) => `${type}:${types[type].id(item) || `index-${index}`}`;
@@ -147,6 +144,23 @@
 
   function rememberView(type, item, index) {
     remember("recentViews", type, item, index);
+  }
+
+  function removeRecentRecord(listName, record) {
+    localState[listName] = (localState[listName] || []).filter(entry => !(entry.at === record.at && entry.type === record.type));
+    persist();
+  }
+
+  function recentRecordRow(record, listName, onDelete) {
+    const wrapper = element("div", "fuen-recent-row");
+    wrapper.append(dashboardRecord(record));
+    const remove = button("删除记录", () => {
+      removeRecentRecord(listName, record);
+      onDelete();
+    }, "fuen-admin-button-quiet");
+    remove.title = "仅删除此条记录，不删除对应内容";
+    wrapper.append(remove);
+    return wrapper;
   }
 
   function navigate(detail) {
@@ -260,11 +274,8 @@
         if (!records.length) continue;
         searchResults.append(element("h3", "fuen-search-group", group));
         records.forEach(record => {
-          const row = element("button", "fuen-search-result");
-          row.type = "button";
-          row.append(element("span", "fuen-search-result-title", record.title), element("span", "fuen-search-result-meta", types[record.type]?.label || record.type));
-          row.addEventListener("click", () => navigate({ type: record.type, id: record.id, index: record.index, action: "select" }));
-          searchResults.append(row);
+          const listName = group === "最近编辑" ? "recentEdits" : "recentViews";
+          searchResults.append(recentRecordRow(record, listName, () => renderSearchResults(entries)));
         });
       }
       return;
@@ -328,43 +339,41 @@
     searchFilters.append(selectFilter("阅读锁", "locked", ["true", "false"], entries, { true: "需要密码", false: "公开" }));
   }
 
-  function makeDialog(className, titleText) {
-    const backdrop = element("div", `fuen-admin-overlay ${className}`.trim());
-    backdrop.hidden = true;
-    backdrop.setAttribute("role", "dialog");
-    backdrop.setAttribute("aria-modal", "true");
+  function makePage(className, titleText) {
+    const page = element("main", `fuen-admin-page ${className}`.trim());
+    page.hidden = true;
     const panel = element("section", "fuen-admin-panel");
     const header = element("header", "fuen-admin-panel-header");
     header.append(element("h2", "", titleText));
-    header.append(button("关闭", closeOverlays, "fuen-admin-button-quiet"));
     panel.append(header);
-    backdrop.append(panel);
-    backdrop.addEventListener("click", event => {
-      if (event.target === backdrop) closeOverlays();
-    });
-    document.body.append(backdrop);
-    return { backdrop, panel };
+    page.append(panel);
+    document.body.append(page);
+    return { page, panel };
   }
 
   function openSearch() {
-    if (!searchDialog) {
-      const dialog = makeDialog("fuen-search-dialog", "全局内容搜索");
-      searchDialog = dialog.backdrop;
+    if (window.location.hash !== "#/global-search") {
+      window.location.hash = "#/global-search";
+      return;
+    }
+    if (!searchPage) {
+      const customPage = makePage("fuen-search-page", "全局搜索");
+      searchPage = customPage.page;
       searchInput = element("input", "fuen-search-input");
       searchInput.type = "search";
       searchInput.placeholder = "搜索标题、制品名、ID、系列、来源……";
       searchInput.setAttribute("aria-label", "搜索内容");
       searchFilters = element("div", "fuen-search-filters");
       searchResults = element("div", "fuen-search-results");
-      dialog.panel.append(searchInput, searchFilters, searchResults);
+      customPage.panel.append(searchInput, searchFilters, searchResults);
       searchInput.addEventListener("input", () => {
         searchState.query = searchInput.value;
         loadContent().then(data => renderSearchResults(flattenContent(data))).catch(showSearchError);
       });
     }
-    lastFocus = document.activeElement;
-    dashboardDialog && (dashboardDialog.hidden = true);
-    searchDialog.hidden = false;
+    dashboardPage && (dashboardPage.hidden = true);
+    searchPage.hidden = false;
+    document.body.classList.add("fuen-custom-route");
     searchInput.focus();
     loadContent().then(data => {
       const entries = flattenContent(data);
@@ -380,13 +389,14 @@
   function contentProblems(data) {
     const problems = [];
     const seen = new Set();
+    const isMissing = value => value === undefined || value === null || value === "" || (Array.isArray(value) && !value.length);
     const seriesSlugs = new Set((data.series || []).map(item => item.slug));
     for (const [type, items] of Object.entries(data)) {
       items.forEach((item, index) => {
         const missing = [];
         if (type === "goods") {
-          for (const [field, label] of [["name", "名称"], ["series", "系列"], ["type", "类型"], ["year", "年份"], ["image", "图片"]]) {
-            if (item[field] === undefined || item[field] === null || item[field] === "") missing.push(label);
+          for (const [field, label] of [["name", "名称"], ["id", "唯一 ID"], ["series", "系列"], ["type", "类型"], ["platforms", "发售平台"], ["event", "event"], ["year", "发售年份"], ["date", "具体发售日"], ["price", "日元定价"], ["status", "当前状态"], ["release_type", "发售性质"], ["size", "尺寸"], ["material", "材质"], ["image", "制品图片"]]) {
+            if (isMissing(item[field])) missing.push(label);
           }
           if (item.series && !seriesSlugs.has(item.series)) missing.push("有效系列");
           if (item.id) {
@@ -420,7 +430,7 @@
   }
 
   function renderDashboard(data) {
-    const content = dashboardDialog.querySelector(".fuen-dashboard-content");
+    const content = dashboardPage.querySelector(".fuen-dashboard-content");
     content.replaceChildren();
     const counts = dashboardSection("内容数量概览");
     const countGrid = element("div", "fuen-dashboard-grid");
@@ -436,7 +446,7 @@
 
     const recent = dashboardSection("最近编辑的内容");
     if (localState.recentEdits.length) {
-      localState.recentEdits.slice(0, 8).forEach(record => recent.append(dashboardRecord(record)));
+      localState.recentEdits.slice(0, 8).forEach(record => recent.append(recentRecordRow(record, "recentEdits", () => renderDashboard(data))));
     } else recent.append(element("p", "fuen-admin-empty", "尚无编辑记录。"));
 
     const favorites = dashboardSection("常用条目收藏");
@@ -459,10 +469,11 @@
     } else favorites.append(element("p", "fuen-admin-empty", "在条目编辑栏点击“收藏”后，会在这里显示。"));
 
     const incomplete = dashboardSection("待完善内容提示");
+    incomplete.classList.add("fuen-dashboard-problems");
     const problems = contentProblems(data);
-    incomplete.append(element("p", "fuen-dashboard-updated", `共 ${problems.length} 项待完善`));
-    problems.slice(0, 20).forEach(problem => {
-      const record = dashboardRecord({ ...problem, title: `${problem.title}：缺少${problem.missing.join("、")}` });
+    incomplete.append(element("p", "fuen-dashboard-updated", `共 ${problems.length} 项待完善（包含选填资料）`));
+    problems.forEach(problem => {
+      const record = dashboardRecord({ ...problem, title: `${problem.title}：待补 ${problem.missing.join("、")}` });
       incomplete.append(record);
     });
     if (!problems.length) incomplete.append(element("p", "fuen-admin-empty", "当前检查项均已完善。"));
@@ -483,35 +494,31 @@
   }
 
   function openDashboard() {
-    if (!dashboardDialog) {
-      const dialog = makeDialog("fuen-dashboard-dialog", "内容仪表盘");
-      dashboardDialog = dialog.backdrop;
-      dialog.panel.append(element("div", "fuen-dashboard-content"));
+    if (window.location.hash !== "#/dashboard") {
+      window.location.hash = "#/dashboard";
+      return;
     }
-    lastFocus = document.activeElement;
-    searchDialog && (searchDialog.hidden = true);
-    dashboardDialog.hidden = false;
-    const content = dashboardDialog.querySelector(".fuen-dashboard-content");
+    if (!dashboardPage) {
+      const customPage = makePage("fuen-dashboard-page", "仪表盘");
+      dashboardPage = customPage.page;
+      customPage.panel.append(element("div", "fuen-dashboard-content"));
+    }
+    searchPage && (searchPage.hidden = true);
+    dashboardPage.hidden = false;
+    document.body.classList.add("fuen-custom-route");
+    const content = dashboardPage.querySelector(".fuen-dashboard-content");
     content.replaceChildren(element("p", "fuen-admin-empty", "正在读取内容……"));
     loadContent().then(renderDashboard).catch(error => content.replaceChildren(element("p", "fuen-admin-error", error.message)));
   }
 
   function closeOverlays() {
-    if (searchDialog) searchDialog.hidden = true;
-    if (dashboardDialog) dashboardDialog.hidden = true;
-    if (lastFocus?.isConnected) lastFocus.focus();
-  }
-
-  function setSaveStatus(state, label) {
-    if (!saveStatus) return;
-    saveStatus.dataset.state = state;
-    saveStatus.textContent = label;
+    if (searchPage) searchPage.hidden = true;
+    if (dashboardPage) dashboardPage.hidden = true;
+    document.body.classList.remove("fuen-custom-route");
   }
 
   function setDirty(value) {
     dirty = value;
-    if (value) setSaveStatus("dirty", "未保存");
-    else setSaveStatus("saved", "已保存");
   }
 
   function setPublish(state, label) {
@@ -519,60 +526,15 @@
     persist();
   }
 
-  function nativeSaveButton() {
-    return [...document.querySelectorAll("button, [role='button'], a")].find(buttonNode => {
-      if (buttonNode.closest(".fuen-save-bar, .fuen-admin-overlay, .fuen-preview-controls")) return false;
-      const text = normalize(`${buttonNode.getAttribute("aria-label") || ""} ${buttonNode.textContent}`).replace(/\s+/g, "");
-      return /save|保存|publish|发布/.test(text) && !/已发布|查看发布|published/.test(text) && !buttonNode.disabled;
-    });
-  }
-
-  function requestSave() {
-    const nativeButton = nativeSaveButton();
-    if (!nativeButton) {
-      setSaveStatus("error", "未找到可用保存按钮");
-      return;
-    }
-    setSaveStatus("saving", "保存中");
-    setPublish("saving", "保存与发布中");
-    setTimeout(() => {
-      nativeButton.click();
-      setTimeout(() => {
-        const immediate = [...document.querySelectorAll("button, [role='menuitem'], a")].find(node => {
-          if (node.closest(".fuen-save-bar")) return false;
-          const text = normalize(node.textContent).replace(/\s+/g, "");
-          return /^(立即发布|publishnow)$/i.test(text);
-        });
-        if (immediate) immediate.click();
-      }, 0);
-    }, 0);
-  }
-
-  function updateSaveBar() {
-    if (!saveBar) return;
-    saveBar.hidden = !window.location.hash.includes("/entries/");
-  }
-
-  function initializeSaveBar() {
-    saveBar = element("div", "fuen-save-bar");
-    saveStatus = element("span", "fuen-save-status", "已载入");
-    const save = button("保存", requestSave, "fuen-save-button");
-    const view = element("a", "fuen-admin-button fuen-admin-button-quiet", "查看前台页面");
-    view.href = SITE_URL;
-    view.target = "_blank";
-    view.rel = "noopener noreferrer";
-    saveBar.append(saveStatus, save, view);
-    document.body.append(saveBar);
-    updateSaveBar();
-    setSaveStatus("saved", "已保存");
+  function initializeEditorStatus() {
     document.addEventListener("input", event => {
-      if (window.location.hash.includes("/entries/") && !event.target.closest(".fuen-admin-overlay") && !event.target.closest(".fuen-managed-nav")) {
+      if (window.location.hash.includes("/entries/") && !event.target.closest(".fuen-admin-page") && !event.target.closest(".fuen-managed-nav")) {
         setDirty(true);
         if (window.FuenAdmin.activePosition) rememberEdit(...window.FuenAdmin.activePosition);
       }
     });
     document.addEventListener("change", event => {
-      if (window.location.hash.includes("/entries/") && !event.target.closest(".fuen-admin-overlay")) setDirty(true);
+      if (window.location.hash.includes("/entries/") && !event.target.closest(".fuen-admin-page")) setDirty(true);
     });
     window.addEventListener("beforeunload", event => {
       if (!dirty) return;
@@ -582,17 +544,14 @@
     const observer = new MutationObserver(records => {
       if (!dirty && localState.publish?.state !== "saving") return;
       const text = records.flatMap(record => [...record.addedNodes]).map(node => node.textContent || "").join(" ");
-      if (/failed to persist|save failed|保存失败|发布失败|validation|correct.*field|检查.*字段|修正.*字段|必填/i.test(text)) {
-        setSaveStatus("error", "发布失败，编辑内容仍保留");
-        setPublish("error", "发布失败");
-      }
+      if (/failed to persist|save failed|保存失败|发布失败|validation|correct.*field|检查.*字段|修正.*字段|必填/i.test(text)) setPublish("error", "发布失败");
     });
     observer.observe(document.body, { childList: true, subtree: true });
     let stateTimer;
     const stateObserver = new MutationObserver(() => {
       clearTimeout(stateTimer);
       stateTimer = setTimeout(() => {
-        if (!window.location.hash.includes("/entries/") || saveStatus?.dataset.state === "error") return;
+        if (!window.location.hash.includes("/entries/")) return;
         const text = document.body.textContent || "";
         if (/含未保存的修改|Unsaved changes/i.test(text)) setDirty(true);
         else if (/修改已保存|Changes saved/i.test(text) && localState.publish?.state !== "saving") setDirty(false);
@@ -624,13 +583,25 @@
     }, "fuen-admin-button-quiet");
     controls.append(follow, device);
     document.body.append(controls);
+    const markEditorPanes = () => {
+      const frame = document.getElementById("preview-pane");
+      const previewContainer = frame?.parentElement;
+      const split = previewContainer?.parentElement;
+      if (!frame || !previewContainer || !split) return;
+      previewContainer.classList.add("fuen-preview-pane-container");
+      split.classList.add("fuen-editor-split");
+      [...split.children].forEach(child => {
+        if (child !== previewContainer) child.classList.add("fuen-editor-main-pane");
+      });
+    };
+    markEditorPanes();
+    const paneObserver = new MutationObserver(markEditorPanes);
+    paneObserver.observe(document.body, { childList: true, subtree: true });
     const update = () => {
       const editing = window.location.hash.includes("/entries/");
       controls.hidden = !editing;
-      updateSaveBar();
       if (!editing && localState.publish?.state === "saving") {
         dirty = false;
-        setSaveStatus("saved", "已保存并发布");
         setPublish("success", "保存与发布成功");
         contentPromise = undefined;
       }
@@ -652,17 +623,68 @@
     }, true);
   }
 
+  function updateTopNavActive() {
+    document.querySelectorAll(".fuen-top-nav-link").forEach(link => {
+      const active = link.getAttribute("href") === window.location.hash;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function syncCustomRoute() {
+    const hash = window.location.hash;
+    if (hash !== "#/dashboard" && hash !== "#/global-search") {
+      closeOverlays();
+      updateTopNavActive();
+      if (hash && hash !== "#/" || !document.querySelector(".fuen-top-nav-link")) return;
+      window.location.hash = "#/dashboard";
+      return;
+    }
+    if (!document.querySelector(".fuen-top-nav-link")) return;
+    if (hash === "#/dashboard") openDashboard();
+    else openSearch();
+    updateTopNavActive();
+  }
+
+  function ensureTopNavigation() {
+    const content = [...document.querySelectorAll("a")].find(link => normalize(link.textContent) === "内容" && !link.classList.contains("fuen-top-nav-link"));
+    if (!content) return false;
+    const header = content.closest("header");
+    if (header) document.documentElement.style.setProperty("--fuen-header-height", `${header.getBoundingClientRect().height}px`);
+    if (document.querySelector(".fuen-top-nav-link")) return false;
+    const contentItem = content.closest("li") || content;
+    const makeLink = (label, hash) => {
+      const link = element("a", `${content.className} fuen-top-nav-link`, label);
+      link.href = hash;
+      link.dataset.route = hash;
+      if (contentItem.tagName !== "LI") return link;
+      const item = element("li", contentItem.className);
+      item.append(link);
+      return item;
+    };
+    contentItem.parentNode.insertBefore(makeLink("仪表盘", "#/dashboard"), contentItem);
+    contentItem.parentNode.insertBefore(makeLink("全局搜索", "#/global-search"), contentItem);
+    return true;
+  }
+
   function initializeShortcuts() {
-    const dock = element("nav", "fuen-admin-shortcuts");
-    dock.setAttribute("aria-label", "后台快捷工具");
-    dock.append(button("内容仪表盘", openDashboard), button("全局搜索", openSearch));
-    document.body.append(dock);
+    const initializeNavigation = () => {
+      if (!ensureTopNavigation()) return;
+      if (dashboardOnLogin) {
+        dashboardOnLogin = false;
+        window.location.hash = "#/dashboard";
+      } else syncCustomRoute();
+    };
+    initializeNavigation();
+    const observer = new MutationObserver(initializeNavigation);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("hashchange", syncCustomRoute);
     document.addEventListener("keydown", event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLocaleLowerCase() === "k") {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLocaleLowerCase() === "k" && document.querySelector(".fuen-top-nav-link")) {
         event.preventDefault();
         openSearch();
       }
-      if (event.key === "Escape" && (searchDialog && !searchDialog.hidden || dashboardDialog && !dashboardDialog.hidden)) closeOverlays();
     });
   }
 
@@ -676,7 +698,6 @@
     syncPreview,
     setDirty,
     setPublish,
-    setSaveStatus,
     getState: () => localState,
     updateState: updater => {
       updater(localState);
@@ -697,7 +718,6 @@
     CMS.registerEventListener({
       name,
       handler: ({ entry }) => {
-        setSaveStatus("saving", "保存中");
         setPublish("saving", "保存与发布中");
         return entry;
       }
@@ -709,7 +729,6 @@
       name,
       handler: ({ entry }) => {
         setDirty(false);
-        setSaveStatus("saved", "已保存并发布");
         setPublish("success", "保存与发布成功");
         contentPromise = undefined;
         return entry;
@@ -718,6 +737,6 @@
   }
 
   initializeShortcuts();
-  initializeSaveBar();
+  initializeEditorStatus();
   initializePreviewControls();
 })();
