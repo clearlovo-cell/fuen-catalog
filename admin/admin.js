@@ -63,6 +63,7 @@
   let searchResults;
   let searchFilters;
   let searchState = { query: "", type: "all", series: "all", kind: "all", year: "all", status: "all", locked: "all" };
+  let problemFilter = "all";
   let dirty = false;
   let previewFollow = true;
   let previewDevice = "desktop";
@@ -438,12 +439,20 @@
     const counts = dashboardSection("内容数量概览");
     counts.classList.add("fuen-dashboard-counts");
     const countGrid = element("div", "fuen-dashboard-grid");
-    Object.keys(types).forEach(type => countGrid.append(element("div", "fuen-dashboard-count", `${types[type].label} ${data[type].length}`)));
+    Object.keys(types).forEach(type => {
+      const count = element("div", "fuen-dashboard-count");
+      count.append(
+        element("span", "fuen-dashboard-count-label", types[type].label),
+        element("strong", "fuen-dashboard-count-value", String(data[type].length))
+      );
+      countGrid.append(count);
+    });
     counts.append(countGrid);
     const latest = [...data.news].map(item => item.date).filter(Boolean).sort().at(-1) || "暂无记录";
     counts.append(element("p", "fuen-dashboard-updated", `最近更新日期：${latest}`));
 
     const quick = dashboardSection("快速增加");
+    quick.classList.add("fuen-dashboard-quick");
     const quickRow = element("div", "fuen-dashboard-actions");
     Object.keys(types).forEach(type => quickRow.append(button(`新增${types[type].label}`, () => navigate({ type, action: "add" }))));
     quick.append(quickRow);
@@ -477,7 +486,11 @@
     const problems = contentProblems(data);
     incomplete.append(element("p", "fuen-dashboard-updated", `共 ${problems.length} 项待完善（包含选填资料）`));
     problems.forEach(problem => {
-      const record = dashboardRecord({ ...problem, title: `${problem.title}：待补 ${problem.missing.join("、")}` });
+      const record = dashboardRecord({
+        ...problem,
+        detail: `待补 ${problem.missing.join("、")}`,
+        status: "待完善"
+      });
       incomplete.append(record);
     });
     if (!problems.length) incomplete.append(element("p", "fuen-admin-empty", "当前检查项均已完善。"));
@@ -488,7 +501,13 @@
   function dashboardRecord(record) {
     const row = element("button", "fuen-dashboard-record");
     row.type = "button";
-    row.append(element("span", "", record.title), element("small", "", types[record.type]?.label || record.type));
+    const content = element("span", "fuen-dashboard-record-content");
+    content.append(element("span", "fuen-dashboard-record-title", record.title));
+    if (record.detail) content.append(element("span", "fuen-dashboard-record-detail", record.detail));
+    const tags = element("span", "fuen-dashboard-record-tags");
+    if (record.status) tags.append(element("small", "fuen-status-tag", record.status));
+    tags.append(element("small", "fuen-status-tag", types[record.type]?.label || record.type));
+    row.append(content, tags);
     row.addEventListener("click", () => navigate({ type: record.type, id: record.id, index: record.index, action: "select" }));
     return row;
   }

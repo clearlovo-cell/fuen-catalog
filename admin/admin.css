@@ -2,6 +2,13 @@
   display: none !important;
 }
 
+:root {
+  --fuen-card-border: #e3e8ec;
+  --fuen-card-radius: 16px;
+  --fuen-card-shadow: 0 10px 28px rgb(23 35 45 / 7%), 0 2px 8px rgb(23 35 45 / 4%);
+  --fuen-card-shadow-soft: 0 4px 14px rgb(23 35 45 / 5%);
+}
+
 html,
 body,
 #nc-root {
@@ -89,9 +96,10 @@ body.fuen-custom-route #nc-root main {
   width: min(1180px, 100%);
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid #dde2e6;
-  border-radius: 8px;
+  border: 1px solid var(--fuen-card-border);
+  border-radius: var(--fuen-card-radius);
   background: #fff;
+  box-shadow: var(--fuen-card-shadow);
   color: #17232d;
 }
 
@@ -102,8 +110,8 @@ body.fuen-custom-route #nc-root main {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px 22px;
-  border-bottom: 1px solid #dde2e6;
+  padding: 22px 26px;
+  border-bottom: 1px solid #edf0f2;
   background: #fff;
 }
 
@@ -114,11 +122,11 @@ body.fuen-custom-route #nc-root main {
 
 .fuen-search-input {
   box-sizing: border-box;
-  width: calc(100% - 44px);
-  margin: 22px 22px 12px;
-  padding: 12px 14px;
-  border: 1px solid #9aa4af;
-  border-radius: 4px;
+  width: calc(100% - 52px);
+  margin: 26px 26px 16px;
+  padding: 13px 16px;
+  border: 1px solid #b8c1c8;
+  border-radius: 10px;
   font: inherit;
   font-size: 17px;
 }
@@ -126,8 +134,8 @@ body.fuen-custom-route #nc-root main {
 .fuen-search-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 0 22px 16px;
+  gap: 12px;
+  padding: 0 26px 20px;
 }
 
 .fuen-search-filter {
@@ -145,26 +153,26 @@ body.fuen-custom-route #nc-root main {
   min-height: 34px;
   padding: 5px 8px;
   border: 1px solid #b8c1c8;
-  border-radius: 4px;
+  border-radius: 8px;
   background: #fff;
   color: #17232d;
   font: inherit;
 }
 
 .fuen-search-results {
-  padding: 0 22px 24px;
+  padding: 4px 26px 28px;
 }
 
 .fuen-search-summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   color: #4a5965;
 }
 
 .fuen-search-group {
-  margin: 22px 0 8px;
+  margin: 26px 0 8px;
   color: #4a5965;
   font-size: 14px;
 }
@@ -176,9 +184,10 @@ body.fuen-custom-route #nc-root main {
   gap: 16px;
   box-sizing: border-box;
   width: 100%;
-  padding: 12px 8px;
+  padding: 14px 12px;
   border: 0;
   border-bottom: 1px solid #edf0f2;
+  border-radius: 8px;
   background: transparent;
   color: #17232d;
   text-align: left;
@@ -220,19 +229,21 @@ body.fuen-custom-route #nc-root main {
 .fuen-dashboard-content {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  padding: 22px;
+  gap: 22px;
+  padding: 26px;
 }
 
 .fuen-dashboard-section {
   min-width: 0;
-  padding: 16px;
-  border: 1px solid #dde2e6;
-  border-radius: 6px;
+  padding: 22px;
+  border: 1px solid var(--fuen-card-border);
+  border-radius: var(--fuen-card-radius);
+  background: #fff;
+  box-shadow: var(--fuen-card-shadow-soft);
 }
 
 .fuen-dashboard-section h3 {
-  margin: 0 0 14px;
+  margin: 0 0 18px;
   font-size: 16px;
 }
 
@@ -243,26 +254,61 @@ body.fuen-custom-route #nc-root main {
 
 .fuen-dashboard-counts .fuen-dashboard-updated {
   margin: auto 0 0;
-  padding-top: 12px;
+  padding-top: 18px;
 }
 
-.fuen-dashboard-problems {
-  max-height: 430px;
-  overflow-y: auto;
+.fuen-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.fuen-dashboard-grid,
 .fuen-dashboard-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+}
+
+.fuen-dashboard-actions .fuen-admin-button {
+  min-height: 38px;
+  padding: 8px 16px;
+  border-color: #365f7d;
+  border-radius: 8px;
+  background: #365f7d;
+  color: #fff;
+}
+
+.fuen-dashboard-actions .fuen-admin-button:hover,
+.fuen-dashboard-actions .fuen-admin-button:focus-visible {
+  border-color: #2c5069;
+  background: #2c5069;
+  outline-color: rgb(54 95 125 / 24%);
 }
 
 .fuen-dashboard-count {
-  flex: 1 1 90px;
-  padding: 12px;
-  background: #f3f6f8;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px 10px;
+  border: 1px solid #e7edf1;
+  border-radius: 12px;
+  background: #f8fafb;
+  box-shadow: 0 3px 10px rgb(23 35 45 / 4%);
   text-align: center;
+}
+
+.fuen-dashboard-count-label {
+  display: block;
+  color: #667580;
+  font-size: 12px;
+}
+
+.fuen-dashboard-count-value {
+  display: block;
+  margin-top: 6px;
+  color: #365f7d;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .fuen-dashboard-updated {
@@ -273,16 +319,63 @@ body.fuen-custom-route #nc-root main {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   box-sizing: border-box;
   width: 100%;
-  padding: 9px 4px;
+  padding: 12px 8px;
   border: 0;
   border-bottom: 1px solid #edf0f2;
+  border-radius: 8px;
   background: transparent;
   color: #17232d;
   text-align: left;
   cursor: pointer;
+}
+
+.fuen-dashboard-record:hover,
+.fuen-dashboard-record:focus-visible {
+  background: #f7f9fa;
+  outline: none;
+}
+
+.fuen-dashboard-record-content {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fuen-dashboard-record-title,
+.fuen-dashboard-record-detail {
+  overflow-wrap: anywhere;
+}
+
+.fuen-dashboard-record-detail {
+  color: #667580;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fuen-dashboard-record-tags {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.fuen-status-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  box-sizing: border-box;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #eef3f6;
+  color: #51778f;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .fuen-recent-row {
@@ -316,12 +409,16 @@ body.fuen-custom-route #nc-root main {
   outline: none;
 }
 
-.fuen-dashboard-record small {
-  color: #667580;
-}
-
 .fuen-dashboard-record .fuen-admin-button {
   flex: 0 0 auto;
+}
+
+.fuen-dashboard-problems .fuen-dashboard-updated {
+  margin: -4px 0 8px;
+}
+
+.fuen-dashboard-problems .fuen-dashboard-record {
+  padding-block: 13px;
 }
 
 .fuen-managed-list {
@@ -333,23 +430,24 @@ body.fuen-custom-route #nc-root main {
 .fuen-managed-layout {
   display: grid;
   grid-template-columns: minmax(140px, 190px) minmax(0, 1fr);
-  gap: 14px;
+  gap: 20px;
   align-items: start;
   min-width: 0;
 }
 
 .fuen-managed-nav {
   position: sticky;
-  top: 12px;
+  top: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   max-height: calc(100vh - 160px);
-  padding: 10px;
-  border: 1px solid #dce2e6;
-  border-radius: 5px;
+  padding: 14px;
+  border: 1px solid var(--fuen-card-border);
+  border-radius: var(--fuen-card-radius);
   background: #fff;
+  box-shadow: var(--fuen-card-shadow-soft);
 }
 
 .fuen-managed-search {
@@ -406,9 +504,10 @@ body.fuen-custom-route #nc-root main {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  padding: 10px 8px;
+  padding: 12px 10px;
   border: 0;
   border-bottom: 1px solid #e5e9ec;
+  border-radius: 8px;
   background: transparent;
   color: #17232d;
   text-align: left;
@@ -443,15 +542,21 @@ body.fuen-custom-route #nc-root main {
 
 .fuen-managed-editor {
   min-width: 0;
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid var(--fuen-card-border);
+  border-radius: var(--fuen-card-radius);
+  background: #fff;
+  box-shadow: var(--fuen-card-shadow-soft);
 }
 
 .fuen-managed-toolbar,
 .fuen-segment-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .fuen-managed-toolbar-spacer {
@@ -459,30 +564,32 @@ body.fuen-custom-route #nc-root main {
 }
 
 .fuen-managed-editor-title {
-  margin: 16px 0 12px;
+  margin: 18px 0 16px;
   overflow-wrap: anywhere;
   font-size: 19px;
 }
 
 .fuen-field-group {
-  margin: 0 0 12px;
-  border: 1px solid #dce2e6;
-  border-radius: 5px;
+  margin: 0 0 14px;
+  overflow: hidden;
+  border: 1px solid var(--fuen-card-border);
+  border-radius: 12px;
   background: #fff;
+  box-shadow: 0 3px 10px rgb(23 35 45 / 4%);
 }
 
 .fuen-field-group > summary {
-  padding: 11px 13px;
+  padding: 14px 16px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .fuen-field-group[open] > summary {
-  border-bottom: 1px solid #e5e9ec;
+  border-bottom: 1px solid #edf0f2;
 }
 
 .fuen-field-group .fuen-native-object {
-  padding: 12px;
+  padding: 16px;
 }
 
 .fuen-managed-empty {
@@ -501,7 +608,7 @@ body.fuen-custom-route #nc-root main {
 .fuen-segment-layout {
   display: grid;
   grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
-  gap: 12px;
+  gap: 18px;
   align-items: start;
 }
 
@@ -539,10 +646,12 @@ body.fuen-custom-route #nc-root main {
 
 .fuen-segment {
   min-width: 0;
-  margin-bottom: 8px;
-  border: 1px solid #dce2e6;
-  border-radius: 4px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 1px solid var(--fuen-card-border);
+  border-radius: 12px;
   background: #fff;
+  box-shadow: 0 3px 10px rgb(23 35 45 / 4%);
   scroll-margin-top: 70px;
 }
 
@@ -585,8 +694,8 @@ body.fuen-custom-route #nc-root main {
 }
 
 .fuen-segment-fields {
-  padding: 12px;
-  border-top: 1px solid #e5e9ec;
+  padding: 16px;
+  border-top: 1px solid #edf0f2;
 }
 
 @media (max-width: 1200px) {
@@ -639,15 +748,32 @@ body.fuen-custom-route #nc-root main {
 
   .fuen-admin-panel {
     width: 100%;
-    border-radius: 6px;
+    border-radius: 12px;
   }
 
   .fuen-admin-panel-header {
-    padding: 14px 16px;
+    padding: 18px;
   }
 
   .fuen-dashboard-content {
     grid-template-columns: 1fr;
+  }
+
+  .fuen-dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fuen-dashboard-actions .fuen-admin-button {
+    flex: 1 1 120px;
+  }
+
+  .fuen-dashboard-problems .fuen-dashboard-record {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fuen-dashboard-problems .fuen-dashboard-record-tags {
+    justify-content: flex-start;
   }
 
   .fuen-search-result {
@@ -684,6 +810,10 @@ body.fuen-custom-route #nc-root main {
     min-width: 0;
   }
 
+  .fuen-managed-editor {
+    padding: 14px;
+  }
+
   .fuen-managed-toolbar .fuen-admin-button,
   .fuen-segment-toolbar .fuen-admin-button {
     padding: 5px 8px;
@@ -703,7 +833,7 @@ body.fuen-custom-route #nc-root main {
 
   .fuen-field-group .fuen-native-object,
   .fuen-segment-fields {
-    padding: 6px;
+    padding: 10px;
   }
 
   .fuen-segment-header {
@@ -740,15 +870,19 @@ body.fuen-custom-route #nc-root main {
 
   .fuen-search-results,
   .fuen-dashboard-content {
-    padding: 12px;
+    padding: 16px;
+  }
+
+  .fuen-search-results {
+    padding-top: 4px;
   }
 
   .fuen-dashboard-content {
-    gap: 12px;
+    gap: 16px;
   }
 
   .fuen-dashboard-section {
-    padding: 12px;
+    padding: 16px;
   }
 
   .fuen-recent-row {
