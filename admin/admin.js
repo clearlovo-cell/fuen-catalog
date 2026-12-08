@@ -60,6 +60,7 @@
   let identityPromise;
   let adminIdentity;
   let failedAdminAvatar = "";
+  let headerHeightFrame;
   let searchPage;
   let dashboardPage;
   let searchInput;
@@ -135,10 +136,20 @@
     return identityPromise;
   }
 
+  function syncHeaderHeight() {
+    if (headerHeightFrame) return;
+    headerHeightFrame = requestAnimationFrame(() => {
+      headerHeightFrame = undefined;
+      const header = document.querySelector("#nc-root header");
+      if (header) document.documentElement.style.setProperty("--fuen-header-height", `${header.getBoundingClientRect().height}px`);
+    });
+  }
+
   function applyAdminIdentity() {
     if (!adminIdentity) return;
     const header = document.querySelector("#nc-root header");
     if (!header) return;
+    syncHeaderHeight();
     const siteLink = header.querySelector('a[href^="https://fuenatlas.cn"]');
     let label = header.querySelector(".fuen-admin-identity-id");
     if (!label) {
@@ -762,7 +773,7 @@
     const content = [...document.querySelectorAll("a")].find(link => normalize(link.textContent) === "内容" && !link.classList.contains("fuen-top-nav-link"));
     if (!content) return false;
     const header = content.closest("header");
-    if (header) document.documentElement.style.setProperty("--fuen-header-height", `${header.getBoundingClientRect().height}px`);
+    if (header) syncHeaderHeight();
     if (document.querySelector(".fuen-top-nav-link")) return false;
     const contentItem = content.closest("li") || content;
     const makeLink = (label, hash, iconPath) => {
@@ -799,6 +810,7 @@
 
   function initializeShortcuts() {
     loadAdminIdentity();
+    window.addEventListener("resize", syncHeaderHeight);
     const initializeNavigation = () => {
       markContentPage();
       applyAdminIdentity();
