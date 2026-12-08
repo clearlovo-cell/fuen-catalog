@@ -940,7 +940,7 @@ body.fuen-content-route #nc-root .fuen-segment {
 
   #nc-root header {
     height: auto !important;
-    min-height: 112px;
+    min-height: 96px;
     overflow: visible !important;
   }
 
@@ -951,6 +951,7 @@ body.fuen-content-route #nc-root .fuen-segment {
     width: 100% !important;
     max-width: 100%;
     min-height: 56px;
+    margin: 40px 0 0 !important;
     overflow: visible !important;
   }
 
