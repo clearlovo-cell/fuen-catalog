@@ -23,6 +23,8 @@ collections:
         fields:
           - { name: siteName, label: 网站英文标识, widget: string, default: FUEN ATLAS }
           - { name: signature, label: 站长署名, widget: string, default: "🎐 clearlovo" }
+          - { name: adminId, label: 后台显示 ID, widget: string, required: false, default: clearlovo, hint: 仅显示在后台右上角，不影响前台网站信息。 }
+          - { name: adminAvatar, label: 后台头像, widget: image, required: false, hint: 仅用于后台右上角，可随时上传或更换；留空时使用默认图标。 }
           - { name: email, label: 联系邮箱, widget: string }
           - { name: xiaohongshu, label: 小红书链接, widget: string }
           - { name: disclaimer, label: 非官方声明, widget: text }

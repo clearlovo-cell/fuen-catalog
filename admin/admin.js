@@ -57,6 +57,9 @@
 
   let localState = readState();
   let contentPromise;
+  let identityPromise;
+  let adminIdentity;
+  let failedAdminAvatar = "";
   let searchPage;
   let dashboardPage;
   let searchInput;
@@ -66,7 +69,6 @@
   let problemFilter = "all";
   let dirty = false;
   let previewFollow = true;
-  let previewDevice = "desktop";
   let dashboardOnLogin = !window.location.hash || window.location.hash === "#/";
 
   const normalize = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().trim();
@@ -109,6 +111,69 @@
       });
     }
     return contentPromise;
+  }
+
+  function loadAdminIdentity() {
+    if (!identityPromise) {
+      identityPromise = fetch("../data/site.json", { cache: "no-cache" })
+        .then(response => {
+          if (!response.ok) throw new Error("网站信息读取失败");
+          return response.json();
+        })
+        .then(data => {
+          failedAdminAvatar = "";
+          adminIdentity = {
+            id: String(data.adminId || "").trim(),
+            avatar: String(data.adminAvatar || "").trim()
+          };
+          applyAdminIdentity();
+        })
+        .catch(() => {
+          identityPromise = undefined;
+        });
+    }
+    return identityPromise;
+  }
+
+  function applyAdminIdentity() {
+    if (!adminIdentity) return;
+    const header = document.querySelector("#nc-root header");
+    if (!header) return;
+    const siteLink = header.querySelector('a[href^="https://fuenatlas.cn"]');
+    let label = header.querySelector(".fuen-admin-identity-id");
+    if (!label) {
+      label = element("span", "fuen-admin-identity-id");
+      if (siteLink) siteLink.insertAdjacentElement("afterend", label);
+      else header.append(label);
+    }
+    if (label.textContent !== adminIdentity.id) label.textContent = adminIdentity.id;
+    label.hidden = !adminIdentity.id;
+    const accountMarker = document.querySelector('#nc-root [aria-label="Account options dropdown"], #nc-root [title="Account options dropdown"]');
+    const account = accountMarker?.closest("button") || accountMarker;
+    if (!account) return;
+    account.classList.add("fuen-admin-identity-account");
+    let avatar = account.querySelector(":scope > .fuen-admin-identity-avatar");
+    if (!adminIdentity.avatar || failedAdminAvatar === adminIdentity.avatar) {
+      avatar?.remove();
+      account.classList.remove("has-custom-avatar");
+      return;
+    }
+    if (!avatar) {
+      avatar = element("img", "fuen-admin-identity-avatar");
+      avatar.alt = "";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.addEventListener("error", () => {
+        failedAdminAvatar = adminIdentity.avatar;
+        avatar.remove();
+        account.classList.remove("has-custom-avatar");
+      });
+      account.prepend(avatar);
+    }
+    const source = adminIdentity.avatar;
+    avatar.src = /^(https?:)?\/\//.test(source) || source.startsWith("data:") || source.startsWith("/") || source.startsWith("../")
+      ? source
+      : `../${source.replace(/^\.\//, "")}`;
+    account.classList.add("has-custom-avatar");
   }
 
   function flattenContent(data) {
@@ -601,19 +666,6 @@
   }
 
   function initializePreviewControls() {
-    const controls = element("div", "fuen-preview-controls");
-    const follow = button("预览：跟随编辑", () => {
-      previewFollow = !previewFollow;
-      follow.textContent = previewFollow ? "预览：跟随编辑" : "预览：自由滚动";
-      postToPreview({ action: "mode", follow: previewFollow });
-    }, "fuen-admin-button-quiet");
-    const device = button("移动预览", () => {
-      previewDevice = previewDevice === "desktop" ? "mobile" : "desktop";
-      device.textContent = previewDevice === "desktop" ? "移动预览" : "桌面预览";
-      document.querySelectorAll("iframe").forEach(frame => frame.classList.toggle("fuen-mobile-preview", previewDevice === "mobile"));
-    }, "fuen-admin-button-quiet");
-    controls.append(follow, device);
-    document.body.append(controls);
     const markEditorPanes = () => {
       const frame = document.getElementById("preview-pane");
       const previewContainer = frame?.parentElement;
@@ -629,9 +681,7 @@
     const paneObserver = new MutationObserver(markEditorPanes);
     paneObserver.observe(document.body, { childList: true, subtree: true });
     const update = () => {
-      const editing = window.location.hash.includes("/entries/");
-      controls.hidden = !editing;
-      if (!editing && localState.publish?.state === "saving") {
+      if (!window.location.hash.includes("/entries/") && localState.publish?.state === "saving") {
         dirty = false;
         setPublish("success", "保存与发布成功");
         contentPromise = undefined;
@@ -748,8 +798,10 @@
   }
 
   function initializeShortcuts() {
+    loadAdminIdentity();
     const initializeNavigation = () => {
       markContentPage();
+      applyAdminIdentity();
       if (!ensureTopNavigation()) return;
       if (dashboardOnLogin) {
         dashboardOnLogin = false;
