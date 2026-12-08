@@ -59,6 +59,7 @@ body,
   overflow: hidden;
   color: #4a5965;
   font-size: 14px;
+  line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -71,11 +72,68 @@ body,
   object-fit: cover;
 }
 
-#nc-root .fuen-admin-identity-account.has-custom-avatar {
+.fuen-admin-identity-source {
+  display: none !important;
+}
+
+.fuen-admin-identity {
+  position: fixed;
+  z-index: 600;
+  top: 16px;
+  right: max(24px, calc((100vw - 1180px) / 2));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+}
+
+@media (min-width: 801px) {
+  body.fuen-editor-route .fuen-admin-identity {
+    right: 24px;
+  }
+}
+
+.fuen-admin-identity-account {
+  display: flex !important;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+}
+
+.fuen-admin-identity-account.has-custom-avatar {
   padding: 0 !important;
 }
 
-#nc-root .fuen-admin-identity-account.has-custom-avatar > :not(.fuen-admin-identity-avatar) {
+.fuen-admin-identity-account.has-custom-avatar > :not(.fuen-admin-identity-avatar) {
+  display: none !important;
+}
+
+#nc-root header nav .fuen-admin-site-nav-item {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+#nc-root header nav .fuen-admin-site-link {
+  position: static !important;
+  inset: auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  width: auto !important;
+  height: 64px !important;
+  margin: 0 0 0 20px !important;
+  padding: 0 !important;
+  transform: none !important;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+body.fuen-editor-route #nc-root a[href^="https://fuenatlas.cn"] {
   display: none !important;
 }
 
@@ -940,7 +998,7 @@ body.fuen-content-route #nc-root .fuen-segment {
 
   #nc-root header {
     height: auto !important;
-    min-height: 96px;
+    min-height: 130px;
     overflow: visible !important;
   }
 
@@ -951,7 +1009,7 @@ body.fuen-content-route #nc-root .fuen-segment {
     width: 100% !important;
     max-width: 100%;
     min-height: 56px;
-    margin: 40px 0 0 !important;
+    margin: 74px 0 0 !important;
     overflow: visible !important;
   }
 
@@ -990,32 +1048,38 @@ body.fuen-content-route #nc-root .fuen-segment {
     font-size: 12px !important;
   }
 
-  #nc-root header a[href="https://fuenatlas.cn"] {
+  #nc-root header a[href^="https://fuenatlas.cn"],
+  #nc-root header a[href^="http"],
+  #nc-root header > div > a,
+  #nc-root header .fuen-admin-site-nav-item {
     display: none !important;
   }
 
-  .fuen-admin-identity-id {
-    position: fixed;
-    z-index: 600;
-    top: 10px;
-    right: 54px;
-    max-width: 110px;
-    height: 32px;
-    margin-left: 0;
-    font-size: 12px;
-    line-height: 32px;
+  .fuen-admin-identity {
+    position: absolute;
+    top: 8px;
+    right: auto;
+    left: 50%;
+    flex-direction: column;
+    gap: 8px;
+    height: auto;
+    transform: translateX(-50%);
   }
 
-  #nc-root .fuen-admin-identity-account {
-    position: fixed !important;
-    z-index: 600;
-    top: 10px;
-    right: 14px;
-    width: 32px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    box-sizing: border-box;
-    margin-left: 0 !important;
+  .fuen-admin-identity-id {
+    position: static;
+    order: 1;
+    max-width: 160px;
+    height: 18px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .fuen-admin-identity-account {
+    position: static !important;
+    order: 0;
   }
 
   .fuen-editor-split,

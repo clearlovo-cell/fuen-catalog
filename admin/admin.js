@@ -147,22 +147,42 @@
 
   function applyAdminIdentity() {
     if (!adminIdentity) return;
-    const header = document.querySelector("#nc-root header");
-    if (!header) return;
-    syncHeaderHeight();
-    const siteLink = header.querySelector('a[href^="https://fuenatlas.cn"]');
-    let label = header.querySelector(".fuen-admin-identity-id");
+    const accounts = [...new Set([...document.querySelectorAll('[aria-label="Account options dropdown"], [title="Account options dropdown"]')]
+      .map(marker => marker.closest("button") || marker))]
+      .filter(node => node.getClientRects().length);
+    const account = accounts.at(-1);
+    const header = account?.closest("header");
+    const root = document.getElementById("nc-root");
+    const identityParent = header || root;
+    if (!account || !identityParent) return;
+    accounts.forEach(node => {
+      if (node !== account) node.remove();
+    });
+    let identity = identityParent.querySelector(":scope > .fuen-admin-identity");
+    if (!identity) {
+      identity = element("div", "fuen-admin-identity");
+      identityParent.append(identity);
+    }
+    let label = identity.querySelector(".fuen-admin-identity-id");
     if (!label) {
       label = element("span", "fuen-admin-identity-id");
-      if (siteLink) siteLink.insertAdjacentElement("afterend", label);
-      else header.append(label);
+      identity.append(label);
     }
     if (label.textContent !== adminIdentity.id) label.textContent = adminIdentity.id;
     label.hidden = !adminIdentity.id;
-    const accountMarker = document.querySelector('#nc-root [aria-label="Account options dropdown"], #nc-root [title="Account options dropdown"]');
-    const account = accountMarker?.closest("button") || accountMarker;
-    if (!account) return;
+    const accountSource = account.parentElement;
+    if (accountSource && accountSource !== identityParent && accountSource !== identity && !["BODY", "HTML"].includes(accountSource.tagName)) {
+      accountSource.classList.add("fuen-admin-identity-source");
+    }
+    if (account.parentElement !== identity) identity.append(account);
+    document.querySelectorAll(".fuen-admin-identity").forEach(node => {
+      if (node !== identity) node.remove();
+    });
+    identity.querySelectorAll(".fuen-admin-identity-account").forEach(node => {
+      if (node !== account) node.remove();
+    });
     account.classList.add("fuen-admin-identity-account");
+    syncHeaderHeight();
     let avatar = account.querySelector(":scope > .fuen-admin-identity-avatar");
     if (!adminIdentity.avatar || failedAdminAvatar === adminIdentity.avatar) {
       avatar?.remove();
@@ -727,6 +747,7 @@
   function markContentPage() {
     const contentRoute = window.location.hash.startsWith("#/collections/");
     document.body.classList.toggle("fuen-content-route", contentRoute);
+    document.body.classList.toggle("fuen-editor-route", contentRoute && window.location.hash.includes("/entries/"));
     if (!contentRoute) return;
     const root = document.getElementById("nc-root");
     if (!root) return;
@@ -774,8 +795,16 @@
     if (!content) return false;
     const header = content.closest("header");
     if (header) syncHeaderHeight();
-    if (document.querySelector(".fuen-top-nav-link")) return false;
     const contentItem = content.closest("li") || content;
+    const siteLink = header?.querySelector('a[href^="https://fuenatlas.cn"]');
+    if (siteLink && contentItem.tagName === "LI") {
+      let siteItem = header.querySelector(".fuen-admin-site-nav-item");
+      if (!siteItem) siteItem = element("li", "fuen-admin-site-nav-item");
+      if (siteItem.parentNode !== contentItem.parentNode) contentItem.parentNode.append(siteItem);
+      siteLink.classList.add("fuen-admin-site-link");
+      if (siteLink.parentNode !== siteItem) siteItem.append(siteLink);
+    }
+    if (document.querySelector(".fuen-top-nav-link")) return false;
     const makeLink = (label, hash, iconPath) => {
       const link = content.cloneNode(true);
       link.classList.add("fuen-top-nav-link");
