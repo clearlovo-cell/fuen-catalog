@@ -154,11 +154,14 @@
   function recentRecordRow(record, listName, onDelete) {
     const wrapper = element("div", "fuen-recent-row");
     wrapper.append(dashboardRecord(record));
-    const remove = button("删除记录", () => {
+    const remove = element("button", "fuen-remove-record", "×");
+    remove.type = "button";
+    remove.setAttribute("aria-label", "删除记录");
+    remove.title = "仅删除此条记录，不删除对应内容";
+    remove.addEventListener("click", () => {
       removeRecentRecord(listName, record);
       onDelete();
-    }, "fuen-admin-button-quiet");
-    remove.title = "仅删除此条记录，不删除对应内容";
+    });
     wrapper.append(remove);
     return wrapper;
   }
@@ -357,7 +360,7 @@
       return;
     }
     if (!searchPage) {
-      const customPage = makePage("fuen-search-page", "全局搜索");
+      const customPage = makePage("fuen-search-page", "搜索");
       searchPage = customPage.page;
       searchInput = element("input", "fuen-search-input");
       searchInput.type = "search";
@@ -433,6 +436,7 @@
     const content = dashboardPage.querySelector(".fuen-dashboard-content");
     content.replaceChildren();
     const counts = dashboardSection("内容数量概览");
+    counts.classList.add("fuen-dashboard-counts");
     const countGrid = element("div", "fuen-dashboard-grid");
     Object.keys(types).forEach(type => countGrid.append(element("div", "fuen-dashboard-count", `${types[type].label} ${data[type].length}`)));
     counts.append(countGrid);
@@ -478,11 +482,7 @@
     });
     if (!problems.length) incomplete.append(element("p", "fuen-admin-empty", "当前检查项均已完善。"));
 
-    const publish = dashboardSection("最近发布状态");
-    const publishState = localState.publish;
-    publish.append(element("p", "fuen-dashboard-updated", publishState ? `${publishState.label} · ${new Date(publishState.at).toLocaleString("zh-CN")}` : "本浏览器尚无发布记录。"));
-
-    content.append(counts, quick, recent, favorites, incomplete, publish);
+    content.append(counts, quick, recent, favorites, incomplete);
   }
 
   function dashboardRecord(record) {
@@ -654,17 +654,35 @@
     if (header) document.documentElement.style.setProperty("--fuen-header-height", `${header.getBoundingClientRect().height}px`);
     if (document.querySelector(".fuen-top-nav-link")) return false;
     const contentItem = content.closest("li") || content;
-    const makeLink = (label, hash) => {
-      const link = element("a", `${content.className} fuen-top-nav-link`, label);
+    const makeLink = (label, hash, iconPath) => {
+      const link = content.cloneNode(true);
+      link.classList.add("fuen-top-nav-link");
       link.href = hash;
       link.dataset.route = hash;
+      link.removeAttribute("aria-current");
+      const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      textNodes.forEach(node => {
+        if (normalize(node.textContent) === "内容") node.textContent = label;
+      });
+      const originalIcon = link.querySelector("svg");
+      if (originalIcon) {
+        const icon = originalIcon.cloneNode(false);
+        icon.setAttribute("viewBox", "0 0 24 24");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", iconPath);
+        path.setAttribute("fill", "currentColor");
+        icon.replaceChildren(path);
+        originalIcon.replaceWith(icon);
+      }
       if (contentItem.tagName !== "LI") return link;
-      const item = element("li", contentItem.className);
+      const item = contentItem.cloneNode(false);
       item.append(link);
       return item;
     };
-    contentItem.parentNode.insertBefore(makeLink("仪表盘", "#/dashboard"), contentItem);
-    contentItem.parentNode.insertBefore(makeLink("全局搜索", "#/global-search"), contentItem);
+    contentItem.parentNode.insertBefore(makeLink("仪表盘", "#/dashboard", "M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"), contentItem);
+    contentItem.parentNode.insertBefore(makeLink("搜索", "#/global-search", "M9.5 3a6.5 6.5 0 0 1 5.15 10.47l4.44 4.44-1.18 1.18-4.44-4.44A6.5 6.5 0 1 1 9.5 3zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"), contentItem);
     return true;
   }
 
