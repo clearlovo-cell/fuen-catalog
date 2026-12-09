@@ -701,11 +701,16 @@ body.fuen-custom-route #nc-root main {
 
 .fuen-field-group {
   margin: 0 0 14px;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--fuen-card-border);
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 3px 10px rgb(23 35 45 / 4%);
+}
+
+.fuen-field-group:focus-within {
+  position: relative;
+  z-index: 10;
 }
 
 .fuen-field-group > summary {
