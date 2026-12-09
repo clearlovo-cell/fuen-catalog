@@ -5,8 +5,8 @@
 ## 1. 目录与数据
 
 - `data/series.json`：柄图系列数组，`order` 越小越靠前。
-- `data/goods.json`：谷子数组，`series` 保存对应系列的 `slug`。
-- `data/site.json`：Help 页的站长信息、联系方式和版权声明。
+- `data/goods.json`：谷子数组，`series` 保存对应系列的 `slug`。`price` 与 `price_currency` 分别保存官方定价金额和币种（JPY、CNY、HKD），`sales_method`、`price_unit` 记录销售方式与每件／每抽／每盒／每套的计价单位，`price_note` 为可选定价说明；旧数据缺少这些字段时按 JPY、单领、每件显示。
+- `data/site.json`：Help 页的站长信息、联系方式和版权声明，以及后台右上角的显示 ID 与头像。
 - `data/guide.json`：Help 页结构化说明板块与独立 QA 条目，可在 CMS 中新增、删除和排序。
 - `data/ss.json`：SS 文章、来源、制品图片及日中对应段落，目录与两种对照视图由前台自动生成，不设置章节层级。文章可用 `locked` 启用统一视觉锁，`lock.passwordHash` 保存阅读密码的 SHA-256 摘要；这是防剧透门槛，不提供真正的数据保密。
 - `data/news.json`：News 页更新记录，包含日期、分类、摘要和可选详细说明，前台按日期倒序展示。
@@ -91,6 +91,14 @@ npm run build
 创建后把 Client ID 和新生成的 Client Secret 写入 SCF 环境变量。Decap 的 `base_url` 是网关根地址，`auth_endpoint: auth` 会访问其 `/auth` 路径。
 
 ## 5. 日常维护
+
+### 后台条目导航与搜索
+
+- `admin/editor.js` 在 Decap 原生列表控件上提供单条目编辑、筛选、左侧拖动排序、复制新建、谷子分组及 SS 段落折叠；保存值仍写回原有 JSON 数组，不增加或嵌套数据字段。
+- 顶栏依次提供仪表盘、搜索、内容和媒体，后台首页默认进入仪表盘。仪表盘与搜索使用独立页面而非弹窗，也可按 `Ctrl / Cmd + K` 搜索标题、制品名、ID、系列和来源。仪表盘包含数量、快速新增、最近编辑、收藏、待完善提示（含选填资料）和最近更新日期；最近编辑／查看记录可单独删除，不影响对应内容。
+- 编辑谷子、SS、系列或 News 时，右侧自定义预览支持字段定位、段落定位、反向点击返回编辑区、跟随／自由滚动及桌面／移动宽度切换。
+- 发布使用 Decap 顶栏原生按钮。收藏、最近编辑、编辑位置和本浏览器发布记录保存在 `localStorage`，不进入公开 JSON。News 与谷子日期使用 `datetime` 的纯日期模式，保存格式为 `YYYY-MM-DD`。
+- 后台样式与预览样式分别位于 `admin/admin.css`、`admin/preview.css`，入口和预览注册位于 `admin/index.html`、`admin/admin.js`、`admin/previews.js`。
 
 ### 新增一条谷子
 
