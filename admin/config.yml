@@ -175,7 +175,7 @@ collections:
               - name: type
                 label: 制品类型
                 widget: select
-                options: [吧唧, 立牌, 透卡, 色纸, 挂件, 相卡, 拍立得, 留言卡, ID卡, 书签, 镭射票, 珠光卡, 杂志, 杯垫, 其他]
+                options: [吧唧, 立牌, 透卡, 色纸, 挂件, 相卡, 拍立得, 留言卡, ID卡, 书签, 镭射票, 收藏卡, 杂志, 杯垫, 其他]
               - name: platforms
                 label: 发售平台
                 widget: select
