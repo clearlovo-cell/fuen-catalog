@@ -12,6 +12,15 @@ export function escapeHtml(value = "") {
   return String(value).replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 }
 
+export function formatOfficialPrice(item) {
+  if (item.price === null || item.price === undefined || item.price === "") return "";
+  const amount = Number(item.price);
+  if (!Number.isFinite(amount)) return "";
+  const currency = item.price_currency || "JPY";
+  const unit = String(item.price_unit || "每件").replace(/^每/, "");
+  return `${currency} ${formatAmount(amount)}${unit ? `／${unit}` : ""}`;
+}
+
 const CARD_SIZES = "(min-width: 1240px) 199px, (min-width: 1024px) calc((100vw - 108px) / 4), (min-width: 768px) calc((100vw - 88px) / 3), (min-width: 560px) calc((100vw - 48px) / 2), calc((100vw - 44px) / 2)";
 
 function imageSrc(src) {
@@ -171,8 +180,9 @@ export function renderModal(item, personal = { owned: false, wishlist: false }, 
   const rows = [
     ["柄图系列", item.seriesName], ["制品类型", item.type], ["发售平台", (item.platforms || []).join(" / ")],
     ["event", item.event], ["发售年份", item.year], ["具体发售日", item.date],
-    ["日元定价", item.price ? `¥${Number(item.price).toLocaleString("ja-JP")}` : ""], ["发售性质", item.release_type],
-    ["材质", item.material, true], ["尺寸", item.size, true]
+    ["官方定价", formatOfficialPrice(item)], ["销售方式", item.sales_method || "单领"],
+    ...(item.price_note ? [["说明", item.price_note, true]] : []),
+    ["材质", item.material], ["发售性质", item.release_type], ["尺寸", item.size, true]
   ];
   const details = rows.map(([label, value, full]) => `<div class="detail-list__row${full ? " detail-list__row--full" : ""}"><dt>${label}</dt><dd>${escapeHtml(value || "待补充")}</dd></div>`).join("");
   const note = `<div class="detail-list__row detail-list__row--full"><dt>备注</dt><dd>${escapeHtml(item.note || "暂无备注")}</dd></div>`;
