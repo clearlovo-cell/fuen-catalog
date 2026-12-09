@@ -17,7 +17,7 @@ import { registerImages, releaseImages, setImageLoaderActive } from "./image-loa
 const emptyFilters = () => ({ seriesId: "", type: "", platforms: [], event: "", year: "", release_type: "", search: "", materials: [], hasSize: false });
 const ROUTES = {
   home: { title: "Home｜FUEN ATLAS", listTitle: "全部谷子", subtitle: "ALL GOODS" },
-  ss: { title: "SS|FUEN ATLAS" },
+  ss: { title: "SS｜FUEN ATLAS" },
   collection: { kind: "owned", title: "Collection｜FUEN ATLAS", heading: "Collection", listTitle: "Collection", subtitle: "仓库", emptyTitle: "Collection 还是空的", emptyText: "打开图鉴，把已经拥有的谷子收进来吧。" },
   wishlist: { kind: "wishlist", title: "Wishlist｜FUEN ATLAS", heading: "Wishlist", listTitle: "Wishlist", subtitle: "心愿单", emptyTitle: "Wishlist 还是空的", emptyText: "打开图鉴，把想拥有的谷子加入心愿吧。" },
   special: { title: "Special｜FUEN ATLAS" },
