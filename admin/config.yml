@@ -196,9 +196,9 @@ collections:
                   - { label: 人民币 CNY, value: CNY }
                   - { label: 港币 HKD, value: HKD }
                 default: JPY
-              - { name: sales_method, label: 销售方式, widget: select, options: [单领, 盲抽, 套装, 其他], default: 单领 }
+              - { name: sales_method, label: 销售方式, widget: select, options: [单领, 盲抽, 套装, 其他], default: 盲抽 }
               - { name: price_unit, label: 计价单位, widget: select, options: [每件, 每抽, 每盒, 每套], default: 每件 }
-              - { name: price_note, label: 说明, widget: text, required: false }
+              - { name: price_note, label: 说明, widget: text, required: false, hint："全量、混池、配比、保配。"}
               - { name: status, label: 当前状态, widget: select, options: [长期通贩, 受付中, 受注终了, 情报公开, 完售], default: 情报公开 }
               - { name: release_type, label: 发售性质, widget: select, options: [初版, 复刻], default: 初版 }
               - { name: character, label: 角色, widget: hidden, default: 斐恩 }
