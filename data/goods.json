@@ -46,7 +46,7 @@
       "status": "情报公开",
       "series": "maomao",
       "event": "冬市",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "36c71645-c344-438f-adaa-74bb1dc91ecc",
       "image": "assets/img/uploads/26冬市珠光卡.png",
       "year": 2026
@@ -245,7 +245,7 @@
       "status": "受付中",
       "series": "fdfzxh",
       "event": "FD繁中限定",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "b2779eb1-4d23-44a9-a1ae-4f1bbdaedd16",
       "image": "assets/img/uploads/FD繁中新绘珠光卡.png",
       "year": 2026
@@ -540,7 +540,7 @@
       "status": "完售",
       "series": "qqr",
       "event": "OTP",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "5c348cf9-0206-4928-b16a-dec576b7810c",
       "image": "assets/img/uploads/loading.png",
       "year": 2026
@@ -677,7 +677,7 @@
       "status": "完售",
       "series": "haijun",
       "event": "夏市",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "de65cd1c-bc1c-48fc-b196-e3046ae9c338",
       "image": "assets/img/uploads/26夏市珠光卡.png",
       "year": 2026
@@ -952,7 +952,7 @@
       "status": "完售",
       "series": "lihui",
       "event": "甜品趴",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "586c3476-08a9-4199-b709-a85105fee02e",
       "image": "assets/img/uploads/26甜品趴正比闪卡.png",
       "year": 2026
@@ -969,7 +969,7 @@
       "status": "完售",
       "series": "qqr",
       "event": "甜品趴",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "3b474bc2-fdad-45ff-8b18-9b3efbef1c6b",
       "image": "assets/img/uploads/26甜品趴Q版闪卡.png",
       "year": 2026
@@ -1151,7 +1151,7 @@
       "status": "完售",
       "series": "zhishi",
       "event": "冬市",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "198818ec-f9e9-4310-b618-171de1e196b2",
       "image": "assets/img/uploads/25冬市珠光卡.png",
       "year": 2025
@@ -1367,7 +1367,7 @@
       "status": "完售",
       "series": "qqr",
       "event": "OTP",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "e5dc417a-8776-4009-ab2c-7761eae8afb8",
       "image": "assets/img/uploads/loading.png",
       "year": 2025
@@ -1489,7 +1489,7 @@
       "status": "完售",
       "series": "younian",
       "event": "秋风",
-      "type": "珠光卡",
+      "type": "收藏卡",
       "id": "26a3eb2e-e44e-4af1-aa09-c06a7caf10e4",
       "image": "assets/img/uploads/25秋风珠光卡.png",
       "year": 2025
