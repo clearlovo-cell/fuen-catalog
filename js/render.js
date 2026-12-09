@@ -105,7 +105,7 @@ export function bindImageFallbacks(scope = document) {
 }
 
 function statusClass(status) {
-  return ({ "长期通贩": "onsale", "受付中": "preorder", "受注终了": "ended", "情报公开": "info", "完售": "soldout" })[status] || "soldout";
+  return ({ "在售": "onsale", "受付中": "preorder", "受注终了": "ended", "情报公开": "info", "完售": "soldout" })[status] || "soldout";
 }
 
 function renderPersonalBadges(owned, wishlist) {
