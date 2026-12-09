@@ -29,7 +29,7 @@ const ROUTE_ALIASES = { title: "home", catalog: "home", "catalog/ss": "ss", ware
 const COLLECTION_ROUTES = new Set(["home", "collection", "wishlist"]);
 const GOODS_ROUTES = new Set(["home", "collection", "wishlist", "special"]);
 const filterOrders = {
-  type: ["吧唧", "立牌", "透卡", "色纸", "挂件", "相卡", "拍立得", "留言卡", "ID卡", "书签", "镭射票", "珠光卡", "杂志", "杯垫", "其他"],
+  type: ["吧唧", "立牌", "透卡", "色纸", "挂件", "相卡", "拍立得", "留言卡", "ID卡", "书签", "镭射票", "收藏卡", "杂志", "杯垫", "其他"],
   platforms: ["Otomate", "Joyoland", "StellaWorth", "Alice", "Ebten", "oioi", "Wondergoo", "Neowing", "Gamecity", "Trader", "Challe", "B's-log", "Coolb", "宝岛", "乐天", "Trangle Teezer", "Lovaroma", "其他"],
   event: ["本篇店特", "FD店特", "本篇繁中限定", "FD繁中限定", "夏市", "秋风", "冬市", "甜品趴", "OTP", "AGF", "亚洲限定", "联名", "其他"],
   materials: ["马口铁", "亚克力", "纸", "PET", "涤纶", "其他"]
