@@ -187,7 +187,18 @@ collections:
                 options: [本篇店特, FD店特, 本篇繁中限定, FD繁中限定, 夏市, 秋风, 冬市, 甜品趴, OTP, AGF, 亚洲限定, 联名, 其他]
               - { name: year, label: 发售年份, widget: number, value_type: int, min: 2000, max: 2100 }
               - { name: date, label: 具体发售日, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, picker_utc: true, default: "", required: false }
-              - { name: price, label: 日元定价, widget: number, value_type: int, min: 0, required: false }
+              - { name: price, label: 官方定价, widget: number, value_type: float, min: 0, required: false, hint: 填写官方发售金额，留空表示未知；换算价和实际购入价不要填写在这里。 }
+              - name: price_currency
+                label: 定价币种
+                widget: select
+                options:
+                  - { label: 日元 JPY, value: JPY }
+                  - { label: 人民币 CNY, value: CNY }
+                  - { label: 港币 HKD, value: HKD }
+                default: JPY
+              - { name: sales_method, label: 销售方式, widget: select, options: [单领, 盲抽, 套装, 其他], default: 单领 }
+              - { name: price_unit, label: 计价单位, widget: select, options: [每件, 每抽, 每盒, 每套], default: 每件 }
+              - { name: price_note, label: 说明, widget: text, required: false }
               - { name: status, label: 当前状态, widget: select, options: [长期通贩, 受付中, 受注终了, 情报公开, 完售], default: 情报公开 }
               - { name: release_type, label: 发售性质, widget: select, options: [初版, 复刻], default: 初版 }
               - { name: character, label: 角色, widget: hidden, default: 斐恩 }

@@ -1,7 +1,7 @@
 (() => {
   const Admin = window.FuenAdmin;
   const typeFields = {
-    goods: ["name", "series", "type", "year", "date", "price", "status", "size", "material", "note", "image"],
+    goods: ["name", "series", "type", "year", "date", "price", "price_currency", "sales_method", "price_unit", "price_note", "status", "release_type", "size", "material", "note", "image"],
     ss: ["title", "source", "image", "segments"],
     series: ["name", "slug", "cover", "note", "order"],
     news: ["date", "category", "title", "detail"]
@@ -28,6 +28,15 @@
     }
   }
 
+  function officialPrice(item) {
+    if (item.price === null || item.price === undefined || item.price === "") return "未填写";
+    const amount = Number(item.price);
+    if (!Number.isFinite(amount)) return "未填写";
+    const currency = item.price_currency || "JPY";
+    const unit = String(item.price_unit || "每件").replace(/^每/, "");
+    return `${currency} ${amount.toLocaleString("zh-CN", { maximumFractionDigits: 2 })}${unit ? `／${unit}` : ""}`;
+  }
+
   function renderGoods(component, item, index) {
     const image = imageSource(component, item.image);
     return h("article", component.entryProps(item, index),
@@ -41,8 +50,12 @@
         ),
         h("dl", { className: "fuen-preview-details" },
           h("dt", {}, "发售日"), field(component, item, index, "date", h("dd", {}, item.date || "未填写")),
-          h("dt", {}, "价格"), field(component, item, index, "price", h("dd", {}, item.price ? `¥${item.price}` : "未填写")),
+          h("dt", {}, "官方定价"), field(component, item, index, "price", h("dd", {}, officialPrice(item))),
+          h("dt", {}, "销售方式"), field(component, item, index, "sales_method", h("dd", {}, item.sales_method || "单领")),
+          item.price_note ? h("dt", {}, "说明") : null,
+          item.price_note ? field(component, item, index, "price_note", h("dd", {}, item.price_note)) : null,
           h("dt", {}, "状态"), field(component, item, index, "status", h("dd", {}, item.status || "未填写")),
+          h("dt", {}, "发售性质"), field(component, item, index, "release_type", h("dd", {}, item.release_type || "未填写")),
           h("dt", {}, "尺寸"), field(component, item, index, "size", h("dd", {}, item.size || "未填写")),
           h("dt", {}, "材质"), field(component, item, index, "material", h("dd", {}, item.material || "未填写"))
         ),

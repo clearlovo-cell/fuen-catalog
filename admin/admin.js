@@ -495,7 +495,7 @@
       items.forEach((item, index) => {
         const missing = [];
         if (type === "goods") {
-          for (const [field, label] of [["name", "名称"], ["id", "唯一 ID"], ["series", "系列"], ["type", "类型"], ["platforms", "发售平台"], ["event", "event"], ["year", "发售年份"], ["date", "具体发售日"], ["price", "日元定价"], ["status", "当前状态"], ["release_type", "发售性质"], ["size", "尺寸"], ["material", "材质"], ["image", "制品图片"]]) {
+          for (const [field, label] of [["name", "名称"], ["id", "唯一 ID"], ["series", "系列"], ["type", "类型"], ["platforms", "发售平台"], ["event", "event"], ["year", "发售年份"], ["date", "具体发售日"], ["price", "官方定价"], ["status", "当前状态"], ["release_type", "发售性质"], ["size", "尺寸"], ["material", "材质"], ["image", "制品图片"]]) {
             if (isMissing(item[field])) missing.push(label);
           }
           if (item.series && !seriesSlugs.has(item.series)) missing.push("有效系列");

@@ -4,7 +4,7 @@
   const listPreview = CMS.getWidget("list").preview;
   const goodsGroups = [
     { name: "basic", label: "基本信息", fields: ["name", "series", "type", "image"], open: true },
-    { name: "release", label: "发售信息", fields: ["platforms", "event", "year", "date", "price", "status", "release_type"], open: true },
+    { name: "release", label: "发售信息", fields: ["platforms", "event", "year", "date", "price", "price_currency", "sales_method", "price_unit", "price_note", "status", "release_type"], open: true },
     { name: "specification", label: "规格信息", fields: ["size", "material"], open: true },
     { name: "other", label: "其他信息", fields: ["note", "id", "character"], open: false }
   ];
@@ -389,6 +389,8 @@
           component.forceUpdate();
         }
       }, favorite ? "取消收藏" : "收藏"),
+      h("button", { type: "button", className: "fuen-admin-button fuen-admin-button-quiet", disabled: component.state.selectedIndex === 0, onClick: () => changeSelection(component, component.state.selectedIndex - 1) }, "上一项"),
+      h("button", { type: "button", className: "fuen-admin-button fuen-admin-button-quiet", disabled: component.state.selectedIndex === items.size - 1, onClick: () => changeSelection(component, component.state.selectedIndex + 1) }, "下一项"),
       h("span", { className: "fuen-managed-toolbar-spacer" }),
       h("button", { type: "button", className: "fuen-admin-button fuen-admin-button-quiet", disabled: component.state.selectedIndex === 0, onClick: () => moveItem(component, -1) }, "上移"),
       h("button", { type: "button", className: "fuen-admin-button fuen-admin-button-quiet", disabled: component.state.selectedIndex === items.size - 1, onClick: () => moveItem(component, 1) }, "下移"),
