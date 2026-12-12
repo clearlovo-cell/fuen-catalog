@@ -1402,6 +1402,19 @@
         }
       ],
       "locked": true
+    },
+    {
+      "order": 10,
+      "locked": true,
+      "id": "c2e7437f-fb71-427b-ac18-39779971f677",
+      "title": "香薰留言卡",
+      "source": "lovaroma香薰联名",
+      "segments": [
+        {
+          "ja": "1",
+          "zh": "1"
+        }
+      ]
     }
   ]
 }
