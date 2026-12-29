@@ -4,6 +4,23 @@
       "platforms": [
         "Otomate"
       ],
+      "material": "马口铁",
+      "character": "斐恩",
+      "name": "27甜品趴（OTF）",
+      "release_type": "初版",
+      "status": "情报公开",
+      "sales_method": "盲抽",
+      "series": "qqr",
+      "event": "甜品趴",
+      "type": "吧唧",
+      "id": "b88d9ac0-187d-4d9c-a057-c09bb6201bc9",
+      "image": "assets/img/uploads/otf2027.jpg",
+      "year": 2027
+    },
+    {
+      "platforms": [
+        "Otomate"
+      ],
       "size": "Φ96mm",
       "material": "亚克力",
       "price_currency": "JPY",
@@ -207,23 +224,6 @@
       "id": "c1155137-a234-4e6c-a02f-c16a86d3eefe",
       "image": "assets/img/uploads/26冬市吧唧.png",
       "year": 2026
-    },
-    {
-      "platforms": [
-        "Otomate"
-      ],
-      "material": "马口铁",
-      "character": "斐恩",
-      "name": "27甜品趴",
-      "release_type": "初版",
-      "status": "情报公开",
-      "sales_method": "盲抽",
-      "series": "qqr",
-      "event": "甜品趴",
-      "type": "吧唧",
-      "id": "b88d9ac0-187d-4d9c-a057-c09bb6201bc9",
-      "image": "assets/img/uploads/甜品趴预览.png",
-      "year": 2027
     },
     {
       "platforms": [
